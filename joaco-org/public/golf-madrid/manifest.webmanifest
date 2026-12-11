@@ -1,0 +1,41 @@
+{
+ "name": "Golf en Madrid",
+ "short_name": "Golf Madrid",
+ "description": "Puerta de Hierro y el Club de Campo en 3D: los cuatro recorridos, la tarjeta en directo, karts, bicis y más. Funciona sin conexión.",
+ "lang": "es",
+ "id": "/golf-madrid/",
+ "start_url": "/golf-madrid/?app=1",
+ "scope": "/golf-madrid/",
+ "display": "fullscreen",
+ "display_override": [
+  "fullscreen",
+  "standalone"
+ ],
+ "orientation": "any",
+ "background_color": "#123a52",
+ "theme_color": "#123a52",
+ "icons": [
+  {
+   "src": "/golf-madrid/icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "/golf-madrid/icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "/golf-madrid/icons/icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "Tarjeta en directo",
+   "url": "/golf-madrid/tarjeta/"
+  }
+ ]
+}
