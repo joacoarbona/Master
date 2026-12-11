@@ -1,0 +1,31 @@
+{
+ "name": "Tarjeta en directo · Isla de Valdecañas",
+ "short_name": "Tarjeta isla",
+ "description": "Los resultados de tu partida real en directo: marcar golpes, putts, GPS, historial y la nube del grupo. Funciona sin conexión.",
+ "lang": "es",
+ "id": "/valdecanas/tarjeta/",
+ "start_url": "/valdecanas/tarjeta/?app=1",
+ "scope": "/valdecanas/tarjeta/",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#f5f7f1",
+ "theme_color": "#255d3c",
+ "icons": [
+  {
+   "src": "/valdecanas/tarjeta/icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "/valdecanas/tarjeta/icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "/valdecanas/tarjeta/icons/icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
