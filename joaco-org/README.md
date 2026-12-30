@@ -73,6 +73,10 @@ Dependencias ya instaladas: recharts, lucide-react, @supabase/supabase-js, tailw
 - Curso: tabla NIVELES del script (8 niveles, 27 lecciones y 19 canciones). Cada compás son 16 casillas por pieza, o 12 si va en
   tresillos, y «x» es un golpe. Las canciones se escriben por partes con cancion(): acordes, ritmo y melodía con letras (C D E…,
   «:n» la duración en casillas). Un compás que no cuadra da error al abrir la página. No cambies los id: son la clave del progreso.
+- Los Beatles: tabla DISC (canción, velocidad aproximada y ritmo) y RIT (cuatro ritmos comunes, con tres pasos de dificultad).
+  No hay audio, melodías ni partes de batería de los discos; no las añadas, porque tienen derechos de autor.
+- «Con la canción»: pulso() busca el pulso de un archivo del usuario, sin subirlo, y la guía lo sigue aunque el tempo se mueva.
+  Si la música suena en otro sitio, el usuario marca ocho golpes y la guía se ajusta a los suyos (golpePulso y sigue).
 - Las melodías conocidas son de dominio público; «Carretera», «Verbena» y «Chiringuito» son propias.
 
 ## Piano a compás (juego para aprender piano)
