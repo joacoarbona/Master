@@ -67,6 +67,7 @@ export const DEFAULT_PROJECTS: ProjectTile[] = [
   { id: "coches-7-plazas", emoji: "🚙", title: "Coches 7 plazas", description: "Eléctricos, promos y SUV que llegan en 2027", color: "c3", href: "/proyectos/coches-7-plazas.html" },
   { id: "tarareo", emoji: "🎵", title: "Tarareo", description: "Tararea y te da la partitura, piano y guitarra", color: "c4", href: "#/app/tarareo" },
   { id: "bateria", emoji: "🥁", title: "Batería a compás", description: "Aprende ritmos con pantalla, mando o pad USB", color: "c1", href: "/bateria/" },
+  { id: "piano", emoji: "🎹", title: "Piano a compás", description: "Aprende con pantalla, piano USB o micrófono", color: "c2", href: "/piano/" },
 ];
 
 const STYLES = `
