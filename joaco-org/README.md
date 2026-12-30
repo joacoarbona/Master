@@ -70,7 +70,10 @@ Dependencias ya instaladas: recharts, lucide-react, @supabase/supabase-js, tailw
 - Entradas: pantalla, teclado, mandos (Gamepad API; en iPhone y iPad hace falta un toque para encender el sonido) y MIDI
   (Chrome, Edge o Firefox en ordenador, y Chrome en Android; no existe en iPhone ni iPad).
 - Se instala como app y abre sin conexión con el sw.js general: guarda la página y los <link data-sw>.
-- Ritmos y lecciones: tabla LS del script; cada compás son 16 casillas por pieza y «x» es un golpe.
+- Curso: tabla NIVELES del script (8 niveles, 27 lecciones y 19 canciones). Cada compás son 16 casillas por pieza, o 12 si va en
+  tresillos, y «x» es un golpe. Las canciones se escriben por partes con cancion(): acordes, ritmo y melodía con letras (C D E…,
+  «:n» la duración en casillas). Un compás que no cuadra da error al abrir la página. No cambies los id: son la clave del progreso.
+- Las melodías conocidas son de dominio público; «Carretera», «Verbena» y «Chiringuito» son propias.
 
 ## Pendiente de configurar
 - Documentos de la cuenta (#/app/documentos): para sincronizar el progreso, ejecutar
