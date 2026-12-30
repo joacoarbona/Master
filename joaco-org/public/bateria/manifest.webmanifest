@@ -1,0 +1,31 @@
+{
+ "name": "Batería a compás",
+ "short_name": "Batería",
+ "description": "Toca la batería y aprende ritmos con la pantalla, el teclado, un mando o un pad MIDI.",
+ "lang": "es",
+ "id": "/bateria/",
+ "start_url": "/bateria/",
+ "scope": "/bateria/",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#ffffff",
+ "theme_color": "#ffffff",
+ "icons": [
+  {
+   "src": "/bateria/icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "/bateria/icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "/bateria/icons/icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

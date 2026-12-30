@@ -62,6 +62,16 @@ Dependencias ya instaladas: recharts, lucide-react, @supabase/supabase-js, tailw
   servidores MQTT públicos a la vez (EMQX y HiveMQ). La voz va directa entre
   navegadores (WebRTC). Enlace de invitación: joaco.org/valdecanas/?sala=CODIGO
 
+## Batería a compás (juego de batería)
+- Vive en public/bateria/ y se edita a mano: index.html lleva todo el código, sin compilación ni librerías.
+  URL: joaco.org/bateria/ (una lección concreta: joaco.org/bateria/#leccion-5).
+- No usa IA ni servidor: los sonidos y las bases se generan con Web Audio y las marcas se guardan en localStorage
+  (clave bateria-a-compas-1).
+- Entradas: pantalla, teclado, mandos (Gamepad API; en iPhone y iPad hace falta un toque para encender el sonido) y MIDI
+  (Chrome, Edge o Firefox en ordenador, y Chrome en Android; no existe en iPhone ni iPad).
+- Se instala como app y abre sin conexión con el sw.js general: guarda la página y los <link data-sw>.
+- Ritmos y lecciones: tabla LS del script; cada compás son 16 casillas por pieza y «x» es un golpe.
+
 ## Pendiente de configurar
 - Documentos de la cuenta (#/app/documentos): para sincronizar el progreso, ejecutar
   supabase/app_store.sql y seguir supabase/DOCUMENTOS.md. Sin eso funciona en cada dispositivo.
