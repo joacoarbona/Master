@@ -75,6 +75,20 @@ Dependencias ya instaladas: recharts, lucide-react, @supabase/supabase-js, tailw
   «:n» la duración en casillas). Un compás que no cuadra da error al abrir la página. No cambies los id: son la clave del progreso.
 - Las melodías conocidas son de dominio público; «Carretera», «Verbena» y «Chiringuito» son propias.
 
+## Piano a compás (juego para aprender piano)
+- Vive en public/piano/ y se edita a mano: index.html lleva todo el código, sin compilación ni librerías.
+  URL: joaco.org/piano/ (una pieza concreta: joaco.org/piano/#alegria).
+- No usa IA ni servidor: la banda se genera con Web Audio y las marcas se guardan en localStorage (clave piano-a-compas-1).
+- El sonido del piano son 21 notas de Salamander Grand Piano, de Alexander Holm (CC BY 3.0), en base64 al final de
+  index.html (id «grabaciones»). La licencia obliga a mantener el crédito de la Guía. Si no se cargan, suena un piano de reserva.
+- Entradas: pantalla, teclado, piano digital por MIDI (USB o Bluetooth; Chrome, Edge o Firefox en ordenador y Chrome en Android,
+  no existe en iPhone ni iPad) y piano acústico por el micrófono, de nota en nota y sin grabar ni enviar nada.
+- Se instala como app y abre sin conexión con el sw.js general, igual que la batería.
+- Curso: tabla NIVELES del script (5 niveles, 15 lecciones y 21 canciones). La melodía va con letras (C D E…, «:n» la duración),
+  y el número de dedo se calcula solo, salvo donde se corrige a mano. Un compás que no cuadra da error al abrir la página.
+  No cambies los id: son la clave del progreso.
+- Las melodías conocidas son de dominio público; «Chiringuito» es propia.
+
 ## Pendiente de configurar
 - Documentos de la cuenta (#/app/documentos): para sincronizar el progreso, ejecutar
   supabase/app_store.sql y seguir supabase/DOCUMENTOS.md. Sin eso funciona en cada dispositivo.
