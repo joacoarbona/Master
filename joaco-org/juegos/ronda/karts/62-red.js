@@ -15,7 +15,7 @@ const RED={t:0,DEM:150,serie:null,on:false,ult:null,r2:v=>Math.round(v*100)/100,
     const p=this.serie?q=>this.serie.pts[q[0]||'b'+q[2]]||0:()=>0;K.sort((a,b)=>p(a)-p(b)||(a[0]?1:0)-(b[0]?1:0)||Math.random()-.5);
     const o={t:'sal',cir:this.serie?CIR[this.serie.i].id:this.cfg.cir,rit:this.cfg.rit,K,se:this.serie};SALA.di(o);this.empieza(JSON.parse(JSON.stringify(o)))},
   empieza(o){if(!CIR.some(c=>c.id===o.cir)||!Array.isArray(o.K))return;this.serie=o.se||null;const jefe=SALA.mando();const K=o.K.slice(0,8).map(q=>{const mio=q[0]===SALA.id;return{nom:limpia(q[1],14)||'Invitado',pil:clamp(q[2]|0,0,PIL.length-1),tipo:clamp(q[3]|0,0,3),col:clamp(q[4]|0,0,7),due:String(q[0]||''),hum:mio,rem:!mio&&!(jefe&&!q[0]),bot:q[0]?null:nuevoBot(+q[5]||.7)}});if(!K.some(k=>k.hum)){this.marcha=true;PAN.salaCambia();return}
-    this.on=true;this.t=0;this.meta0=0;this.hecho=false;PAN.correr({cir:o.cir,ritmo:clamp(o.rit|0,0,2),modo:'sala',K});for(const k of CAR.K)if(k.rem)this.ajena(k);if(jefe)this.diCfg()},
+    this.on=true;SALA.prisa=1;this.t=0;this.meta0=0;this.hecho=false;PAN.correr({cir:o.cir,ritmo:clamp(o.rit|0,0,2),modo:'sala',K});for(const k of CAR.K)if(k.rem)this.ajena(k);if(jefe)this.diCfg()},
   ajena(k){k.sn=[];k.mueve=h=>this.mueve(k,h)},
   suyo(p,i){const k=CAR.K[i|0];if(!k||!this.on)return null;return k.due===p.id||!k.due&&p.id===SALA.jefe()?k:null},
   /* alguien se va: sus karts pasan a quien mande ahora */
