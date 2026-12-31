@@ -10,6 +10,7 @@ ARGS=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','
 SHOT='''window.shot=(o)=>{const e=o.era||1;Game.on=false;document.getElementById('cartel').hidden=true;document.getElementById('hud').hidden=true;cam.clearViewOffset();eraNow(e);PL.era=e;if(o.h!==undefined)setHour(o.h,true);cam.fov=o.fov||60;cam.updateProjectionMatrix();
 const P=(a)=>{const x=a[0]-OX,z=a[1]-OZ;return V3(x,a[3]?a[2]:hAt(x,z)+a[2],z)};const p=P(o.p),t=P(o.t);cam.position.copy(p);cam.lookAt(t);const d=t.clone().sub(p).setY(0).normalize();sunFollow(p.clone().addScaledVector(d,o.sd||45),o.ext||75,2048);UN.uT.value=o.T||5;
 updateVeg(p,e,true,QL.hi,QL.far);_lt=0;updateLOD(p,.8);updateLamps(t,e);updateGrass(p.clone().addScaledVector(d,16),e);PL.x=p.x;PL.z=p.z;PL.y=hAt(p.x,p.z);for(let i=0;i<(o.np||0);i++)updateNPC(.05,PL,e);updateHorses(.05,PL,e);LIVE.update(0);for(const k in PM)PM[k].m.count=0;
+for(const e2 of[1,2])for(const m of eraG[e2].children)if(m.userData.m==='iron'||m.userData.m==='reja'){const sc=m.geometry.boundingSphere;m.visible=dist2(sc.center.x,sc.center.z,p.x,p.z)-sc.radius<150}
 R.info.autoReset=false;R.info.reset();POST.render();const r={calls:R.info.render.calls,tris:R.info.render.triangles};R.info.autoReset=true;return r};0'''
 def quiet(m):
     t=m.text

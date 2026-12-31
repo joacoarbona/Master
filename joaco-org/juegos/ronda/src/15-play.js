@@ -28,7 +28,7 @@ const CAM={yaw:0,pit:.16,z:1,d:5,px:0,py:0,pz:0,man:0,shake:0,cine:null,
   /* en las charlas la cámara se pone de lado, por donde haya más sitio */
   charla(f){const dx=f.x-PL.x,dz=f.z-PL.z,l=Math.hypot(dx,dz)||1,port=innerWidth<innerHeight,D=port?4.7:3.1,mx=PL.x+dx*.5,mz=PL.z+dz*.5,my=f.y+1.42;PL.ya=Math.atan2(dx,dz);let b=null;for(const s of[1,-1])for(const t of[.45,.9,.1]){let vx=-dz/l*s-dx/l*t,vz=dx/l*s-dz/l*t;const q=Math.hypot(vx,vz);vx/=q;vz/=q;const e=camRay(PL.era,mx,my,mz,vx,.09,vz,D)-Math.abs(t-.45)*.5;if(!b||e>b.e+.05)b={e,vx,vz,d:Math.max(1.3,Math.min(D,e+Math.abs(t-.45)*.5))}}
     this.dlg={p:V3(mx+b.vx*b.d,my+.09*b.d+.1,mz+b.vz*b.d),l:V3(mx+dx*(port?0:.06),f.y+(port?.92:1.02),mz+dz*(port?0:.06)),at:V3(this.px,this.py,this.pz)}},
-  update(dt){if(this.cine){this.cine(dt);return}if(this.dlg&&UI.dl){const q=this.dlg,k=Math.min(1,dt*6);cam.position.lerp(q.p,k);q.at.lerp(q.l,k);cam.lookAt(q.at);const f=innerWidth<innerHeight?60:44;if(Math.abs(cam.fov-f)>.05){cam.fov+=(f-cam.fov)*k;cam.updateProjectionMatrix()}return}this.man-=dt;const g=PL.mode==='glide',r=PL.mode==='ride',port=innerWidth<innerHeight;const h=g?.6:r?2.15:1.52;let D=(g?9.5:r?7.2:4.7)*this.z*(port?1.22:1);
+  update(dt){if(this.cine){this.cine(dt);return}if(this.dlg&&UI.dl){const q=this.dlg,k=Math.min(1,dt*6);cam.position.lerp(q.p,k);q.at.lerp(q.l,k);cam.lookAt(q.at);const f=innerWidth<innerHeight?60:44;if(Math.abs(cam.fov-f)>.05){cam.fov+=(f-cam.fov)*k;cam.updateProjectionMatrix()}return}this.man-=dt;const g=PL.mode==='glide',r=PL.mode==='ride',port=innerWidth<innerHeight;const es=AVS[PL.av].s||1,h=g?.6:r?2.15-(1-es)*.8:1.52-(1-es)*.95;let D=(g?9.5:r?7.2:4.7*(.7+.3*es))*this.z*(port?1.22:1);
     // dentro de la Mina: más cerca, picada al bajar y sin salirse de la caja
     const K=MINA.k,mx=PL.x-K.ox,mz=PL.z-K.oz,mi=PL.mode==='pie'&&Math.abs(mx*K.c+mz*K.s)<6.5&&Math.abs(-mx*K.s+mz*K.c)<2.62&&PL.y>MINA.bot-1&&PL.y<MINA.top+.6;if(mi)D=2.9;const vy=(PL.y-(this.ly??PL.y))/Math.max(dt,.001);this.ly=PL.y;this.sl=(this.sl||0)+(clamp(vy,-6,6)-(this.sl||0))*Math.min(1,dt*4);
     const mvg=Math.hypot(PL.vx,PL.vz);if(this.man<0&&(mvg>1.5)){const rate=mi?3.4:g?2.6:r?1.7:(IN.touch||IN.pad?1.25:.75);const w=wrapA(PL.ya-this.yaw);if(Math.abs(w)<2.5||g)this.yaw+=w*Math.min(1,dt*rate);if(g||mi||this.man<-1.2)this.pit+=((g?.20:mi?(this.sl<-.7?.62:.26):.17)-this.pit)*Math.min(1,dt*(g?1.6:mi?2.4:.5))}
@@ -40,14 +40,13 @@ const CAM={yaw:0,pit:.16,z:1,d:5,px:0,py:0,pz:0,man:0,shake:0,cine:null,
 /* ───────── quien juega ───────── */
 const PL={x:0,y:0,z:0,vx:0,vy:0,vz:0,ya:0,era:1,on:true,mode:'pie',ph:0,g:0,sp:0,ln:0,coy:0,air0:0,safe:[0,0,0],safeT:0,wings:false,gv:0,gp:0,gr:0,flap:0,horse:null,busy:0,sprint:0,av:0,step:0,wave:0,wet:false};
 const AVS=[ // atuendo de hoy y de entonces
- {n:'Alma',k:0,now:['m1',['#d9663f','#3a4660','#4a2c1a','#efe0bd','#e9b68e','#7a4a2a']],past:['pm',['#c8563a','#e9dcc0','#4a2c1a','#f4e8cc','#e9b68e','#2f6f6a']]},
- {n:'Teo',k:1,now:['h1',['#2f7d74','#c9b48c','#2a1c14','#e9d6a8','#d9a176','#8a2342']],past:['ph',['#efe4cc','#c9b48c','#2a1c14','#2f7d74','#d9a176','#8a2342']]},
- {n:'Nadir',k:1,now:['h1',['#e8b440','#33415c','#1a1412','#d9c9a0','#a86f49','#3f6f4a']],past:['ph',['#33557a','#e9dcc0','#1a1412','#e8b440','#a86f49','#8a4a2a']]},
- {n:'Vega',k:0,now:['m1',['#6d4c9a','#2c3a4a','#8a5a2a','#f3ead2','#f1c7a3','#c9973a']],past:['pm',['#3f7a63','#f0e6d0','#8a5a2a','#e9c25a','#f1c7a3','#7a1f34']]},
+ {n:'Constanza',k:0,s:.88,now:['n1',['#e2674c','#f3efe6','#8a6440','#efe0bd','#efc5a4','#0fa3a3']],past:['pn1',['#b5482f','#e9dcc0','#8a6440','#f4e8cc','#efc5a4','#2f6f6a']]},
+ {n:'Casilda',k:0,s:.80,now:['n2',['#f0b93c','#3a6ea5','#b38b57','#ff6fb1','#efc5a4','#a565e8']],past:['pn2',['#3f7a63','#f0e6d0','#b38b57','#e9c25a','#efc5a4','#7a1f34']]},
+ {n:'Joaquín',k:1,s:.81,now:['n3',['#1f5fd0','#c9b48c','#6a482c','#d63f31','#efc5a4','#d63f31']],past:['pn3',['#33557a','#e9dcc0','#6a482c','#f0e6cf','#efc5a4','#8a4a2a']]},
  {n:'Bandolero',k:1,lock:12,now:['h1',['#f4efe2','#3a2a20','#1a1412','#2a201a','#d9a176','#9a2438']],past:['ph',['#3a2a20','#e9dcc0','#1a1412','#9a2438','#d9a176','#c9973a']]},
  {n:'Astrónoma',k:0,lock:24,now:['m1',['#1f3a6a','#1a2440','#e8e4da','#e8c25a','#e3b08a','#e8c25a']],past:['pm',['#1f3a6a','#e8c25a','#e8e4da','#2a4a8a','#e3b08a','#e8c25a']]}];
 const PM={};
-function buildPlayer(sc){for(const k of['h1','m1'])PM[k]=makeCrowd(sc,k,2,0);PM.ph=makeCrowd(sc,'ph',2,0);PM.pm=makeCrowd(sc,'pm',2,0);
+function buildPlayer(sc){for(const a of AVS)for(const k of[a.now[0],a.past[0]])PM[k]=PM[k]||makeCrowd(sc,k,2,0);
   // alas de seda, madera y plumas
   const P=[],N=[],C=[],I=[],q=(a,b,c,d,col)=>{const o=P.length/3;P.push(...a,...b,...c,...d);for(let i=0;i<4;i++){N.push(0,1,0);C.push(...col)}I.push(o,o+1,o+2,o,o+2,o+3,o,o+2,o+1,o,o+3,o+2)};const n=9;
   for(const s of[-1,1]){for(let i=0;i<n;i++){const u=i/n,v=(i+1)/n,f=t=>[s*(.12+t*2.75),.10*Math.sin(t*2.6),.42-t*t*.55],g=t=>[s*(.12+t*2.75),.02*Math.sin(t*2.6),-.55-Math.sin(t*3.1)*.62-(Math.round(t*n)%2)*.16+t*.5],cc=i%3===2?[.80,.30,.16]:[.96,.90,.74];q(f(u),f(v),g(v),g(u),cc)}
@@ -103,7 +102,7 @@ function stepGlide(dt,jp){const p=PL,L=IN.mx,F=IN.my;p.gr+=((-L*.95)-p.gr)*Math.
 let nearRing=null;
 /* dibuja al personaje con su atuendo de la época */
 function drawPlayer(dt){const p=PL,a=AVS[p.av],w=p.era===2?a.past:a.now;for(const k in PM)PM[k].m.count=0;const M=PM[w[0]];const gl=p.mode==='glide',rd=p.mode==='ride';if(p.hide||(Game.on&&!CAM.cine&&!CAM.dlg&&CAM.d<.9)){PL.wingM.visible=false;return}
-  let y=p.y,ph=p.ph,sp=gl?2:rd?3:p.wave>0?1:0;if(p.wave>0)p.wave-=dt;if(rd)y=p.y+.68+Math.abs(Math.sin(p.ph))*.05*Math.min(p.g,1)+Math.max(p.g-1,0)*Math.sin(p.ph+.6)*.09;
-  put(M,0,p.x,y,p.z,p.ya,1,ph,rd?0:p.g,sp,gl?0:p.on?p.sprint*.05:.06,w[1]);if(gl){const e=new THREE.Euler(-p.gp*.8,p.ya,-p.gr*.8,'YXZ');_q4.setFromEuler(e);_m4.compose(_v1.set(p.x,y-.55,p.z),_q4,_v2.setScalar(1));M.m.setMatrixAt(0,_m4)}
+  const e1=a.s||1;let y=p.y,ph=p.ph/e1,sp=gl?2:rd?3:p.wave>0?1:0;if(p.wave>0)p.wave-=dt;if(rd)y=p.y+.68+.92*(1-e1)+Math.abs(Math.sin(p.ph))*.05*Math.min(p.g,1)+Math.max(p.g-1,0)*Math.sin(p.ph+.6)*.09;
+  put(M,0,p.x,y,p.z,p.ya,e1,ph,rd?0:p.g,sp,gl?0:p.on?p.sprint*.05:.06,w[1]);if(gl){const e=new THREE.Euler(-p.gp*.8,p.ya,-p.gr*.8,'YXZ');_q4.setFromEuler(e);_m4.compose(_v1.set(p.x,y-.55+1.1*(1-e1),p.z),_q4,_v2.setScalar(e1));M.m.setMatrixAt(0,_m4)}
   M.m.count=1;M.m.instanceMatrix.needsUpdate=true;M.po.needsUpdate=M.c1.needsUpdate=M.c2.needsUpdate=true;
   const W=PL.wingM;W.visible=gl;if(gl){W.position.set(p.x,p.y+.72,p.z);W.rotation.set(-p.gp*.8,p.ya,-p.gr*.8,'YXZ');W.scale.setScalar(.92)}}

@@ -18,8 +18,8 @@ const PATHS={
 /* zonas donde la obra manda sobre la roca: [x,y del plano, radio] y rebajes [x,y,ancho,fondo,giro,altura máxima] */
 const NOROCK=[[708,911,11]];
 const CARVES=[[701.5,907,17,9.5,-42,25.6]];
-/* explanadas: [x,y,ancho,fondo,giro,altura] (fondo 0 = círculo) */
-const PADS=[[866,871,33,18,24.8,50.55],[403,1042,43,0,0,100.95],[884,1092,77,43,7,106.6],[588.5,1010,58,9,-8.5,null]];
+/* explanadas: [x,y,ancho,fondo,giro,altura] (fondo 0 = círculo); con un séptimo dato, la pendiente a lo largo, no se salen de la meseta */
+const PADS=[[866,871,33,18,24.8,50.55],[403,1042,43,0,0,100.95],[884,1092,77,43,7,106.6],[588.5,1010,58,9,-8.5,null],[764.8,1174.5,35,14.4,42,100.05,-.022]];
 /* bajo los tableros de los puentes el suelo no asoma: [x,y,largo,ancho,giro,altura] */
 const DECKS=[[588.5,1009.7,64,12.5,-8.5,97.9],[758.5,856.6,32.5,5.8,41,61.95],[794.5,838.8,24,4.6,50,51.3],[563.5,1216.8,25,2.8,-2,4.5]];
 const LOWROCK=[[568,1036,24,.86],[578,1068,20,.7],[574,1092,16,.6],[566,1000,14,.5],[612,1005,14,.5]];
@@ -58,7 +58,7 @@ function buildTerrain(D){
   for(const n in PATHS){const P=PATHS[n],p=chaikin(P.p,2).map(q=>[q[0]-OX,q[1]-OZ,q[2]]);t.paths[n]=p;const bd=new Map;
     for(let i=1;i<p.length;i++)splat(p[i-1],p[i],P.w+9,(o,d,q)=>{d=Math.sqrt(d);const c=bd.get(o);if(!c||d<c[0])bd.set(o,[d,lerp(p[i-1][2],p[i][2],q)])});
     for(const[o,[d,y]]of bd){const steep=Math.abs(H[o]-y),k=1-sst(P.w,P.w+2.2+Math.min(6.5,steep*.55),d);H[o]=lerp(H[o],y,k)}}
-  for(const c of PADS){if(c[5]===null)continue;const a=c[4]*Math.PI/180,C=Math.cos(a),S=Math.sin(a),cx=c[0]-OX,cz=c[1]-OZ,R=Math.max(c[2],c[3])+8;for(let j=Math.max(0,Math.floor((cz-R-t.z0)/st));j<Math.min(nz,(cz+R-t.z0)/st);j++)for(let i=Math.max(0,Math.floor((cx-R-t.x0)/st));i<Math.min(nx,(cx+R-t.x0)/st);i++){const x=t.x0+i*st-cx,z=t.z0+j*st-cz;const d=c[3]?Math.max(Math.abs(x*C+z*S)-c[2]/2,Math.abs(-x*S+z*C)-c[3]/2):Math.hypot(x,z)-c[2];if(d<6){const o=j*nx+i;H[o]=lerp(H[o],c[5],1-sst(.5,6,d))}}}
+  for(const c of PADS){if(c[5]===null)continue;const a=c[4]*Math.PI/180,C=Math.cos(a),S=Math.sin(a),cx=c[0]-OX,cz=c[1]-OZ,R=Math.max(c[2],c[3])+8;for(let j=Math.max(0,Math.floor((cz-R-t.z0)/st));j<Math.min(nz,(cz+R-t.z0)/st);j++)for(let i=Math.max(0,Math.floor((cx-R-t.x0)/st));i<Math.min(nx,(cx+R-t.x0)/st);i++){const x=t.x0+i*st-cx,z=t.z0+j*st-cz;const d=c[3]?Math.max(Math.abs(x*C+z*S)-c[2]/2,Math.abs(-x*S+z*C)-c[3]/2):Math.hypot(x,z)-c[2];if(d<6){const o=j*nx+i,q=c[6]!==undefined;H[o]=lerp(H[o],q?c[5]+c[6]*clamp(x*C+z*S,-c[2]/2,c[2]/2):c[5],(1-sst(.5,6,d))*(q?sst(-.6,1.4,SD[o]):1))}}}
   for(const c of DECKS){const a=c[4]*Math.PI/180,C=Math.cos(a),S=Math.sin(a),cx=c[0]-OX,cz=c[1]-OZ,R=c[2]/2+4;for(let j=Math.floor((cz-R-t.z0)/st);j<(cz+R-t.z0)/st;j++)for(let i=Math.floor((cx-R-t.x0)/st);i<(cx+R-t.x0)/st;i++){const x=t.x0+i*st-cx,z=t.z0+j*st-cz;if(Math.abs(x*C+z*S)<c[2]/2&&Math.abs(-x*S+z*C)<c[3]/2+1){const o=j*nx+i;H[o]=Math.min(H[o],c[5])}}}
   for(const c of CARVES){const a=c[4]*Math.PI/180,C=Math.cos(a),S=Math.sin(a),cx=c[0]-OX,cz=c[1]-OZ;for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const x=t.x0+i*st-cx,z=t.z0+j*st-cz,u=Math.abs(x*C+z*S)-c[2]/2,v=Math.abs(-x*S+z*C)-c[3]/2;if(u<1&&v<1){const o=j*nx+i;H[o]=Math.min(H[o],c[5])}}}
   return t}

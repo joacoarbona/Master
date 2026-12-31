@@ -2,12 +2,12 @@
 /* geometría de persona con «hueso» por vértice; anima la GPU */
 const BONE={torso:0,head:1,armL:2,foreL:3,armR:4,foreR:5,legL:6,shinL:7,legR:8,shinR:9};
 function personGeo(kind){const P=[],N=[],C=[],B=[],I=[];const r=THREE;
-  const add=(g,bone,slot,sh=1)=>{g=g.index?g:g;const p=g.attributes.position,n=g.attributes.normal,o=P.length/3;for(let i=0;i<p.count;i++){P.push(p.getX(i),p.getY(i),p.getZ(i));N.push(n.getX(i),n.getY(i),n.getZ(i));C.push(slot,sh);B.push(bone)}if(g.index)for(let i=0;i<g.index.count;i++)I.push(o+g.index.getX(i));else for(let i=0;i<p.count;i++)I.push(o+i)};
+  const add=(g,bone,slot,sh=1)=>{g=g.index?g:g;const p=g.attributes.position,n=g.attributes.normal,o=P.length/3;const h=bone===1&&nino?HS:1;for(let i=0;i<p.count;i++){P.push(p.getX(i)*h,1.53+(p.getY(i)-1.53)*h,p.getZ(i)*h);N.push(n.getX(i),n.getY(i),n.getZ(i));C.push(slot,sh);B.push(bone)}if(g.index)for(let i=0;i<g.index.count;i++)I.push(o+g.index.getX(i));else for(let i=0;i<p.count;i++)I.push(o+i)};
   const cap=(rad,len,x,y,z,s=[1,1,1],rx=0,rz=0,seg=8)=>{const g=new r.CapsuleGeometry(rad,len,3,seg);g.scale(...s);if(rx)g.rotateX(rx);if(rz)g.rotateZ(rz);g.translate(x,y,z);return g};
   const sph=(rad,x,y,z,s=[1,1,1],w=10,h=8)=>{const g=new r.SphereGeometry(rad,w,h);g.scale(...s);g.translate(x,y,z);return g};
   const cyl=(a,b,h,x,y,z,s=[1,1,1],n=10,open=false)=>{const g=new r.CylinderGeometry(a,b,h,n,1,open);g.scale(...s);g.translate(x,y,z);return g};
   // ranuras de color: 0 piel, 1 camisa, 2 pantalón, 3 pelo, 4 zapato, 5 extra A, 6 extra B, 7 ojo
-  const past=kind.startsWith('p');
+  const past=kind.startsWith('p'),nino=/n\d$/.test(kind),HS=1.17; // los niños llevan la cabeza algo mayor en proporción
   add(cap(.165,.26,0,1.22,0,[1.12,1,.72]),0,1);add(cap(.15,.05,0,.97,0,[1.06,1,.74]),0,past?1:2);add(cyl(.055,.065,.1,0,1.5,0),0,0);
   add(sph(.128,0,1.665,.005,[.92,1.08,.98],12,10),1,0);add(sph(.022,0,1.655,.128,[.9,1,1],6,5),1,0,.94);for(const s of[-1,1]){add(sph(.0165,s*.044,1.685,.112,[1,1.25,.6],6,5),1,7);add(sph(.024,s*.12,1.66,0,[.5,1,.8],6,5),1,0,.95)}
   if(kind==='h1'){add(sph(.137,0,1.70,-.018,[.96,1.02,1],10,8),1,3);add(sph(.09,0,1.775,.035,[1.2,.5,.9],8,6),1,3)}
@@ -17,9 +17,20 @@ function personGeo(kind){const P=[],N=[],C=[],B=[],I=[];const r=THREE;
   if(kind==='m0'){add(sph(.139,0,1.70,-.02,[.98,1.03,1],8,7),1,3);add(cap(.07,.2,0,1.54,-.1,[1.2,1,.6],0,0,6),1,3)}
   if(kind==='ph'){add(sph(.137,0,1.70,-.02,[.96,1.02,1],8,7),1,3);add(new r.TorusGeometry(.115,.052,7,14).rotateX(1.45).translate(0,1.765,0),1,5);add(sph(.105,0,1.79,0,[1,.8,1],8,6),1,5,.94);add(sph(.075,0,1.565,.062,[1,.9,.7],8,6),1,3)}
   if(kind==='pm'){add(sph(.148,0,1.695,-.018,[1,1.06,1.02],10,8),1,5);add(cap(.12,.14,0,1.5,-.045,[1.3,1,.85],0,0,8),0,5)}
-  if(past)add(cyl(.17,kind==='pm'?.31:.27,.78,0,.62,0,[1.08,1,.86],12,true),0,1,.95),add(cyl(.198,.205,.075,0,.985,0,[1.08,1,.88],12,true),0,6);
+  // Constanza: melena ondulada con las puntas claras y sombrero de paja; Casilda: melena corta y diadema; Joaquín: flequillo hacia un lado
+  if(nino){const bol=()=>{add(cap(.10,.2,0,1.26,-.2,[1.25,1,.72]),0,6);add(cap(.045,.12,0,1.14,-.29,[1.6,1,.8]),0,6,.8)},aro=(R,g,x,y)=>new r.TorusGeometry(R,g,7,18).rotateX(Math.PI/2+x).translate(0,y,-.012),casco=()=>add(sph(.140,0,1.703,-.02,[1,1.03,1.02],12,9),1,3);
+    const mel=(n,y,l,pu,cl)=>{for(let i=0;i<n;i++){const a=-1.8+i/(n-1)*3.6,x=Math.sin(a)*.128,z=-Math.cos(a)*.112-.012;add(cap(.043,l,x,y,z,[1,1,.9],0,(i%2?.07:-.07),7),1,3,i%2?1:.92);add(sph(.043,x*1.07,y-l*.5-pu,z*1.1,[1,1.25,.95],7,6),1,3,cl)}};
+    const raya=()=>{for(let i=0;i<6;i++){const q=i/5,x=-.075+q*.165;add(sph(.036,x,1.786-q*.042,.082-x*x*2.4,[1.25,.8,.8],7,6),1,3,.96+.08*(i%2))}},medio=()=>{for(const s of[-1,1])add(sph(.062,s*.062,1.772,.058,[1.15,.62,.85],8,6),1,3)};
+    add(cap(.0055,.030,0,1.617,.1235,[1,1,1],0,Math.PI/2,5),1,0,.52);for(const s of[-1,1])add(sph(.0062,s*.0195,1.6205,.1205,[1,1,1],5,4),1,0,.52);
+    if(kind==='n1'){casco();medio();mel(9,1.575,.17,.075,1.85);add(cyl(.140,.148,.085,0,1.788,-.005,[1,1,1.05],14),1,5);add(cyl(.148,.262,.022,0,1.744,-.005,[1,1,1.05],18),1,5);add(cyl(.1495,.1505,.024,0,1.764,-.005,[1,1,1.05],14),1,6);add(cyl(.165,.285,.34,0,.86,0,[1.08,1,.9],14,true),0,1,.95);bol()}
+    if(kind==='n2'){casco();raya();mel(9,1.60,.10,.045,1.12);add(aro(.143,.0135,-.62,1.722),1,5);bol()}
+    if(kind==='n3'){add(sph(.139,0,1.706,-.024,[.99,1.0,1.03],12,9),1,3);for(let i=0;i<7;i++){const q=i/6,x=-.088+q*.18;add(sph(.036,x,1.792-q*.050,.094-Math.abs(x)*.30,[1.35,.72,.8],7,6).rotateZ(0),1,3,.95+.1*(i%2))}for(const s of[-1,1])add(sph(.05,s*.117,1.69,-.005,[.42,1.15,1],7,6),1,3);add(sph(.075,0,1.625,-.085,[1.3,1,.62],8,6),1,3);bol()}
+    if(kind==='pn1'){add(sph(.150,0,1.698,-.026,[1,1.06,1.0],10,8),1,5);add(cap(.12,.14,0,1.5,-.045,[1.3,1,.85],0,0,8),0,5);medio();for(const s of[-1,1]){add(cap(.036,.20,s*.118,1.545,.045,[.9,1,1],0,s*.05,7),1,3);add(sph(.036,s*.127,1.40,.05,[1,1.2,1],7,6),1,3,1.85)}add(aro(.147,.0105,-.42,1.758),1,6)}
+    if(kind==='pn2'){casco();raya();mel(9,1.60,.10,.045,1.12);add(aro(.145,.013,-.45,1.738),1,5)}
+    if(kind==='pn3'){add(sph(.138,0,1.70,-.022,[.98,1.02,1.02],10,8),1,3);for(let i=0;i<5;i++){const q=i/4,x=-.07+q*.15;add(sph(.032,x,1.752-q*.018,.108-Math.abs(x)*.30,[1.3,.7,.7],7,6),1,3)}add(new r.TorusGeometry(.117,.048,7,14).rotateX(1.42).translate(0,1.79,-.012),1,5);add(sph(.105,0,1.815,-.012,[1,.8,1],8,6),1,5,.94);add(cap(.022,.12,.10,1.68,-.11,[1,1,.6],0,-.15,6),1,5,.9)}}
+  if(past)add(cyl(.17,kind==='pm'||kind==='pn1'||kind==='pn2'?.31:.27,kind==='pn3'?.62:.78,0,kind==='pn3'?.70:.62,0,[1.08,1,.86],12,true),0,1,.95),add(cyl(.198,.205,.075,0,.985,0,[1.08,1,.88],12,true),0,6);
   for(const s of[-1,1]){const a=s<0?2:4,l=s<0?6:8;add(cap(past?.062:.052,.2,s*.235,1.27,0,[1,1,1],0,s*.1,7),a,1);add(cap(past?.055:.043,.2,s*.262,1.0,.01,[1,1,1],0,s*.04,7),a+1,past?1:0);add(sph(.048,s*.27,.85,.02,[.8,1.1,.9],7,6),a+1,0);
-    add(cap(.076,.3,s*.092,.72,0,[1,1,1],0,0,8),l,2);add(cap(.058,.3,s*.092,.31,0,[1,1,1],0,0,8),l+1,past?0:2);add(cap(.052,.1,s*.092,.055,.045,[.95,1,.9],Math.PI/2,0,7),l+1,4)}
+    add(cap(.076,.3,s*.092,.72,0,[1,1,1],0,0,8),l,2);add(cap(.058,.3,s*.092,.31,0,[1,1,1],0,0,8),l+1,past?(kind==='pn3'?2:0):kind==='n2'||kind==='n3'?0:2);if(kind==='n2'||kind==='n3')add(cyl(.088,.092,.10,s*.092,.565,0,[1,1,1],9,true),l,2,.92);add(cap(.052,.1,s*.092,.055,.045,[.95,1,.9],Math.PI/2,0,7),l+1,4)}
   const g=new r.BufferGeometry;g.setAttribute('position',new r.Float32BufferAttribute(P,3));g.setAttribute('normal',new r.Float32BufferAttribute(N,3));g.setAttribute('slot',new r.Float32BufferAttribute(C,2));g.setAttribute('bone',new r.Float32BufferAttribute(B,1));g.setIndex(I);return g}
 /* a1..a4: colores empaquetados (camisa,pantalón,pelo,extra) + pose: fase, marcha(0-2), brazo, inclinación */
 const POSE_GLSL=`attribute vec2 slot;attribute float bone;

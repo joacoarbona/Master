@@ -2,7 +2,7 @@
 const V3=(x,y,z)=>new THREE.Vector3(x,y,z), COL=c=>new THREE.Color(c);
 const UN={uT:{value:0},uC:{value:V3(0,0,0)},uR:{value:0},uIn:{value:2},uRing:{value:0},uNight:{value:0},uSun:{value:V3(0,1,0)},
   uFog:{value:COL('#d8dfe6')},uFogS:{value:COL('#ffe2b0')},uFogD:{value:.0011},uKit:{value:null},uFac:{value:null},uGA:{value:null},uGB:{value:null},uAO:{value:null},
-  uHs:{value:null},uHsR:{value:new THREE.Vector4(0,0,1,1)},uLamp:{value:Array.from({length:6},()=>new THREE.Vector4(0,-999,0,0))},uWind:{value:1},uCloud:{value:.25},uSat:{value:1}};
+  uHs:{value:null},uHsR:{value:new THREE.Vector4(0,0,1,1)},uLamp:{value:Array.from({length:6},()=>new THREE.Vector4(0,-999,0,0))},uWind:{value:1},uCloud:{value:.25},uSat:{value:1},uPZ:{value:null},uPZr:{value:new THREE.Vector4(0,0,1,1)}};
 const GL_COMMON=`
 uniform float uT,uR,uIn,uRing,uNight,uFogD,uCloud;uniform vec3 uC,uSun,uFog,uFogS;uniform sampler2D uHs;uniform vec4 uHsR;uniform vec4 uLamp[6];
 varying vec3 vWp;varying vec3 vWn;
@@ -55,20 +55,20 @@ function buildMats(){
     post:'{vec3 vv=normalize(cameraPosition-vWp);vec3 nn=normalize(vWn);float fr=pow(1.-max(dot(vv,nn),0.),3.);vec3 rr=reflect(-vv,nn);vec3 sk=mix(uFog,uFog*.75+vec3(.05,.10,.18),clamp(rr.y*2.,0.,1.));outgoingLight=mix(outgoingLight,sk*(1.-uNight*.8),gM*(.05+.42*fr));outgoingLight+=gM*uFogS*pow(max(dot(rr,uSun),0.),60.)*1.6*(1.-uNight);}'});
   // el color de vértice ya se multiplica en map: anulamos color_fragment en fachadas
   const f2=m=>{const b=m.onBeforeCompile;m.onBeforeCompile=s=>{b(s);s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','')};return m};
-  const iron=era=>patch(new THREE.MeshLambertMaterial({map:mats.ironTex,alphaTest:.45,side:THREE.DoubleSide,vertexColors:true}),{era,key:'iron',emi:'totalEmissiveRadiance+=step(.86,diffuseColor.r)*step(diffuseColor.b,.72)*step(.6,diffuseColor.g)*vec3(1.,.72,.36)*uNight*2.2;'});
-  mats.ironTex=buildIronTex();
-  for(const e of[1,2,0]){mats['kit'+e]=kit(e);mats['iron'+e]=iron(e)}
+  const iron=(era,t)=>patch(new THREE.MeshLambertMaterial({map:t,alphaTest:.45,side:THREE.DoubleSide,vertexColors:true}),{era,key:'iron',emi:'totalEmissiveRadiance+=step(.86,diffuseColor.r)*step(diffuseColor.b,.72)*step(.6,diffuseColor.g)*vec3(1.,.72,.36)*uNight*2.2;'});
+  mats.ironTex=buildIronTex();mats.rejaTex=buildRejaTex();
+  for(const e of[1,2,0]){mats['kit'+e]=kit(e);mats['iron'+e]=iron(e,mats.ironTex);mats['reja'+e]=iron(e,mats.rejaTex)}
   mats.fac1=f2(fac(1));mats.fac2=f2(fac(2));
   mats.glow=new THREE.MeshBasicMaterial({color:'#ffd27a'});
   mats.terrain=patch(new THREE.MeshLambertMaterial({}),{key:'ter',vd:'attribute vec3 aux;varying vec3 vAux;',vb:'vAux=aux;',
-    fd:`uniform highp sampler2DArray uKit;uniform sampler2D uGA,uGB,uAO;varying vec3 vAux;float tH;vec2 rG=vec2(0.);
-vec4 K(vec2 u,float l){return texture(uKit,vec3(u,l));}`,
+    fd:`uniform highp sampler2DArray uKit;uniform sampler2D uGA,uGB,uAO,uPZ;uniform vec4 uPZr;varying vec3 vAux;float tH;vec2 rG=vec2(0.);
+vec4 K(vec2 u,float l){return texture(uKit,vec3(u,l));}vec4 KG(vec2 u,vec2 a,vec2 b,float l){return textureGrad(uKit,vec3(u,l),a,b);}`,
     map:`vec2 W=vWp.xz;vec2 gu=(W+vec2(590.,1012.))/vec2(1412.,1332.);vec3 nW=normalize(vWn);float era=fragEra();
 float inb=step(0.,gu.x)*step(gu.x,1.)*step(0.,gu.y)*step(gu.y,1.);
 float n1=vnoise(W*.045),n2=vnoise(W*.31+7.);float edge=(K(W/5.,13.).a-.5)*.22;
 vec4 gr=K(W/4.6,10.),ea=K(W/5.5,11.);
 float dry=smoothstep(.25,.8,n1*.7+n2*.3);vec3 c=mix(gr.rgb*vec3(.86,.95,.72),ea.rgb*vec3(.92,.90,.80),dry*.72+.08);tH=mix(gr.a,ea.a,dry);
-vec3 ao3=texture2D(uAO,gu).rgb;float ao;
+vec3 ao3=texture2D(uAO,gu).rgb;float ao;vec2 wx=dFdx(W),wy=dFdy(W);
 if(era<1.5){vec3 g=texture2D(uGA,gu).rgb*inb;ao=ao3.r;
   float city=smoothstep(1.,14.,vAux.z);c=mix(c,ea.rgb*vec3(.93,.90,.84),city*.55);
   float gn=smoothstep(.42,.58,g.b+edge*.6);vec3 lawn=gr.rgb*vec3(.80,1.0,.62)*(.84+.32*n1);c=mix(c,lawn,gn);tH=mix(tH,gr.a,gn);
@@ -78,6 +78,11 @@ if(era<1.5){vec3 g=texture2D(uGA,gu).rgb*inb;ao=ao3.r;
   float pathy=smoothstep(4.,-6.,vAux.z);pc=mix(pc,ea.rgb*vec3(1.04,.98,.86),pathy);ph=mix(ph,ea.a*.5,pathy);
   c=mix(c,pc,pv);tH=mix(tH,ph,pv);
   float bord=smoothstep(.10,.44,g.r)*(1.-pv)*as;c=mix(c,vec3(.52,.50,.47),bord*.6);
+  // plaza de María Auxiliadora: canto en hiladas (r), albero (g), losas (b); sin nada, tierra de los macizos
+  vec2 pu=(W-uPZr.xy)*uPZr.zw;if(pu.x>0.&&pu.x<1.&&pu.y>0.&&pu.y<1.){vec4 z=textureGrad(uPZ,pu,wx*uPZr.zw,wy*uPZr.zw);if(z.a>.004){const mat2 G=mat2(-.66913,.74314,.74314,.66913);vec2 q=G*W,qa=G*wx,qb=G*wy;
+    vec4 pc=KG(q/2.05,qa/2.05,qb/2.05,17.),pf=KG(q.yx/7.3,qa.yx/7.3,qb.yx/7.3,15.),pl=KG(q/2.4,qa/2.4,qb/2.4,8.),pt=KG(q/3.1,qa/3.1,qb/3.1,11.);
+    vec3 m=pt.rgb*vec3(.47,.335,.25)*(.8+.4*n2);float h=pt.a;float w=smoothstep(.25,.75,z.g);m=mix(m,vec3(.73,.685,.60)*(.52+.42*dot(pf.rgb,vec3(.5,.4,.1))+.16*pt.a)*(.93+.14*n1),w);h=mix(h,pf.a*.25+pt.a*.12,w);
+    w=smoothstep(.10,.55,z.b);m=mix(m,pl.rgb*mix(vec3(.80,.77,.70),vec3(1.05,1.02,.95),smoothstep(.5,.85,z.b)),w);h=mix(h,pl.a*.6,w);w=smoothstep(.25,.75,z.r);m=mix(m,pc.rgb*vec3(1.10,1.08,1.04)*(.90+.18*n2),w);h=mix(h,pc.a,w);c=mix(c,m,z.a);tH=mix(tH,h,z.a);}}
 }else{vec3 g=texture2D(uGB,gu).rgb;if(inb<.5)g=vec3(0.,.35,.3);ao=ao3.g;
   float ty=g.g;vec2 tz=vec2(textureSize(uGB,0));float ang=(textureLod(uGB,(floor(gu*tz)+.5)/tz,0.).b-.08)*3.74;vec2 fd=vec2(cos(ang),sin(ang));float fd2=1./(1.+length(vViewPosition)*.006);float fu=.5+.5*sin(dot(W,fd)*2.9+n2*1.2)*fd2;
   vec3 wheat=vec3(.74,.54,.21)*(.62+.42*gr.a+.16*fu),fal=ea.rgb*vec3(.70,.52,.37)*(.72+.42*fu),oli=mix(ea.rgb*vec3(.86,.72,.52),gr.rgb*vec3(.9,1.,.7),smoothstep(.45,.8,n2)*.6),hu=mix(fal*.9,vec3(.27,.41,.15)*(.6+gr.a*.8),smoothstep(.40,.80,fu)*.8);
@@ -109,7 +114,7 @@ class Buf{constructor(fac){this.n=0;this.cap=1024;this.p=new Float32Array(3072);
     if(this.fac===true)g.setAttribute('aid',new THREE.BufferAttribute(this.d.slice(0,n),1));
     g.setIndex(n>65535?new THREE.Uint32BufferAttribute(this.i,1):new THREE.Uint16BufferAttribute(this.i,1));g.computeBoundingSphere();return g}}
 const BATCH={};
-function buf(era,mat,x,z){const k=era+'|'+mat+'|'+Math.floor(x/CHK)+'|'+Math.floor(z/CHK);return BATCH[k]||(BATCH[k]=new Buf(mat==='fac'?true:mat==='iron'?'iron':false))}
+function buf(era,mat,x,z){const k=era+'|'+mat+'|'+Math.floor(x/CHK)+'|'+Math.floor(z/CHK);return BATCH[k]||(BATCH[k]=new Buf(mat==='fac'?true:mat==='iron'||mat==='reja'?'iron':false))}
 const eraG={0:null,1:null,2:null};
 function flushBatches(scene){for(const e of[0,1,2]){eraG[e]=eraG[e]||new THREE.Group;scene.add(eraG[e])}let tris=0,calls=0;
   for(const k in BATCH){const[e,m]=k.split('|'),b=BATCH[k];if(!b.i.length)continue;const mesh=new THREE.Mesh(b.geo(),mats[m+e]);mesh.castShadow=true;mesh.receiveShadow=true;mesh.matrixAutoUpdate=false;mesh.userData.m=m;eraG[e].add(mesh);tris+=b.i.length/3;calls++;delete BATCH[k]}
