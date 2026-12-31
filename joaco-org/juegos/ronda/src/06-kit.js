@@ -4,7 +4,7 @@ const _cc=new Map;function rgb(c){if(Array.isArray(c))return c;let v=_cc.get(c);
 const SRGB=(r,g,b)=>{const k=new THREE.Color().setRGB(r,g,b,THREE.SRGBColorSpace);return[k.r,k.g,k.b]};
 class Kit{
   constructor(era,X,Y,deg=0,y=null,map=true){this.era=era;this.ox=map?X-OX:X;this.oz=map?Y-OZ:Y;const a=deg*Math.PI/180;this.a=a;this.c=Math.cos(a);this.s=Math.sin(a);this.y=y===null?hAt(this.ox,this.oz):y;this.bx=this.ox;this.bz=this.oz}
-  sub(x,z,deg=0,y=0){const k=Object.create(Kit.prototype);const p=this.W(x,z);Object.assign(k,{era:this.era,ox:p[0],oz:p[1],y:this.y+y,a:this.a+deg*Math.PI/180,bx:this.bx,bz:this.bz});k.c=Math.cos(k.a);k.s=Math.sin(k.a);return k}
+  sub(x,z,deg=0,y=0){const k=Object.create(Kit.prototype);const p=this.W(x,z);Object.assign(k,{era:this.era,ox:p[0],oz:p[1],y:this.y+y,a:this.a+deg*Math.PI/180,bx:this.bx,bz:this.bz});k.c=Math.cos(k.a);k.s=Math.sin(k.a);if(Object.hasOwn(this,'b'))k.b=this.b;return k}
   W(x,z){return[this.ox+x*this.c-z*this.s,this.oz+x*this.s+z*this.c]}
   b(m='kit'){return buf(this.era,m,this.bx,this.bz)}
   h(x,z){const p=this.W(x,z);return hAt(p[0],p[1])-this.y}
@@ -47,7 +47,7 @@ class Kit{
     for(const side of[1,-1]){const zz=side*d/2,id=all.map(p=>k._v(B,[p[0],y+p[1],zz],[0,0,side],(side*p[0])/s,(y+p[1])/s,l,C,ao(p[1])));for(const t of T){const a=all[t[0]],b=all[t[1]],e=all[t[2]],ccw=(b[0]-a[0])*(e[1]-a[1])-(b[1]-a[1])*(e[0]-a[0])>0;(side>0)===ccw?B.i.push(id[t[0]],id[t[1]],id[t[2]]):B.i.push(id[t[0]],id[t[2]],id[t[1]])}}
     const rim=(R,ilay,icol)=>{const n=R.length;let u=0;for(let i=0;i<n;i++){const a=R[i],b=R[(i+1)%n],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<1e-4)continue;if(Math.abs(a[1])<1e-4&&Math.abs(b[1])<1e-4){u+=L;continue}if(o.tapas===0&&Math.abs(a[0]-b[0])<1e-4&&Math.abs(Math.abs(a[0])-w/2)<1e-3)continue;k.quad([a[0],y+a[1],d/2],[a[0],y+a[1],-d/2],[b[0],y+b[1],-d/2],[b[0],y+b[1],d/2],l,c,{v0:u,ao:[.9,.9,.9,.9]});u+=L}};
     // contorno en sentido antihorario visto desde +z
-    rim(P);H.forEach(r=>rim(r));
+    rim(P);H.forEach((r,i)=>HO[i].hueco||rim(r));
     if(o.solid!==0){const y0=o.sy===undefined?y:o.sy;let L=-w/2;for(const q of B0){if(q.x-q.w/2-L>.05)k.solid((L+q.x-q.w/2)/2,0,q.x-q.w/2-L,d,y0,y+h,o.so||{});k.solid(q.x,0,q.w,d,y+(q.y||0)+q.h*.94,y+h,o.so||{});L=q.x+q.w/2}if(w/2-L>.05)k.solid((L+w/2)/2,0,w/2-L,d,y0,y+h,o.so||{})}
     // dovelas
     if(o.ring)for(const q of ops)if(q.t==='h'||q.t==='a'||!q.t)k.ring(q,y,d/2+.06,o.ring===true?{}:o.ring);return k}

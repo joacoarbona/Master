@@ -8,10 +8,10 @@ function voronoiT(n,c,seed,jit=.8,cy=c){ // devuelve borde (F2-F1), id y distanc
   const e=new Float32Array(n*n),id=new Float32Array(n*n),d1=new Float32Array(n*n);const px=[],py=[];for(let j=0;j<cy;j++)for(let i=0;i<c;i++){px.push(i+.5+(h2(i,j,seed)-.5)*jit);py.push(j+.5+(h2(i,j,seed+1)-.5)*jit)}
   for(let y=0,o=0;y<n;y++){const v=y/n*cy,cj=v|0;for(let x=0;x<n;x++,o++){const u=x/n*c,ci=u|0;let a=9,b=9,k=0;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++){const ii=(ci+i+c)%c,jj=(cj+j+cy)%cy,q=jj*c+ii;const dx=px[q]+(ci+i-ii)-u,dy=py[q]+(cj+j-jj)-v,d=dx*dx+dy*dy;if(d<a){b=a;a=d;k=q}else if(d<b)b=d}
     a=Math.sqrt(a);b=Math.sqrt(b);e[o]=b-a;d1[o]=a;id[o]=h2(k,3,seed+5)}}return{e,id,d:d1}}
-const LAY={plain:0,cal:1,sillar:2,mamp:3,brick:4,teja:5,wood:6,cobble:7,losa:8,asph:9,grass:10,earth:11,rock:12,leaf:13,zellige:14,sand:15,corteza:16,canto:17,placa:18,boj:19};
-const LSCALE=[4,5,4,3.2,2,2.4,2,2.6,2.8,5,5,6,11,3,1.6,8,1.5,2,2.4,1.1]; // metros por repetición
+const LAY={plain:0,cal:1,sillar:2,mamp:3,brick:4,teja:5,wood:6,cobble:7,losa:8,asph:9,grass:10,earth:11,rock:12,leaf:13,zellige:14,sand:15,corteza:16,canto:17,placa:18,boj:19,damero:20,barro:21,yeso:22,lazo:23};
+const LSCALE=[4,5,4,3.2,2,2.4,2,2.6,2.8,5,5,6,11,3,1.6,8,1.5,2,2.4,1.1,1.6,1.8,1.3,1.8]; // metros por repetición
 function buildKitTex(tick){
-  const n=TN,L=20,buf=new Uint8Array(n*n*4*L),N1=pfbm(n,4,6,1),N2=pfbm(n,16,5,2),N3=pfbm(n,64,3,3),N4=pfbm(n,3,4,4);
+  const n=TN,L=typeof CASAS==='undefined'?20:24,buf=new Uint8Array(n*n*4*L),N1=pfbm(n,4,6,1),N2=pfbm(n,16,5,2),N3=pfbm(n,64,3,3),N4=pfbm(n,3,4,4);
   const put=(l,f)=>{let o=l*n*n*4;const c=[0,0,0,0];for(let y=0,q=0;y<n;y++)for(let x=0;x<n;x++,q++){f(x,y,q,c);buf[o++]=clamp(c[0],0,255);buf[o++]=clamp(c[1],0,255);buf[o++]=clamp(c[2],0,255);buf[o++]=clamp(c[3]*255,1,255)}};
   put(0,(x,y,q,c)=>{const v=246+N3[q]*9;c[0]=v;c[1]=v;c[2]=v;c[3]=.5});
   put(1,(x,y,q,c)=>{const s=sst(.52,.8,N1[q])*13,v=253-s-(N3[q])*9;c[0]=v;c[1]=v-1-s*.12;c[2]=v-3-s*.35;c[3]=.45+N2[q]*.12+N3[q]*.06});
@@ -43,6 +43,11 @@ function buildKitTex(tick){
   put(18,(x,y,q,c)=>{const R=4,v=y/n*R,r=v|0,fy=v-r,u=x/n*2+(r&1)*.5,k=Math.floor(u),fx=u-k,id=h2(k&1,r,151),m=Math.min(sst(0,.012,Math.min(fy,1-fy)),sst(0,.006,Math.min(fx,1-fx))),ve=pick(N2,x>>1,y*3+(id*200|0),n)-.5,t=.93+id*.05+ve*.12+(N1[q]-.5)*.10;const w=m*t+(1-m)*.74;c[0]=236*w;c[1]=230*w;c[2]=216*w;c[3]=.3+m*.45+ve*.1});
   // boj recortado: hojitas apretadas
   {const V=voronoiT(n,34,161,1),V2=voronoiT(n,17,163,1);put(19,(x,y,q,c)=>{const hi=sst(.55,.05,V.d[q]),t=.50+V.id[q]*.34+hi*.26+(V2.id[q]-.5)*.18-sst(.12,.0,V.e[q])*.30+(N2[q]-.5)*.2;c[0]=(148+V.id[q]*36)*t;c[1]=(186+V.id[q]*14)*t;c[2]=(84+V.id[q]*10)*t;c[3]=clamp(hi*.8+V.id[q]*.2,0,1)})}
+  if(L>20){ // interiores: mármol en damero, barro cocido, yesería y lacería de madera
+    put(20,(x,y,q,c)=>{const u=x/n*4,v=y/n*4,i=u|0,j=v|0,e=Math.min(u-i,1-u+i,v-j,1-v+j),m=sst(0,.022,e),k=(i+j)&1,id=h2(i,j,201),ve=pick(N2,(x*(1+(k?1:2))+(id*300|0)),y+(x>>1),n)-.5,t=(k?.30:.96)+ve*(k?.14:.10)+(id-.5)*.04,w=m*t+(1-m)*.60;c[0]=250*w;c[1]=246*w;c[2]=(k?250:238)*w;c[3]=.55+m*.1});
+    put(21,(x,y,q,c)=>{const u=x/n*6,v=y/n*6,i=u|0,j=v|0,fx=u-i,fy=v-j,e=Math.min(fx,1-fx,fy,1-fy),m=sst(.0,.05,e+(N3[q]-.5)*.03),id=h2(i,j,211),t=.80+id*.24+(N2[q]-.5)*.22,az=((i%3===0)&&(j%3===0)&&Math.max(Math.abs(fx),Math.abs(fy))<.24)||0;let r=214*t,g=(134+id*20)*t,b=(92+id*16)*t;if(az){const k=Math.abs(fx-.12)+Math.abs(fy-.12)<.085;r=k?232:44;g=k?226:92;b=k?206:150}c[0]=lerp(188,r,m);c[1]=lerp(172,g,m);c[2]=lerp(148,b,m);c[3]=.2+m*.55});
+    put(22,(x,y,q,c)=>{const u=x/n,v=y/n,s=.16*Math.sin(TAU*2*v),a=Math.abs(Math.sin(Math.PI*(2*u+2*v+s))),b=Math.abs(Math.sin(Math.PI*(2*u-2*v+s))),d=Math.min(a,b),f=sst(.30,.20,d),r=sst(.12,.05,d),fl=.5+.5*Math.sin(TAU*8*u)*Math.sin(TAU*8*v+.8),ho=sst(.42,.62,fl)*(1-f),t=.86+f*.10-r*.06+(N3[q]-.5)*.06;const k=ho>.5?1:0;c[0]=lerp(lerp(206,250,f),244,ho*.8)*t;c[1]=lerp(lerp(176,240,f),232,ho*.8)*t;c[2]=lerp(lerp(150,218,f),208,ho*.8)*t;c[3]=.12+f*.62-r*.18+ho*.34});
+    put(23,(x,y,q,c)=>{const X=(x/n*2)%1-.5,Y=(y/n*2)%1-.5,a=Math.abs(X),b=Math.abs(Y),p=Math.abs(X+Y)*.7071,m=Math.abs(X-Y)*.7071,o=.2071,l=Math.min(Math.abs(a-o),Math.abs(b-o),Math.abs(p-o),Math.abs(m-o)),z=sst(.034,.022,l),in8=Math.max(a,b)<o||Math.max(p,m)<o,g=pick(N2,x*3,y>>1,n),t=.72+(g-.5)*.36;let r=92,G=52,B=30;if(in8){r=150;G=44;B=34}else if(a>.40&&b>.40){r=38;G=74;B=112}const o2=Math.hypot(X,Y)<.045||Math.hypot(a-.5,b-.5)<.05;if(o2){r=236;G=186;B=82}c[0]=lerp(r,214*t+20,z);c[1]=lerp(G,150*t+16,z);c[2]=lerp(B,92*t+10,z);c[3]=.15+z*.7+(o2?.5:0)})}
   const T=new THREE.DataArrayTexture(buf,n,n,L);T.format=THREE.RGBAFormat;T.type=THREE.UnsignedByteType;T.colorSpace=THREE.SRGBColorSpace;T.wrapS=T.wrapT=THREE.RepeatWrapping;T.minFilter=THREE.LinearMipmapLinearFilter;T.magFilter=THREE.LinearFilter;T.generateMipmaps=true;T.anisotropy=ANISO;T.needsUpdate=true;return T}
 const pick=(a,x,y,n)=>a[((y%n+n)%n)*n+((x%n+n)%n)];
 let ANISO=4;

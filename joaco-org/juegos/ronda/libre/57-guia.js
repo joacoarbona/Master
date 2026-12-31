@@ -51,7 +51,7 @@ const DEST={d:null,A:null,P:[],K:[],Y:[],m:0,t:0,no:false,s0:0,ap:1e9,
     // puntos cada 2,5 m como mucho, con su altura
     const Q=[],K=[];let l=0;for(const a of P){const b=Q[Q.length-1];if(!b){Q.push(a);K.push(0);continue}const s=dist2(...b,...a);if(s<.3)continue;const n=Math.ceil(s/2.6);for(let i=1;i<=n;i++){Q.push([lerp(b[0],a[0],i/n),lerp(b[1],a[1],i/n)]);K.push(l+s*i/n)}l+=s}
     this.P=Q;this.K=K;this.m=l;this.ap=P.ap??1e9;const Y=this.Y=[];let y=p.y;for(let i=0;i<Q.length&&K[i]<150;i++){const[a,b]=Q[i],g=groundY(e,a,b,y+1.1,.5),dk=deckY(e,a,b);y=dk!==null&&dk>g&&Math.abs(dk-y)<3?dk:g;Y.push(y)}this.s0=0},
-  paso(dt){if(!this.d){ESTELA.pon(0);return}this.t-=dt;if(this.t<=0||this.er!==PL.era||this.mo!==PL.mode){this.er=PL.era;this.mo=PL.mode;this.t=.5;this.traza()}ESTELA.pon(1)}};
+  paso(dt){if(!this.d){ESTELA.pon(0);return}this.t-=dt;if(this.t<=0||this.er!==PL.era||this.mo!==PL.mode){this.er=PL.era;this.mo=PL.mode;this.t=.5;this.traza()}ESTELA.pon(!CASAS.dentro)}};
 /* ───── estela: flechas amarillas que avanzan por el suelo ───── */
 const ESTELA={n:44,m:null,ini(sc){const F=(s,c)=>[[0,.62],[-.82,-.02],[-.82,-.52],[0,.10],[.82,-.52],[.82,-.02]].map(([x,z])=>[x*s,z*s+(s<1?.010:0),c]),P=[],C=[],I=[];for(const[L,c]of[[F(1),rgb('#15181d')],[[[0,.50],[-.70,-.05],[-.70,-.34],[0,.21],[.70,-.34],[.70,-.05]],rgb('#ffcf1a')]]){const o=P.length/3;for(const[x,z]of L){P.push(x,0,z);C.push(...c)}I.push(o,o+1,o+3,o+1,o+2,o+3,o,o+3,o+5,o+5,o+3,o+4)}
     const g=new THREE.BufferGeometry;g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('co',new THREE.Float32BufferAttribute(C,3));g.setIndex(I);this.a=new THREE.InstancedBufferAttribute(new Float32Array(this.n),1);g.setAttribute('iA',this.a);
