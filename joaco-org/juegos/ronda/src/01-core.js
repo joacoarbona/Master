@@ -17,3 +17,5 @@ function polyArea(p){let a=0;for(let i=0,j=p.length-1;i<p.length;j=i++)a+=p[j][0
 /* distancia a segmento: devuelve [d2,t] */
 let _sd=0,_st=0;
 function segD(px,pz,ax,az,bx,bz){const dx=bx-ax,dz=bz-az,l=dx*dx+dz*dz;let t=l?((px-ax)*dx+(pz-az)*dz)/l:0;t=t<0?0:t>1?1:t;const ex=px-ax-dx*t,ez=pz-az-dz*t;_st=t;return _sd=ex*ex+ez*ez}
+/* los juegos de coches despejan sus calles: función (época,x,z,margen) que dice dónde no se pone mobiliario ni árboles */
+let DESPEJA=null;

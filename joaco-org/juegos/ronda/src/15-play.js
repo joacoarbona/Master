@@ -46,14 +46,14 @@ const AVS=[ // atuendo de hoy y de entonces
  {n:'Bandolero',k:1,lock:12,now:['h1',['#f4efe2','#3a2a20','#1a1412','#2a201a','#d9a176','#9a2438']],past:['ph',['#3a2a20','#e9dcc0','#1a1412','#9a2438','#d9a176','#c9973a']]},
  {n:'Astrónoma',k:0,lock:24,now:['m1',['#1f3a6a','#1a2440','#e8e4da','#e8c25a','#e3b08a','#e8c25a']],past:['pm',['#1f3a6a','#e8c25a','#e8e4da','#2a4a8a','#e3b08a','#e8c25a']]}];
 const PM={};
-function buildPlayer(sc){for(const a of AVS)for(const k of[a.now[0],a.past[0]])PM[k]=PM[k]||makeCrowd(sc,k,2,0);
-  // alas de seda, madera y plumas
-  const P=[],N=[],C=[],I=[],q=(a,b,c,d,col)=>{const o=P.length/3;P.push(...a,...b,...c,...d);for(let i=0;i<4;i++){N.push(0,1,0);C.push(...col)}I.push(o,o+1,o+2,o,o+2,o+3,o,o+2,o+1,o,o+3,o+2)};const n=9;
+/* alas de seda, madera y plumas */
+function alasGeo(){const P=[],N=[],C=[],I=[],q=(a,b,c,d,col)=>{const o=P.length/3;P.push(...a,...b,...c,...d);for(let i=0;i<4;i++){N.push(0,1,0);C.push(...col)}I.push(o,o+1,o+2,o,o+2,o+3,o,o+2,o+1,o,o+3,o+2)};const n=9;
   for(const s of[-1,1]){for(let i=0;i<n;i++){const u=i/n,v=(i+1)/n,f=t=>[s*(.12+t*2.75),.10*Math.sin(t*2.6),.42-t*t*.55],g=t=>[s*(.12+t*2.75),.02*Math.sin(t*2.6),-.55-Math.sin(t*3.1)*.62-(Math.round(t*n)%2)*.16+t*.5],cc=i%3===2?[.80,.30,.16]:[.96,.90,.74];q(f(u),f(v),g(v),g(u),cc)}
     for(let i=0;i<7;i++){const t=.34+i*.105,x=s*(.12+t*2.75);q([x-.05*s,.0,-.75-Math.sin(t*3.1)*.5],[x+.06*s,.0,-.75-Math.sin(t*3.1)*.5],[x+.09*s,-.03,-1.35-Math.sin(t*3.1)*.5+t*.5],[x,-.03,-1.35-Math.sin(t*3.1)*.5+t*.5],i&1?[.35,.24,.16]:[.62,.46,.30])}
     q([s*.05,.05,.44],[s*2.85,.05,-.12],[s*2.85,.0,-.17],[s*.05,-.02,.39],[.45,.28,.15])}
-  const g=new THREE.BufferGeometry;g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C.map(v=>v*v),3));g.setIndex(I);
-  const m=PL.wingM=new THREE.Mesh(g,patch(new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}),{key:'wing',vd:'uniform float uF;',vb:'transformed.y+=sin(uF)*abs(position.x)*abs(position.x)*.10+sin(uT*7.+position.x*2.)*.012*abs(position.x);',un:{uF:PL.uF={value:0}}}));m.castShadow=true;m.visible=false;m.frustumCulled=false;sc.add(m)}
+  const g=new THREE.BufferGeometry;g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C.map(v=>v*v),3));g.setIndex(I);return g}
+function buildPlayer(sc){for(const a of AVS)for(const k of[a.now[0],a.past[0]])PM[k]=PM[k]||makeCrowd(sc,k,2,0);
+  const g=alasGeo(),m=PL.wingM=new THREE.Mesh(g,patch(new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}),{key:'wing',vd:'uniform float uF;',vb:'transformed.y+=sin(uF)*abs(position.x)*abs(position.x)*.10+sin(uT*7.+position.x*2.)*.012*abs(position.x);',un:{uF:PL.uF={value:0}}}));m.castShadow=true;m.visible=false;m.frustumCulled=false;sc.add(m)}
 function placeSafe(x,z,y){const era=PL.era;PL.x=x;PL.z=z;PL.y=y===undefined?groundY(era,x,z,hAt(x,z)+2.5,1):y;PL.vx=PL.vy=PL.vz=0;PL.on=true;PL.air0=PL.y;CAM.px=x;CAM.py=PL.y+1.5;CAM.pz=z;VEG.last.set(1e9,0,0);GRS.p.set(1e9,0,0)}
 /* busca un hueco libre cercano (al cambiar de época) */
 function freeSpot(era,x,z,y,R=26){if(!insideSolid(era,x,z,y+.05))return[x,z];for(let r=1;r<R;r+=.8)for(let i=0;i<14;i++){const a=i/14*TAU+r,X=x+Math.cos(a)*r,Z=z+Math.sin(a)*r,g=hAt(X,Z);if(Math.abs(g-hAt(x,z))<6+r*.4&&sdAt(X,Z)*sdAt(x,z)>=0&&!insideSolid(era,X,Z,g+.05)&&!insideSolid(era,X+.5,Z,g)&&!insideSolid(era,X,Z+.5,g))return[X,Z]}return null}

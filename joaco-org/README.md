@@ -98,7 +98,7 @@ Dependencias ya instaladas: recharts, lucide-react, @supabase/supabase-js, tailw
   se cambia en juegos/ronda/src/ y se monta con `npm run ronda`.
 - No usa IA ni servidor: la partida se guarda en localStorage (clave ronda-dos-tiempos-1). Se instala como app y abre sin
   conexión con el sw.js general, igual que el piano.
-- Se puede jugar con los dedos, con teclado y ratón o con mando. La calidad se adapta sola al dispositivo (QL en 90-main.js).
+- Se puede jugar con los dedos, con teclado y ratón o con mando. La calidad se adapta sola al dispositivo (QL en 80-motor.js).
 - Dos épocas en el mismo terreno: 1 es hoy, 2 es el siglo XV y 0 vale para las dos. Cada malla, bloque sólido o personaje
   lleva la suya.
 - Coordenadas: metros en el plano enderezado (X a la derecha, Y hacia abajo, 1412 × 1332). En el mundo, x = X − 590 y
@@ -121,6 +121,21 @@ Dependencias ya instaladas: recharts, lucide-react, @supabase/supabase-js, tailw
 - Los nombres del 1 al 34 son los de la guía de la Junta de Andalucía; del 36 al 43, por su posición en el plano. Faltan el
   35, el 42 y el 44, que en la foto no se identifican.
 - Licencias de las letras y de three.js en public/ronda/LICENCIAS.txt.
+
+## Gran Premio de Ronda (karts, juego 3D)
+- URL: joaco.org/ronda-karts/. Usa la misma ciudad que el paseo: `npm run ronda` monta los dos juegos (o uno solo:
+  `node juegos/ronda/montar.mjs karts`). public/ronda-karts/index.html NO se edita a mano.
+- El motor común está en src/ (80-motor.js levanta el mundo, 81-dibujo.js el plano y los retratos). Lo propio de los karts,
+  en juegos/ronda/karts/: 51 circuitos, 52 decorado, 53 karts y pilotos, 54 física, 55 objetos, 56 rivales, 57 carrera,
+  58 efectos, 59 cámara, 60 mandos, 61 sonido, 62 red, 63 iconos, 64 pantallas y 90 arranque.
+- Circuitos (tabla CIR en 51-pista.js): se dan puntos de paso en el plano y el trazado sigue las calles, se centra y mide solo
+  el hueco entre muros. Un tercer dato 1 es línea recta y 2 es un tramo volando. Las farolas, los bancos y los árboles que
+  estorban no se ponen (DESPEJA).
+- Salas (juegos/ronda/sala/30-sala.js): hasta ocho personas con un código de seis caracteres o el enlace ?sala=CODIGO. Los
+  mensajes van cifrados con el código por dos servidores MQTT públicos y no se guarda nada. Quien manda en la sala mueve a los
+  pilotos del juego; cada persona decide si le han dado. En los artefactos de Claude no hay salas (bloquean la conexión).
+- Ajustes, copas, tiempos y la sombra del contrarreloj se guardan en localStorage (clave ronda-karts).
+- Pruebas: juegos/ronda/pruebas/salas_karts.py juega una carrera entera con tres personas y un servidor de mentira.
 
 ## Pendiente de configurar
 - Documentos de la cuenta (#/app/documentos): para sincronizar el progreso, ejecutar

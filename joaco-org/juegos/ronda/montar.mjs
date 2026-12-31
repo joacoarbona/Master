@@ -1,12 +1,19 @@
-// monta el juego en un solo fichero: node juegos/ronda/montar.mjs  (o npm run ronda)
-//   sin nada      → public/ronda/index.html, la versión de joaco.org/ronda
-//   --artefacto X → la misma, sin la cabecera de la web, para publicarla como artefacto de Claude en el fichero X
+// monta los juegos de Ronda, cada uno en un solo fichero: node juegos/ronda/montar.mjs [ronda|karts|libre]  (o npm run ronda)
+//   sin juego     → todos, en public/<carpeta>/index.html
+//   --artefacto X → el juego indicado, sin la cabecera de la web, para guardarlo como artefacto de Claude en el fichero X
+// src/ tiene la ciudad y el paseo; sala/, las partidas con amigos; karts/ y libre/, lo propio de cada juego de coches
 import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';
-const D=path.dirname(fileURLToPath(import.meta.url)),lee=f=>fs.readFileSync(path.join(D,f),'utf8'),i=process.argv.indexOf('--artefacto');
-const salida=i>0?process.argv[i+1]:path.join(D,'../../public/ronda/index.html'),quita=i>0?'web':'artefacto';
-const cod=fs.readdirSync(path.join(D,'src')).filter(f=>/^\d\d-.*\.js$/.test(f)&&f!=='00-data.js').sort().map(f=>`/* ==== ${f} ==== */\n`+lee('src/'+f)).join('\n');
+const D=path.dirname(fileURLToPath(import.meta.url)),lee=f=>fs.readFileSync(path.join(D,f),'utf8'),arg=process.argv.slice(2),ia=arg.indexOf('--artefacto');
+const destino=ia>=0?arg.splice(ia,2)[1]:null;
+const DE_PASEO=/^(17|18|19|20|90)-/; // cuaderno, misiones y bucle del paseo: solo en su juego
+const JUEGOS={ronda:{dirs:['src'],html:'src/index.html',web:'ronda'},karts:{dirs:['src','sala','karts'],html:'karts/index.html',web:'ronda-karts',sin:DE_PASEO},libre:{dirs:['src','sala','libre'],html:'libre/index.html',web:'ronda-libre',sin:DE_PASEO}};
 const pon=s=>()=>s.replace(/<\/script/g,'<\\/script');
-const html=lee('src/index.html').replace(new RegExp(`<!-- ${quita} -->[\\s\\S]*?<!-- /${quita} -->\\n?`),'').replace(/<!-- \/?(web|artefacto) -->\n?/g,'');
-const out=html.replace('/*__FONTS__*/',()=>lee('src/fuentes.css')).replace('/*__THREE__*/',pon(lee('vendor/three.iife.js'))).replace('/*__DATA__*/',()=>lee('src/00-data.js')).replace('/*__CODE__*/',pon(cod));
-new Function(cod); // si algún fichero tiene un error de sintaxis, para aquí
-fs.writeFileSync(salida,out);console.log(path.relative(process.cwd(),salida),Math.round(out.length/1024)+' KB');
+function monta(n,salida){const J=JUEGOS[n],quita=destino?'web':'artefacto';
+  const F=J.dirs.flatMap(d=>fs.readdirSync(path.join(D,d)).filter(f=>/^\d\d-.*\.js$/.test(f)&&f!=='00-data.js'&&!(d==='src'&&J.sin&&J.sin.test(f))).map(f=>[f,d])).sort((a,b)=>a[0]<b[0]?-1:1);
+  const cod=F.map(([f,d])=>`/* ==== ${d}/${f} ==== */\n`+lee(d+'/'+f)).join('\n');
+  const html=lee(J.html).replace(new RegExp(`<!-- ${quita} -->[\\s\\S]*?<!-- /${quita} -->\\n?`,'g'),'').replace(/<!-- \/?(web|artefacto) -->\n?/g,'');
+  const out=html.replace('/*__FONTS__*/',()=>lee('src/fuentes.css')).replace('/*__THREE__*/',pon(lee('vendor/three.iife.js'))).replace('/*__DATA__*/',()=>lee('src/00-data.js')).replace('/*__CODE__*/',pon(cod));
+  new Function(cod); // si algún fichero tiene un error de sintaxis, para aquí
+  fs.mkdirSync(path.dirname(salida),{recursive:true});fs.writeFileSync(salida,out);console.log(path.relative(process.cwd(),salida),Math.round(out.length/1024)+' KB')}
+const cuales=arg.length?arg:Object.keys(JUEGOS).filter(n=>fs.existsSync(path.join(D,JUEGOS[n].html)));
+if(destino)monta(cuales[0]||'ronda',destino);else for(const n of cuales)monta(n,path.join(D,'../../public',JUEGOS[n].web,'index.html'));

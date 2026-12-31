@@ -35,15 +35,15 @@ function personGeo(kind){const P=[],N=[],C=[],B=[],I=[];const r=THREE;
 /* a1..a4: colores empaquetados (camisa,pantalón,pelo,extra) + pose: fase, marcha(0-2), brazo, inclinación */
 const POSE_GLSL=`attribute vec2 slot;attribute float bone;
 vec3 rX(vec3 p,vec3 o,float a){float c=cos(a),s=sin(a);p-=o;return vec3(p.x,p.y*c-p.z*s,p.y*s+p.z*c)+o;}vec3 rZ(vec3 p,vec3 o,float a){float c=cos(a),s=sin(a);p-=o;return vec3(p.x*c-p.y*s,p.x*s+p.y*c,p.z)+o;}vec3 rY(vec3 p,vec3 o,float a){float c=cos(a),s=sin(a);p-=o;return vec3(p.x*c+p.z*s,p.y,-p.x*s+p.z*c)+o;}
-/* po=(fase, marcha, especial, inclinación) especial:0 normal,1 saluda,2 planea,3 monta,4 habla,5 guitarra */
-void pose(inout vec3 p,inout vec3 n,vec4 po,float yaw){vec3 q=p+n;float f=po.x,g=po.y,sp=po.z;float sw=sin(f),am=mix(.0,.62,min(g,1.))+max(g-1.,0.)*.42;float run=max(g-1.,0.);float idle=(1.-min(g,1.));float br=sin(uT*1.9+f*.0+position.x)*.0;
+/* po=(fase, marcha, especial, inclinación) especial:0 normal,1 saluda,2 planea,3 monta,4 habla,5 guitarra,6 conduce,7 celebra */
+void pose(inout vec3 p,inout vec3 n,vec4 po,float yaw){if(bone<.5&&po.z>5.5&&po.z<6.5&&p.y<.93){float u=.93-p.y;p.z+=u*.62;p.y=.93-u*.13;}vec3 q=p+n;float f=po.x,g=po.y,sp=po.z;float sw=sin(f),am=mix(.0,.62,min(g,1.))+max(g-1.,0.)*.42;float run=max(g-1.,0.);float idle=(1.-min(g,1.));float br=sin(uT*1.9+f*.0+position.x)*.0;
 #define J(F,O,A) p=F(p,O,A);q=F(q,O,A);
  bool L=bone>5.5;float s=(bone<3.5||(bone>5.5&&bone<7.5))?-1.:1.;vec3 hip=vec3(s*.092,.92,0.),knee=vec3(s*.092,.50,0.),sho=vec3(s*.22,1.42,0.),elb=vec3(s*.25,1.12,0.);
- if(L){float a=sw*s*am;float kb=max(0.,-cos(f)*s*-1.)*(.55+run*.75)*min(g,1.)+run*.12;if(sp>2.5&&sp<3.5){a=-1.25;kb=1.35;}if(sp>1.5&&sp<2.5){a=.55+.06*sin(uT*3.+s);kb=.35;}if(bone==7.||bone==9.){J(rX,knee,kb)}J(rX,hip,-a)if(sp>2.5&&sp<3.5){J(rZ,hip,s*.42)}}
- else if(bone>1.5){float a=-sw*s*am*.85;float eb=.18+g*.42+run*.35;float ab=.0;if(sp>.5&&sp<1.5&&s>0.){a=2.55;ab=.35+sin(uT*7.)*.32;eb=.25;}if(sp>1.5&&sp<2.5){a=.25;ab=1.42;eb=.0;}if(sp>2.5&&sp<3.5){a=.75;eb=.75;}if(sp>3.5&&sp<4.5){a=.35+.3*sin(uT*3.1+s*1.3);eb=.9+.4*sin(uT*2.3+s);}if(sp>4.5){a=s<0.?.95:.55+.10*sin(uT*9.);eb=s<0.?1.35:1.5;ab=s<0.?.25:-.15;}
+ if(L){float a=sw*s*am;float kb=max(0.,-cos(f)*s*-1.)*(.55+run*.75)*min(g,1.)+run*.12;if(sp>2.5&&sp<3.5){a=-1.25;kb=1.35;}if(sp>1.5&&sp<2.5){a=.55+.06*sin(uT*3.+s);kb=.35;}if(sp>5.5&&sp<6.5){a=1.42;kb=.62;}if(bone==7.||bone==9.){J(rX,knee,kb)}J(rX,hip,-a)if(sp>2.5&&sp<3.5){J(rZ,hip,s*.42)}}
+ else if(bone>1.5){float a=-sw*s*am*.85;float eb=.18+g*.42+run*.35;float ab=.0;if(sp>.5&&sp<1.5&&s>0.){a=2.55;ab=.35+sin(uT*7.)*.32;eb=.25;}if(sp>1.5&&sp<2.5){a=.25;ab=1.42;eb=.0;}if(sp>2.5&&sp<3.5){a=.75;eb=.75;}if(sp>3.5&&sp<4.5){a=.35+.3*sin(uT*3.1+s*1.3);eb=.9+.4*sin(uT*2.3+s);}if(sp>4.5&&sp<5.5){a=s<0.?.95:.55+.10*sin(uT*9.);eb=s<0.?1.35:1.5;ab=s<0.?.25:-.15;}if(sp>5.5&&sp<6.5){a=.92;eb=.50;ab=-.05;}if(sp>6.5){a=2.70+.22*sin(uT*7.+po.x*3.+s);eb=.20;ab=.30+.12*sin(uT*5.+po.x);}
   if(bone==3.||bone==5.){J(rX,elb,-eb)}J(rX,sho,-a)J(rZ,sho,s*ab)}
  else if(bone>.5){float nd=idle*sin(uT*.6+po.x)*.10;J(rY,vec3(0.,1.55,0.),nd*2.2)J(rX,vec3(0.,1.52,0.),(sp>1.5&&sp<2.5)?-1.05:.05*sin(uT*1.1+po.x)*idle)}
- float bob=abs(cos(f))*.045*min(g,1.)+run*.05*abs(cos(f));float tw=sw*.10*min(g,1.);if(!L){J(rY,vec3(0.),tw)}
+ float bob=abs(cos(f))*.045*min(g,1.)+run*.05*abs(cos(f));if(sp>6.5)bob+=max(0.,sin(uT*7.+po.x*3.))*.07;float tw=sw*.10*min(g,1.);if(!L){J(rY,vec3(0.),tw)}
  float ln=po.w+run*.16;J(rX,vec3(0.,.9,0.),ln)if(sp>1.5&&sp<2.5){J(rX,vec3(0.,1.1,0.),1.18)}
  p.y+=bob;q.y+=bob;n=normalize(q-p);}
 `;
