@@ -70,6 +70,7 @@ export const DEFAULT_PROJECTS: ProjectTile[] = [
   { id: "piano", emoji: "🎹", title: "Piano a compás", description: "Aprende con pantalla, piano USB o micrófono", color: "c2", href: "/piano/" },
   { id: "ronda", emoji: "🌉", title: "Ronda, dos tiempos", description: "Pasea en 3D por la Ronda de hoy y la andalusí", color: "c3", href: "/ronda/" },
   { id: "ronda-karts", emoji: "🏎️", title: "Gran Premio de Ronda", description: "Karts por la Ronda de hoy y la del siglo XV, con salas", color: "c4", href: "/ronda-karts/" },
+  { id: "ronda-libre", emoji: "🔑", title: "Ronda a tu aire", description: "Mundo abierto en 3D: diez encargos en dos siglos", color: "c1", href: "/ronda-libre/" },
 ];
 
 const STYLES = `

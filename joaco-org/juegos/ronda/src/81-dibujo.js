@@ -1,7 +1,7 @@
 /* ───────── dibujos planos compartidos: estrella, retratos y plano de la ciudad ───────── */
 const STAR='<svg viewBox="0 0 24 24"><path fill="F" stroke="S" stroke-width="1.4" stroke-linejoin="round" d="M12 2l2.4 5.2 5.4-2-2 5.4L23 13l-5.2 2.4 2 5.4-5.4-2L12 24l-2.4-5.2-5.4 2 2-5.4L1 13l5.2-2.4-2-5.4 5.4 2z" transform="scale(.93) translate(.9 0)"/></svg>';
 const star=on=>STAR.replace('F',on?'#f6dd3f':'none').replace('S',on?'#b98d12':'#b9a99a');
-const muneco=(a,past)=>{const[k,c]=past?a.past:a.now,p=k[0]==='p',n=/n\d$/.test(k),P=(d,f)=>`<path d="${d}" fill="${f}"/>`,E=(x,y,rx,ry,f)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}"/>`;
+const muneco=(a,past)=>{const[k,c]=past?a.past:a.now;if(GENTE[k]&&GENTE[k].cara)return GENTE[k].cara(c);const p=k[0]==='p',n=/n\d$/.test(k),P=(d,f)=>`<path d="${d}" fill="${f}"/>`,E=(x,y,rx,ry,f)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}"/>`;
   // lo que va detrás de la cara (melenas) y lo que va encima (flequillos, sombreros y tocados)
   const cl=c[2]==='#8a6440'?'#c9a46e':c[2];
   const tras={n1:P('M12 28C10 11 20 5 30 5s20 6 18 23c3 9 3 18 1.500 27-2 4-6 4-8 1.500H18.500c-2 2.500-6 2.500-8-1.500C9 46 9 37 12 28z',c[2])+P('M10.300 46c-.6 4-.4 7 .2 9 2 4 6 4 8 1.500l1-10.500zM49.700 46c.6 4 .4 7-.2 9-2 4-6 4-8 1.500l-1-10.500z',cl),n2:P('M12.500 27C11 11 20 6 30 6s19 5 17.500 21c2.500 6 2.500 11 1.500 16-2 3.500-5.500 3-7 1H18c-1.500 2-5 2.500-7-1-1-5-1-10 1.500-16z',c[2]),pn2:P('M12.500 27C11 11 20 6 30 6s19 5 17.500 21c2.500 6 2.500 11 1.500 16-2 3.500-5.500 3-7 1H18c-1.500 2-5 2.500-7-1-1-5-1-10 1.500-16z',c[2])}[k]||'';

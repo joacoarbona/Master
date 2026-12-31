@@ -1,0 +1,40 @@
+/* ───────── monedas sueltas, partida guardada, pinturas y taller ───────── */
+/* las ocho de los karts y una dorada, que se gana con los diez encargos */
+const PINTURAS=[...PINT,['#e0a51e','#fff6da']],PRECIO=[30,30,45,45,60,60,80,80,0],NOMP=['Roja','Naranja','Azul','Negra','Morada','Turquesa','Rosa','Verde','Dorada'];
+const COLOR=t=>AJ.pin[t]===undefined?undefined:PINTURAS[AJ.pin[t]];
+const MON={L:[],m:null,n:56,
+  /* ristras de cinco por las calles por las que se circula, distintas en cada visita */
+  ini(sc){for(const[e,N,sep]of[[1,38,88],[2,18,62]]){const S=red(e).S.filter(q=>q.l>20),C=[];for(let k=0;k<900&&C.length<N;k++){const q=S[Math.random()*S.length|0],l=lar(q),c=(.25+Math.random()*.5)*q.kl;const p=trozo(q,Math.max(0,c-6),Math.min(q.kl,c+6)),m=p[p.length>>1];if(C.some(o=>dist2(...o,...m)<sep)||dist2(m[0],m[1],FILA.x-OX,FILA.y-OZ)<34)continue;C.push(m);let s=0,sig=0,y=null;for(let i=1;i<p.length;i++){const d=dist2(...p[i-1],...p[i]);while(sig<=s+d&&sig<12.6){const u=d?(sig-s)/d:0,x=lerp(p[i-1][0],p[i][0],u),z=lerp(p[i-1][1],p[i][1],u);y=groundY(e,x,z,(y??(deckY(e,x,z)??hAt(x,z)))+.5,.6);this.L.push({e,x,z,y,t:0});sig+=2.9}s+=d}}}
+    const t=new Taller;t.cil(.34,.34,.075,0,0,0,'#e8a91c',0,{rx:Math.PI/2,n:20});t.cil(.25,.25,.095,0,0,0,'#ffd95a',0,{rx:Math.PI/2,n:18});for(let i=0;i<5;i++){const a=i/5*TAU,g=new THREE.BoxGeometry(.055,.15,.115);g.translate(0,.085,0);g.rotateZ(a);t.pon(g,'#c98a12')}const g=t.geo(),at=new THREE.InstancedBufferAttribute(new Float32Array(this.n*4),4);g.setAttribute('iK',at);
+    this.m=new THREE.InstancedMesh(g,patch(new THREE.MeshPhongMaterial({shininess:90,specular:'#fff2c0'}),{key:'llave',vd:'attribute vec3 cv;attribute float hu;attribute vec4 iK;varying vec3 vC;',vb:'vC=cv;',fd:'varying vec3 vC;',map:'diffuseColor.rgb=vC;',emi:'totalEmissiveRadiance+=vC*.75;'}),this.n);this.m.frustumCulled=false;this.m.count=0;this.m.visible=false;sc.add(this.m)},
+  suma(n){if(!n)return;AJ.mon=Math.max(0,AJ.mon+n);const b=$('mon');b.classList.remove('sube');void b.offsetWidth;b.classList.add('sube');this.gu=1.2},
+  regala(i){if(!AJ.com.includes(i))AJ.com.push(i)},
+  coge(c){c.t=1;this.suma(1);AU.sfx('coin');for(let i=0;i<4;i++)CHI.echa(c.x,c.y+.8,c.z,RN(1.6),1.5+Math.random(),RN(1.6),'#ffd95a',.10,.5)},
+  /* la que tiene Tabú más a mano */
+  caza(){const p=PL;let b=null,m=10;for(const c of this.V||[]){if(c.t||c.e!==p.era||Math.abs(c.y-p.y)>2)continue;const d=dist2(c.x,c.z,p.x,p.z);if(d<m){m=d;b=c}}if(!b)return null;if(dist2(b.x,b.z,TABU.x,TABU.z)<.7){this.coge(b);if(Math.random()<.3)TABU.ladra(1);return null}return[b.x,b.z]},
+  paso(dt){const p=PL;if(this.gu>0){this.gu-=dt;if(this.gu<=0)guarda()}this.n2=(this.n2||0)-dt;if(this.n2<=0||this.er!==p.era){this.n2=.5;this.er=p.era;this.V=this.L.filter(c=>!c.t&&c.e===p.era&&dist2(c.x,c.z,p.x,p.z)<100)}const c=p.mode==='coche'?YO:null,r=c?cara(c).an+.75:p.mode==='ride'?1.3:.95;for(const q of this.V){if(q.t||q.e!==p.era||Math.abs(q.y-p.y)>2.2)continue;const d=c?Math.min(dist2(q.x,q.z,c.x,c.z),dist2(q.x,q.z,c.x+Math.sin(c.ya)*cara(c).zf,c.z+Math.cos(c.ya)*cara(c).zf)):dist2(q.x,q.z,p.x,p.z);if(d<r)this.coge(q)}},
+  pinta(){const m=this.m;m.count=0;const W=UN.uT.value;for(const c of this.V||[]){if(c.t||c.e!==PL.era)continue;const i=m.count;if(i>=this.n)break;m.count++;_ke.set(0,W*2.4+c.x,0);_km2.compose(_kv.set(c.x,c.y+.78,c.z),_kq2.setFromEuler(_ke),_ks.setScalar(1));m.setMatrixAt(i,_km2)}m.visible=m.count>0;if(m.visible)m.instanceMatrix.needsUpdate=true}};
+TABU.caza=()=>MON.caza();
+/* ───── taller de pintura: un arco con tiras de colores, en una calle tranquila junto a la salida ───── */
+const TALLER={p:[495,1067],l:null,c:null,
+  ini(sc){const l=this.l=lugar(1,this.p),t=new Taller,w=Math.min(l.w+.3,8.4)/2,H=4.3;for(const s of[-1,1]){t.blo(.42,H,.42,.06,s*w,H/2,0,'#0b4fa0',0);t.blo(.62,.30,.62,.05,s*w,.15,0,'#33363d',0)}t.blo(2*w+.7,.95,.50,.08,0,H+.35,0,'#0b4fa0',0);t.blo(2*w+.40,.70,.52,.05,0,H+.35,0,'#ffffff',0);
+    // rodillo pintado en el letrero, por los dos lados
+    for(const s of[-1,1]){t.blo(1.0,.30,.06,.02,s*-.10,H+.45,s*.26,'#0b4fa0',0);cj(t,.06,.05,.05,s*.50,H+.45,s*.26,'#15181d');cj(t,.05,.20,.05,s*.55,H+.36,s*.26,'#15181d');cj(t,.62,.05,.05,s*.26,H+.26,s*.26,'#15181d');cj(t,.09,.22,.05,s*-.05,H+.15,s*.26,'#15181d');for(let i=0;i<4;i++)t.esf(.13,s*(-1.1-i*.34),H+.35,s*.24,PINTURAS[i][0],0,[1,1,.4],10,7);for(let i=0;i<4;i++)t.esf(.13,s*(1.1+i*.34),H+.35,s*.24,PINTURAS[4+i][0],0,[1,1,.4],10,7)}
+    // tiras
+    const n=16;for(let i=0;i<n;i++){const x=-w+.42+(2*w-.84)*i/(n-1),c=PINTURAS[i%8][0];for(let k=0;k<5;k++)cj(t,.24,.30,.03,x,H-.28-k*.29,0,k&1&&i%2?PINTURAS[i%8][1]:c,1)}
+    const m=new THREE.Mesh(t.geo(),patch(new THREE.MeshLambertMaterial({}),{era:1,key:'taller',vd:'attribute vec3 cv;attribute float hu;varying vec3 vC;',vb:`vC=cv;if(hu>.5){float q=${(H-.1).toFixed(2)}-position.y;transformed.z+=sin(uT*1.6+position.x*2.1)*.13*q+.05*sin(uT*3.7+position.x*5.)*q;}`,fd:'varying vec3 vC;',map:'diffuseColor.rgb=vC;'}));m.position.set(l.x,l.y,l.z);m.rotation.y=l.ya;m.castShadow=m.receiveShadow=true;eraG[1].add(m)},
+  cerca(p){return p.era===1&&dist2(p.x,p.z,this.l.x,this.l.z)<6&&Math.abs(p.y-this.l.y)<2.5},
+  mano(p){if(ENC.a||!this.cerca(p)||this.ya)return null;if(YO&&p.mode==='coche'&&Math.abs(YO.v)<1.4)return{lab:'Pintar '+(YO.tipo===1||YO.tipo===3?'la ':'el ')+VEH[YO.tipo].n.toLowerCase(),f:()=>this.abre(),enc:'taller'};return null},
+  paso(){const c=this.cerca(PL);if(!c)this.ya=0;else if(PL.mode==='pie'&&!this.av){this.av=1;UI.toast('Taller de pintura','Ven con un vehículo y para debajo.',4200)}},
+  abre(){const c=this.c=YO;c.vx=c.vz=c.v=0;this.t=0;this.sel=AJ.pin[c.tipo]??-1;this.de=c.col;AU.sfx('ok');UI.ve('garaje')},
+  tiene(i){return i<0||AJ.com.includes(i)},
+  elige(i){this.sel=i;this.c.col=i<0?VEH[this.c.tipo].col:PINTURAS[i];if(this.tiene(i)){this.de=this.c.col;if(i<0)delete AJ.pin[this.c.tipo];else AJ.pin[this.c.tipo]=i;guarda()}this.brocha();UI.pinta()},
+  compra(){const i=this.sel;if(this.tiene(i)||i===8||AJ.mon<PRECIO[i]){AU.sfx('no');return}MON.suma(-PRECIO[i]);AJ.com.push(i);AU.sfx('star');this.elige(i)},
+  brocha(){const c=this.c;AU.cx&&AU.noise(AU.cx.currentTime,.35,2400,.7,.18,'bandpass',900);for(let i=0;i<16;i++)CHI.echa(c.x+RN(1.2),c.y+.5+Math.random()*1.2,c.z+RN(1.2),RN(2),1+Math.random()*1.5,RN(2),c.col[0],.24,.7,2)},
+  sale(){if(this.c)this.c.col=this.de;this.ya=1;UI.cierra()},
+  camara(dt){this.t+=dt;const c=this.c,T=cara(c),a=c.ya+.75+Math.sin(this.t*.35)*.55,port=innerWidth<innerHeight,R=T.L*1.05+(port?4.6:2.9);cam.position.set(c.x+Math.sin(a)*R,c.y+1.9,c.z+Math.cos(a)*R);cam.lookAt(c.x,c.y+T.al*.42,c.z);if(cam.fov!==(port?56:42)){cam.fov=port?56:42;cam.updateProjectionMatrix()}CAM.px=1e6;PORT.encuadra()}};
+/* bolsa de monedas, en un trozo de página */
+const MONEDA='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffcf1a" stroke="#15181d" stroke-width="1.800"/><path d="M12 6.500l1.600 3.500 3.800.4-2.800 2.600.8 3.800-3.400-1.900-3.400 1.900.8-3.800-2.800-2.600 3.800-.4z" fill="#15181d"/></svg>';
+const pesa=n=>`<span class="mo">${MONEDA}${n}</span>`;
+UI.h_garaje=()=>{const T=TALLER,c=T.c,i=T.sel,B=(k,col,n,pie)=>`<button data-pi="${k}" class="${k===i?'on':''}" aria-pressed="${k===i}"><i style="background:linear-gradient(135deg,${col[0]} 50%,${col[1]} 50%)"></i>${n}<small>${pie}</small></button>`,t=T.tiene(i),falta=PRECIO[i]-AJ.mon;
+  return`<header><h2>Taller</h2>${pesa(AJ.mon)}</header><div class="cuer"><div class="pin">${B(-1,VEH[c.tipo].col,'De serie',i===-1?'puesta':'gratis')}${PINTURAS.map((p,k)=>B(k,p,NOMP[k],T.tiene(k)?(k===i?'puesta':'tuya'):k===8?'los diez encargos':pesa(PRECIO[k]))).join('')}</div></div><div class="dir">${t?'<button class="fle pri" data-f="sale">Listo</button>':i===8?'<p class="nota">Esta se gana al terminar los diez encargos.</p><button class="fle" data-f="sale">Salir</button>':`<button class="fle pri" data-f="compra" ${falta>0?'disabled':''}>${falta>0?'Te faltan '+falta+' monedas':'Comprar por '+PRECIO[i]}</button><button class="fle" data-f="sale">Salir sin pintar</button>`}</div>`};

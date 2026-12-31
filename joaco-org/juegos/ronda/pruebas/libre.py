@@ -1,6 +1,7 @@
 """Pruebas de Ronda a tu aire, sobre banco.py. Antes: npm run ronda. Chrome propio: CHROME=/usr/bin/google-chrome
    python3 libre.py conduce [minutos]     sube y baja de los seis, conduce (10 min) y cambia de siglo en marcha
    python3 libre.py tajo                  se lanza a tope contra el borde del Tajo desde todos los puntos, en las dos épocas
+   python3 libre.py encargos [id,id]      completa los diez encargos (o los que se digan) con los mandos, y comprueba que la partida se guarda
    python3 libre.py foto X Y RUMBO ÉPOCA TIPO [segundos]   foto del juego con ese vehículo ahí (TIPO: 0 a 5; -1 a pie)
    Las fotos van a capturas/."""
 from banco import *
@@ -10,14 +11,16 @@ ROBOT='''window.ROB={P:[],i:0,m:{g:0,a:0,f:0,h:0},met:0,re:0,qu:0,ne:0,gruas:[],
  ruta(e,x,z,al){const V=red(e).V;let s=0,m=1e9;for(const q of RED[e].S)for(const[v,p]of[[q.a,q.p[0]],[q.b,q.p[q.p.length-1]]]){const d=dist2(p[0],p[1],x,z);if(d<m){m=d;s=v}}
   const D=new Map([[s,0]]),P=new Map,H=[[0,s]];while(H.length){H.sort((a,b)=>a[0]-b[0]);const[d,u]=H.shift();if(d>D.get(u))continue;for(const q of V.get(u)){const v=q.a===u?q.b:q.a,n=d+q.l;if(n<(D.get(v)??1e9)){D.set(v,n);P.set(v,[u,q]);H.push([n,v])}}}
   let t=s,b=0;const K=[...D.keys()];for(let k=0;k<14;k++){const c=K[Math.random()*K.length|0],d=D.get(c);if(d>b&&d<1500){b=d;t=c;if(d>250&&k>3)break}}const o=[];while(t!==s){const[u,q]=P.get(t);o.unshift(q.a===u?q.c:q.c.slice().reverse());t=u}this.P=o.flat();this.i=0},
+ // si repite en el mismo sitio, recula cada vez más y al final en recto
+ atras(c,g){this.rn=dist2(c.x,c.z,this.rx??1e9,this.rz??1e9)<8?(this.rn||0)+1:0;this.rx=c.x;this.rz=c.z;this.re=1.3+clamp(this.rn-2,0,3)*.7;this.rg=this.rn%3===2?0:g;this.ne++},
  lee(dt){const c=YO,m=this.m,e=c.era;m.g=m.a=m.f=m.h=0;if(this.re>0){this.re-=dt;m.f=1;m.g=this.rg;return m}if(!this.P.length||this.i>=this.P.length-2){if(this.fija)return m;this.ruta(e,c.x,c.z);if(!this.P.length)return m}
   let b=1e9;for(let k=Math.max(0,this.i-3);k<Math.min(this.P.length,this.i+14);k++){const d=dist2(...this.P[k],c.x,c.z);if(d<b){b=d;this.i=k}}if(b>70&&!this.fija){this.P=[];return m}
   const v=Math.abs(c.v),mi=r=>{let k=this.i,l=0;while(k<this.P.length-1&&l<r){l+=dist2(...this.P[k],...this.P[k+1]);k++}return this.P[k]},A=mi(3.2+v*.42),B=mi(8+v),bn=Math.abs(wrapA(Math.atan2(B[0]-c.x,B[1]-c.z)-c.ya)),T=cara(c),I=Math.max(1,this.i),J=Math.min(I+1,this.P.length-1),dr=Math.atan2(this.P[J][0]-this.P[I-1][0],this.P[J][1]-this.P[I-1][1]),O=(TRA.O||[]).filter(o=>o[3]!==c&&o[4]===e&&dist2(o[0],o[1],c.x,c.z)<18);let g=99,mej=A,mc=1e9;
   for(const of of[-.9,0,.9,-1.8,1.8,2.7,-2.7]){const X=A[0]+Math.cos(dr)*of,Z=A[1]-Math.sin(dr)*of,L=dist2(X,Z,c.x,c.z)||1,ux=(X-c.x)/L,uz=(Z-c.z)/L;let co=Math.abs(of+.9)*.6,gg=99;for(let t=1;t<=L+3;t++){const x=c.x+ux*t,z=c.z+uz*t,p=pushOut(e,x,z,c.y+.2,T.rc+.1,1.2,T.paso);if(dist2(p[0],p[1],x,z)>.02){co+=t<L?14:3;break}}
     for(const o of O){const dx=o[0]-c.x,dz=o[1]-c.z,f=dx*ux+dz*uz,l=Math.abs(dx*uz-dz*ux);if(f>-.5&&f<16&&l<T.an+o[2]+.18){co+=30-f;gg=Math.min(gg,f-T.L/2-o[2])}}if(co<mc){mc=co;mej=[X,Z];g=gg}}
-  m.g=clamp(-wrapA(Math.atan2(mej[0]-c.x,mej[1]-c.z)-c.ya)*2.1,-1,1);const vm=Math.min(clamp(this.vmax-bn*9,3,20),Math.sqrt(14*Math.max(0,g-.8)));if(v<vm-.4)m.a=1;else if(v>vm+1.2)m.f=1;if(vm<.6&&v>.3)m.f=1;
-  this.tq=(this.tq||0)+dt;if(this.tq>1.8){const q=dist2(c.x,c.z,this.ax??1e9,this.az??1e9);this.tq=0;this.ax=c.x;this.az=c.z;if(q<.5&&m.a&&g>2.5){this.re=1.4;this.rg=-m.g||1;this.ne++;return m}}
-  if(v<.5){this.qu+=dt;if(this.qu>(g<2.5?5:1.6)){this.qu=0;this.re=1.3;this.rg=-m.g||(Math.random()<.5?1:-1);this.ne++}}else this.qu=Math.max(0,this.qu-dt*2);return m}};
+  m.g=clamp(-wrapA(Math.atan2(mej[0]-c.x,mej[1]-c.z)-c.ya)*2.1,-1,1);const vm=Math.min(clamp(this.vmax-bn*9,3,20),Math.sqrt(14*Math.max(0,g-.8)));if(v<vm-.4)m.a=1;else if(v>vm+1.2)m.f=1;if(vm<.6&&v>.3)m.f=1;if(this.fin!==undefined){const r=this.fin,q=Math.sqrt(Math.max(0,9*(r-1.6)));if(v>q+.3){m.a=0;m.f=v>q+1.5?1:.5}if(r<2.4){m.a=0;if(v>.25)m.f=1;else m.h=1}}
+  this.tq=(this.tq||0)+dt;if(this.tq>1.8){const q=dist2(c.x,c.z,this.ax??1e9,this.az??1e9);this.tq=0;this.ax=c.x;this.az=c.z;if(q<.5&&m.a&&g>2.5){this.atras(c,-m.g||1);return m}}
+  if(v<.5){this.qu+=dt;if(this.qu>(g<2.5?5:1.6)){this.qu=0;this.atras(c,-m.g||(Math.random()<.5?1:-1))}}else this.qu=Math.max(0,this.qu-dt*2);return m}};
 {const l=leeCoche;leeCoche=dt=>{const m=l(dt);return ROB.on?Object.assign(m,ROB.lee(dt)):m};const g=grua;grua=()=>{const c=YO||PL;ROB.gruas.push([Math.round(c.x+OX),Math.round(c.z+OZ),+c.y.toFixed(1),c.era]);return g()};
  window.anda=(s,d=1/30)=>{for(let t=0;t<s-1e-6;t+=d){const x=PL.x,y=PL.y,z=PL.z,e=PL.era;tick(d,33,false);const r=dist2(x,z,PL.x,PL.z);if(r<5)ROB.met+=r;if(PL.y<y-2.5&&PL.era===e)ROB.caidas++;if(PL.x!==PL.x)throw Error('posición perdida')}}};0'''
 ok=0; mal=[]
@@ -50,6 +53,37 @@ def conduce(a):
         r=pg.evaluate('''()=>{let d=0,m=0,n=0;PL.era=1;SIGLO.pon(1);sube(COC.find(c=>c.tipo===0&&c.era===1));ROB.P=[];for(let k=0;k<240;k++){anda(.25);TRA.avisa();for(const c of TRA.cerca){const T=cara(c);for(const a of NPC[1].arr)if(a.live&&a.y+(a.alto||0)<c.y+T.al*.7){const[l,f]=enCoche(c,a.x,a.z);if(Math.abs(l)<T.an-.15&&Math.abs(f)<T.L/2-.15&&Math.abs(a.y-c.y)<2)d++}}for(const c of TRA.L){n++;const T=cara(c),s=Math.sin(c.ya),k=Math.cos(c.ya);for(const l of[T.zf,T.zr]){const x=c.x+s*l,z=c.z+k*l,q=pushOut(1,x,z,c.y,T.rc-.25,1.2,.4);if(dist2(q[0],q[1],x,z)>.05){m++;break}}}}return{personasDentro:d,cochesEnMuro:m,muestras:n}}'''); ver('la gente se aparta y el tráfico cabe',r['personasDentro']<=2 and r['cochesEnMuro']<r['muestras']*.02,r)
         ver('sin errores',not err,err[:3]); print(ok,'de',ok+len(mal))
     session(f,320,200,url=URL)
+# el mismo robot, haciendo encargos: habla, sube, sigue la estela, para, toca la bocina, cambia de siglo y hace fotos
+RECADO='''window.HAZ=(id,max,foto)=>{const d=ENCARGOS.find(q=>q.id===id),o=ENC.sitioDe(d),R={id,t:0,pasos:0,siglos:0,bocina:0,fotos:0,errores:[]};ROB.on=false;ROB.gruas=[];if(YO)baja();if(PL.mode==='ride')apea();anda(.2);PL.era=d.e;SIGLO.pon(d.e);if(SIGLO.on)throw 1;
+  const y=o.g.ya;let ok=0;for(const a of[0,.7,-.7,1.4,-1.4]){const x=o.g.x+Math.sin(y+a)*2,z=o.g.z+Math.cos(y+a)*2,g=groundY(d.e,x,z,o.g.y+.6,.6);if(!insideSolid(d.e,x,z,g+.05)){placeSafe(x,z,g);ok=1;break}}anda(.5);const lab=Game.near&&Game.near.lab;if(!/^Hablar/.test(lab||''))return{...R,mal:'no se puede hablar: '+lab+' '+ok};IN.act=1;anda(.1);if(UI.p!=='encargo'||!UI.modal)return{...R,mal:'no sale el encargo'};document.querySelector('[data-f=empieza]').click();anda(.2);
+  let ux=1e9,uz=0,rod=0,rl=1;const m0=AJ.mon,suelta=()=>{IN.keys.w=IN.keys.Shift=0;ROB.on=false;ROB.fin=undefined},sigue=(r=0)=>{ // a pie o a caballo: camina por la estela
+     const P=DEST.P;if(!P.length)return;let b=1e9,i0=0;for(let i=0;i<Math.min(P.length,30);i++){const q=dist2(...P[i],PL.x,PL.z);if(q<b){b=q;i0=i}}let j=i0,l=0;const v=PL.mode==='ride'?5:2.6;while(j<P.length-1&&l<v){l+=dist2(...P[j],...P[j+1]);j++}CAM.yaw=Math.atan2(P[j][0]-PL.x,P[j][1]-PL.z);
+     // si hay un coche parado delante, lo rodea
+     if(dist2(PL.x,PL.z,ux,uz)<.4&&IN.keys.w)rod=5;ux=PL.x;uz=PL.z;if(rod>0){rod--;CAM.yaw+=rl*(rod>2?1.5:.7);if(!rod)rl*=-1}CAM.man=1;IN.keys.w=1;IN.keys.Shift=PL.mode==='pie'?1:0};
+  const maneja=(para)=>{if(PL.mode==='coche'){IN.keys.w=0;ROB.on=true;ROB.fija=1;ROB.P=DEST.P;ROB.i=0;ROB.fin=para?DEST.m:undefined}else{ROB.on=false;if(para&&DEST.m<(PL.mode==='ride'?2.4:1.4))IN.keys.w=0;else sigue()}};let esp=0,qx=0,qz=0,qt=0;
+  while(ENC.a&&R.t<max){const m=ENC.meta(),a=ENC.a,s=a.s;R.pasos=a.i;if(foto&&foto(R))break;
+    if(m.co){suelta();if(m.e!==PL.era){IN.time=1;R.siglos++}else if(YO||PL.mode==='ride'){IN.act=1}else if(Game.near&&/^Subir/.test(Game.near.lab)&&dist2(PL.x,PL.z,m.co.x,m.co.z)<5)IN.act=1;else sigue()}
+    else if(m.e!==PL.era){if(esp<=0){const e=PL.era;IN.time=1;anda(.1);R.t+=.1;if(PL.era!==e){R.siglos++;esp=0}else{esp=2.5;R.errores.push('no cabe')}}else{esp-=.25;maneja(false)}}
+    else if(s.t==='foto'){if(ENC.enSitio&&Math.hypot(PL.vx,PL.vz)<1.2){suelta();const x=a.l.a[0]-OX,z=a.l.a[1]-OZ;CAM.yaw=Math.atan2(x-PL.x,z-PL.z);CAM.man=1;anda(.4);R.t+=.4;const n=Game.near;if(n&&n.lab==='Hacer la foto'){IN.act=1;R.fotos++;anda(.1);tick(.0001,33,true);anda(1.2);R.t+=1.2}else if(n&&n.gira){CAM.yaw-=n.gira*.12}}else if(ENC.enSitio)suelta();else maneja(true)}
+    else if(s.t==='cabra'&&a.cb&&dist2(a.cb.x,a.cb.z,PL.x,PL.z)<9){suelta();if(YO&&Math.abs(YO.v)<1){if(!a.cb.sal){Game.callHorse();R.bocina++}}else ROB.on=true,ROB.fin=0}
+    else maneja(s.t!=='arcos');
+    anda(.25);R.t+=.25;if(UI.modal&&UI.p==='falla'){R.mal='se acabó el tiempo';UI.cierra();break}
+    qt+=.25;if(qt>=20){if(dist2(PL.x,PL.z,qx,qz)<3){R.quieto=(R.quieto||0)+1;R.errores.push('quieto en '+Math.round(PL.x+OX)+','+Math.round(PL.z+OZ)+' '+PL.mode+': '+m.n+', a '+Math.round(DEST.m)+' m'+(DEST.no?', sin camino':''));if(R.quieto>3)break}qt=0;qx=PL.x;qz=PL.z}}
+  suelta();anda(1.8);R.t=Math.round(R.t);R.hecho=!!AJ.hec[id]&&!R.mal&&!ENC.a;R.monedas=AJ.mon-m0;R.gruas=ROB.gruas.length;R.panel=UI.modal?UI.p:'';if(ENC.a){R.mal=R.mal||'sin terminar: paso '+ENC.a.i+' '+(ENC.a.s&&ENC.a.s.x);ENC.deja()}if(UI.modal)UI.cierra();ROB.fija=0;return R};0'''
+def encargos(a):
+    ids=a[0].split(',') if a else None
+    def f(pg):
+        err=[]; pg.on('pageerror',lambda e:err.append(str(e)[:300])); entra(pg); pg.evaluate(RECADO); L=ids or pg.evaluate('ENCARGOS.map(d=>d.id)')
+        for i in L:
+            r=pg.evaluate('([i])=>HAZ(i,700)',[i]); ver(i,r.get('hecho') and r.get('panel')=='hecho',r)
+        t=pg.evaluate("({hechos:ENC.hechos(),mon:AJ.mon,oro:AJ.com.includes(PINTURAS.length-1),fotos:Object.keys(FOTO.A).length})"); print('      ',t)
+        if not ids:
+            ver('los diez, con la pintura dorada',t['hechos']==10 and t['oro'],t)
+            pg.reload(); t0=time.time()
+            while time.time()-t0<120 and not pg.evaluate('window.READY===true'): time.sleep(.3)
+            q=pg.evaluate("({hechos:ENC.hechos(),mon:AJ.mon,oro:AJ.com.includes(PINTURAS.length-1),fotos:Object.keys(FOTO.A).length})"); ver('la partida sigue ahí al volver',q==t,q)
+        ver('sin errores',not err,err[:3]); print(ok,'de',ok+len(mal))
+    session(f,320,200,url=URL)
 def tajo(_):
     def f(pg):
         entra(pg)
@@ -64,5 +98,5 @@ def foto(a):
         entra(pg); pg.evaluate('''([X,Y,r,e,t,s])=>{ROB.on=false;const x=X-OX,z=Y-OZ;PL.era=e;SIGLO.pon(e);if(t>=0){const c=COC.find(c=>c.tipo===t);c.era=e;c.x=x;c.z=z;c.ya=r/57.3;c.y=groundY(e,x,z,(deckY(e,x,z)??hAt(x,z))+1,1);sube(c)}else{placeSafe(x,z);PL.ya=r/57.3}CAM.yaw=r/57.3;CAM.px=1e6;$('toast').classList.remove('on');anda(s);$('toast').style.display='none';tick(.0001,33,true)}''',[X,Y,R,e,t,s]); n=f'libre_{int(X)}_{int(Y)}'; pg.screenshot(path=str(CAPTURAS/f'{n}.jpg'),type='jpeg',quality=88); print('foto',n)
     session(f,1100,620,url=URL)
 if __name__=='__main__':
-    {'conduce':conduce,'tajo':tajo,'foto':foto}[sys.argv[1]](sys.argv[2:])
+    {'conduce':conduce,'tajo':tajo,'foto':foto,'encargos':encargos}[sys.argv[1]](sys.argv[2:])
     if mal: raise SystemExit('Fallan: '+', '.join(mal))
