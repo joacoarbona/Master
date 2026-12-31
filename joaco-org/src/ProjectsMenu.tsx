@@ -68,6 +68,7 @@ export const DEFAULT_PROJECTS: ProjectTile[] = [
   { id: "tarareo", emoji: "🎵", title: "Tarareo", description: "Tararea y te da la partitura, piano y guitarra", color: "c4", href: "#/app/tarareo" },
   { id: "bateria", emoji: "🥁", title: "Batería a compás", description: "Aprende ritmos con pantalla, mando o pad USB", color: "c1", href: "/bateria/" },
   { id: "piano", emoji: "🎹", title: "Piano a compás", description: "Aprende con pantalla, piano USB o micrófono", color: "c2", href: "/piano/" },
+  { id: "ronda", emoji: "🌉", title: "Ronda, dos tiempos", description: "Pasea en 3D por la Ronda de hoy y la andalusí", color: "c3", href: "/ronda/" },
 ];
 
 const STYLES = `
