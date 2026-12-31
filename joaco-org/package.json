@@ -8,6 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "datos": "node scripts/datos-caducados.mjs",
+    "ronda": "node juegos/ronda/montar.mjs",
     "bridge:sim": "node scripts/bridge-sim.mjs",
     "tarareo:bench": "esbuild scripts/tarareo-bench.ts --bundle --platform=node --log-level=error --outfile=node_modules/.cache/tarareo-bench.js && node node_modules/.cache/tarareo-bench.js"
   },

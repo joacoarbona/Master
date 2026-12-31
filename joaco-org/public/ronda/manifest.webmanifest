@@ -1,0 +1,31 @@
+{
+ "name": "Ronda, dos tiempos",
+ "short_name": "Ronda",
+ "description": "Recorre en 3D la Ronda de hoy y la andalusí: a pie, a caballo o volando sobre el Tajo.",
+ "lang": "es",
+ "id": "/ronda/",
+ "start_url": "/ronda/",
+ "scope": "/ronda/",
+ "display": "fullscreen",
+ "orientation": "any",
+ "background_color": "#6b1a3a",
+ "theme_color": "#6b1a3a",
+ "icons": [
+  {
+   "src": "/ronda/icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "/ronda/icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "/ronda/icons/icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

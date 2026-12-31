@@ -93,6 +93,28 @@ Dependencias ya instaladas: recharts, lucide-react, @supabase/supabase-js, tailw
   No cambies los id: son la clave del progreso.
 - Las melodías conocidas son de dominio público; «Chiringuito» es propia.
 
+## Ronda, dos tiempos (juego 3D)
+- URL: joaco.org/ronda/. Lo que se sirve es public/ronda/index.html, un solo fichero que NO se edita a mano:
+  se cambia en juegos/ronda/src/ y se monta con `npm run ronda`.
+- No usa IA ni servidor: la partida se guarda en localStorage (clave ronda-dos-tiempos-1). Se instala como app y abre sin
+  conexión con el sw.js general, igual que el piano.
+- Se puede jugar con los dedos, con teclado y ratón o con mando. La calidad se adapta sola al dispositivo (QL en 90-main.js).
+- Dos épocas en el mismo terreno: 1 es hoy, 2 es el siglo XV y 0 vale para las dos. Cada malla, bloque sólido o personaje
+  lleva la suya.
+- Coordenadas: metros en el plano enderezado (X a la derecha, Y hacia abajo, 1412 × 1332). En el mundo, x = X − 590 y
+  z = Y − 1012, con el Puente Nuevo en el origen.
+- Qué hay en cada fichero de src/: 02 terreno y caminos, 04 materiales, 06 piezas de construcción, 07 casas, 08 tierra y
+  paredes del Tajo, 10 a 12 monumentos (11 hoy, 12 siglo XV), 13 vegetación, 14 gente y caballos, 15 controles, cámara y
+  movimiento, 16 sonido, 17 textos (lugares, azulejos, glosario y guía), 18 cuaderno y plano, 19 juegos de ingenio,
+  20 personajes y misiones (tabla MIS), 90 arranque y calidad.
+- 00-data.js (manzanas, casas, calles y suelo) sale de las dos fotos del cartel turístico con juegos/ronda/mapa/hacer.sh.
+  Las fotos no están en el repositorio.
+- Pruebas (Python con Playwright): juegos/ronda/pruebas/a_pie.py comprueba que se llega andando a todos los lugares y
+  personajes, e historia.py juega las nueve misiones. Pásalas después de tocar casas, murallas o caminos.
+- Los nombres del 1 al 34 son los de la guía de la Junta de Andalucía; del 36 al 43, por su posición en el plano. Faltan el
+  35, el 42 y el 44, que en la foto no se identifican.
+- Licencias de las letras y de three.js en public/ronda/LICENCIAS.txt.
+
 ## Pendiente de configurar
 - Documentos de la cuenta (#/app/documentos): para sincronizar el progreso, ejecutar
   supabase/app_store.sql y seguir supabase/DOCUMENTOS.md. Sin eso funciona en cada dispositivo.
