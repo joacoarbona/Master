@@ -1,0 +1,68 @@
+"""Pruebas de Ronda a tu aire, sobre banco.py. Antes: npm run ronda. Chrome propio: CHROME=/usr/bin/google-chrome
+   python3 libre.py conduce [minutos]     sube y baja de los seis, conduce (10 min) y cambia de siglo en marcha
+   python3 libre.py tajo                  se lanza a tope contra el borde del Tajo desde todos los puntos, en las dos épocas
+   python3 libre.py foto X Y RUMBO ÉPOCA TIPO [segundos]   foto del juego con ese vehículo ahí (TIPO: 0 a 5; -1 a pie)
+   Las fotos van a capturas/."""
+from banco import *
+URL='file://'+str(AQUI.parents[2]/'public/ronda-libre/index.html')
+# el robot: conduce con cuidado hacia un punto de su ruta, rodea lo que encuentra y da marcha atrás si se queda
+ROBOT='''window.ROB={P:[],i:0,m:{g:0,a:0,f:0,h:0},met:0,re:0,qu:0,ne:0,gruas:[],caidas:0,on:true,vmax:13,
+ ruta(e,x,z,al){const V=red(e).V;let s=0,m=1e9;for(const q of RED[e].S)for(const[v,p]of[[q.a,q.p[0]],[q.b,q.p[q.p.length-1]]]){const d=dist2(p[0],p[1],x,z);if(d<m){m=d;s=v}}
+  const D=new Map([[s,0]]),P=new Map,H=[[0,s]];while(H.length){H.sort((a,b)=>a[0]-b[0]);const[d,u]=H.shift();if(d>D.get(u))continue;for(const q of V.get(u)){const v=q.a===u?q.b:q.a,n=d+q.l;if(n<(D.get(v)??1e9)){D.set(v,n);P.set(v,[u,q]);H.push([n,v])}}}
+  let t=s,b=0;const K=[...D.keys()];for(let k=0;k<14;k++){const c=K[Math.random()*K.length|0],d=D.get(c);if(d>b&&d<1500){b=d;t=c;if(d>250&&k>3)break}}const o=[];while(t!==s){const[u,q]=P.get(t);o.unshift(q.a===u?q.c:q.c.slice().reverse());t=u}this.P=o.flat();this.i=0},
+ lee(dt){const c=YO,m=this.m,e=c.era;m.g=m.a=m.f=m.h=0;if(this.re>0){this.re-=dt;m.f=1;m.g=this.rg;return m}if(!this.P.length||this.i>=this.P.length-2){if(this.fija)return m;this.ruta(e,c.x,c.z);if(!this.P.length)return m}
+  let b=1e9;for(let k=Math.max(0,this.i-3);k<Math.min(this.P.length,this.i+14);k++){const d=dist2(...this.P[k],c.x,c.z);if(d<b){b=d;this.i=k}}if(b>70&&!this.fija){this.P=[];return m}
+  const v=Math.abs(c.v),mi=r=>{let k=this.i,l=0;while(k<this.P.length-1&&l<r){l+=dist2(...this.P[k],...this.P[k+1]);k++}return this.P[k]},A=mi(3.2+v*.42),B=mi(8+v),bn=Math.abs(wrapA(Math.atan2(B[0]-c.x,B[1]-c.z)-c.ya)),T=cara(c),I=Math.max(1,this.i),J=Math.min(I+1,this.P.length-1),dr=Math.atan2(this.P[J][0]-this.P[I-1][0],this.P[J][1]-this.P[I-1][1]),O=(TRA.O||[]).filter(o=>o[3]!==c&&o[4]===e&&dist2(o[0],o[1],c.x,c.z)<18);let g=99,mej=A,mc=1e9;
+  for(const of of[-.9,0,.9,-1.8,1.8,2.7,-2.7]){const X=A[0]+Math.cos(dr)*of,Z=A[1]-Math.sin(dr)*of,L=dist2(X,Z,c.x,c.z)||1,ux=(X-c.x)/L,uz=(Z-c.z)/L;let co=Math.abs(of+.9)*.6,gg=99;for(let t=1;t<=L+3;t++){const x=c.x+ux*t,z=c.z+uz*t,p=pushOut(e,x,z,c.y+.2,T.rc+.1,1.2,T.paso);if(dist2(p[0],p[1],x,z)>.02){co+=t<L?14:3;break}}
+    for(const o of O){const dx=o[0]-c.x,dz=o[1]-c.z,f=dx*ux+dz*uz,l=Math.abs(dx*uz-dz*ux);if(f>-.5&&f<16&&l<T.an+o[2]+.18){co+=30-f;gg=Math.min(gg,f-T.L/2-o[2])}}if(co<mc){mc=co;mej=[X,Z];g=gg}}
+  m.g=clamp(-wrapA(Math.atan2(mej[0]-c.x,mej[1]-c.z)-c.ya)*2.1,-1,1);const vm=Math.min(clamp(this.vmax-bn*9,3,20),Math.sqrt(14*Math.max(0,g-.8)));if(v<vm-.4)m.a=1;else if(v>vm+1.2)m.f=1;if(vm<.6&&v>.3)m.f=1;
+  this.tq=(this.tq||0)+dt;if(this.tq>1.8){const q=dist2(c.x,c.z,this.ax??1e9,this.az??1e9);this.tq=0;this.ax=c.x;this.az=c.z;if(q<.5&&m.a&&g>2.5){this.re=1.4;this.rg=-m.g||1;this.ne++;return m}}
+  if(v<.5){this.qu+=dt;if(this.qu>(g<2.5?5:1.6)){this.qu=0;this.re=1.3;this.rg=-m.g||(Math.random()<.5?1:-1);this.ne++}}else this.qu=Math.max(0,this.qu-dt*2);return m}};
+{const l=leeCoche;leeCoche=dt=>{const m=l(dt);return ROB.on?Object.assign(m,ROB.lee(dt)):m};const g=grua;grua=()=>{const c=YO||PL;ROB.gruas.push([Math.round(c.x+OX),Math.round(c.z+OZ),+c.y.toFixed(1),c.era]);return g()};
+ window.anda=(s,d=1/30)=>{for(let t=0;t<s-1e-6;t+=d){const x=PL.x,y=PL.y,z=PL.z,e=PL.era;tick(d,33,false);const r=dist2(x,z,PL.x,PL.z);if(r<5)ROB.met+=r;if(PL.y<y-2.5&&PL.era===e)ROB.caidas++;if(PL.x!==PL.x)throw Error('posición perdida')}}};0'''
+ok=0; mal=[]
+def ver(n,c,x=''):
+    global ok
+    if c: ok+=1; print('  bien ',n,x if x!='' else '')
+    else: mal.append(n); print('  MAL  ',n,x)
+def entra(pg):
+    pg.evaluate("for(let i=0;i<10;i++)tick(1/30,33,false);document.querySelector('[data-f=entra]').click();tick(1/30,33,false)"); pg.evaluate(ROBOT)
+# se pone de pie junto a un vehículo aparcado, sin estar dentro de nada
+JUNTO='''c=>{const T=cara(c),s=Math.sin(c.ya),k=Math.cos(c.ya);for(const[l,f]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=c.x+k*l*(T.an+.9)+s*f*(T.L/2+.9),Z=c.z-s*l*(T.an+.9)+k*f*(T.L/2+.9),g=groundY(c.era,X,Z,c.y+.6,.6);if(!insideSolid(c.era,X,Z,g+.05)&&Math.abs(g-c.y)<1&&!hayCoche(c.era,X,Z,1.2,c)){PL.era=c.era;if(SIGLO.e!==c.era)SIGLO.pon(c.era);placeSafe(X,Z,g);return true}}return false}'''
+def conduce(a):
+    mins=float(a[0]) if a else 10
+    def f(pg):
+        err=[]; pg.on('pageerror',lambda e:err.append(str(e))); entra(pg)
+        # subir y bajar de los seis, con los botones de verdad
+        for t in range(6):
+            r=pg.evaluate('''t=>{const c=COC.find(c=>c.tipo===t&&c.era===1),j=('''+JUNTO+''')(c);ROB.on=false;anda(.4);const lab=Game.near&&Game.near.lab;IN.act=1;anda(.3);const sub=YO===c&&PL.mode==='coche',x=c.x,z=c.z;IN.keys.w=1;anda(1.8);IN.keys.w=0;const m=dist2(x,z,c.x,c.z);IN.act=1;anda(4);ROB.on=true;return{n:VEH[t].n,j,lab,sub,m:+m.toFixed(1),baja:!YO&&PL.mode==='pie'&&!insideSolid(1,PL.x,PL.z,PL.y+.05)&&dist2(PL.x,PL.z,c.x,c.z)<5}}''',t)
+            ver('sube y baja: '+r['n'],r['sub'] and r['baja'] and r['m']>3,r)
+        # diez minutos por la ciudad, cambiando de vehículo
+        pg.evaluate("ROB.met=0;ROB.ne=0;ROB.gruas=[];ROB.caidas=0;0"); t0=time.time(); n=max(6,round(mins))
+        for k in range(n): pg.evaluate('''([t,s])=>{if(YO){baja();anda(.2)}const L=COC.filter(c=>c.tipo===t&&c.era===1&&red(1).S.some(q=>dist2(...q.p[q.p.length>>1],c.x,c.z)<60)),c=L[Math.random()*L.length|0];sube(c);ROB.P=[];anda(s)}''',[k%6,mins*60/n])
+        r=pg.evaluate("({km:+(ROB.met/1000).toFixed(2),gruas:ROB.gruas,caidas:ROB.caidas,marchaAtras:ROB.ne})"); ver(f'{mins:g} minutos conduciendo sin atascos ni caídas',not r['gruas'] and not r['caidas'] and r['km']>mins*.35,{**r,'segundos de prueba':round(time.time()-t0)})
+        # cambio de siglo en marcha: de hoy al XV y vuelta, con cada vehículo y en sitios distintos
+        r=pg.evaluate('''()=>{const o=[];for(let k=0;k<18;k++){if(YO){baja();anda(.2)}PL.era=1;SIGLO.pon(1);const L=COC.filter(c=>c.tipo===k%6&&c.era===1),c=L[k%L.length];sube(c);ROB.P=[];anda(4+k%5);const v=Math.abs(c.v),x=PL.x,z=PL.z;IN.time=1;anda(.1);const a=PL.era;let r={k,t:VEH[c.tipo].id,v:+v.toFixed(1),ida:a===2,modo:PL.mode,salto:+dist2(x,z,PL.x,PL.z).toFixed(0)};if(a===2){r.libre=!insideSolid(2,PL.x,PL.z,PL.y+.05);ROB.on=false;IN.keys.w=1;anda(2);r.sigue=+Math.hypot(PL.vx,PL.vz).toFixed(1);IN.keys.w=0;anda(1.5);IN.time=1;anda(.1);r.vuelta=PL.era===1;r.libre2=!insideSolid(1,PL.x,PL.z,PL.y+.05);ROB.on=true;ROB.P=[];const g=ROB.gruas.length;anda(6);r.gruas=ROB.gruas.length-g;r.modo2=PL.mode}else r.aviso=$('toast').textContent;o.push(r)}return o}''')
+        van=[q for q in r if q['ida']]; ver('cambia de siglo conduciendo',len(van)>=12 and all(q['libre'] and q['vuelta'] and q['libre2'] and q['modo2']=='coche' and (q['modo']=='ride')==(q['t']=='moto') for q in van),f'{len(van)} de {len(r)}')
+        for q in r:
+            if not q['ida'] or not(q['libre'] and q.get('vuelta') and q.get('libre2')): print('      ',q)
+        # nadie dentro de un coche, ni coches metidos en las casas
+        r=pg.evaluate('''()=>{let d=0,m=0,n=0;PL.era=1;SIGLO.pon(1);sube(COC.find(c=>c.tipo===0&&c.era===1));ROB.P=[];for(let k=0;k<240;k++){anda(.25);TRA.avisa();for(const c of TRA.cerca){const T=cara(c);for(const a of NPC[1].arr)if(a.live&&a.y+(a.alto||0)<c.y+T.al*.7){const[l,f]=enCoche(c,a.x,a.z);if(Math.abs(l)<T.an-.15&&Math.abs(f)<T.L/2-.15&&Math.abs(a.y-c.y)<2)d++}}for(const c of TRA.L){n++;const T=cara(c),s=Math.sin(c.ya),k=Math.cos(c.ya);for(const l of[T.zf,T.zr]){const x=c.x+s*l,z=c.z+k*l,q=pushOut(1,x,z,c.y,T.rc-.25,1.2,.4);if(dist2(q[0],q[1],x,z)>.05){m++;break}}}}return{personasDentro:d,cochesEnMuro:m,muestras:n}}'''); ver('la gente se aparta y el tráfico cabe',r['personasDentro']<=2 and r['cochesEnMuro']<r['muestras']*.02,r)
+        ver('sin errores',not err,err[:3]); print(ok,'de',ok+len(mal))
+    session(f,320,200,url=URL)
+def tajo(_):
+    def f(pg):
+        entra(pg)
+        for e in (1,2):
+            for t in (0,3):
+                r=pg.evaluate('''([e,t])=>{const A=AVI;AVI=()=>{};let n=0;const mal=[];for(const E of TER.edges)for(let i=0;i<E.length;i++){const p=E[i],a=E[(i-1+E.length)%E.length],b=E[(i+1)%E.length];if(p[2]>10.2)continue;let nx=b[1]-a[1],nz=a[0]-b[0];const l=Math.hypot(nx,nz)||1;nx/=l;nz/=l;if(!inPoly(p[0]+nx,p[1]+nz,E)){nx=-nx;nz=-nz}
+                 for(const an of[0,.6,-.6]){const c=nuevoCoche({tipo:t,era:e,sinH:1}),T=cara(c),x=p[0]+nx*8,z=p[1]+nz*8,ya=Math.atan2(-nx,-nz)+an,g=cabe(e,x,z,ya,T,hAt(x,z)+.3);if(g===null)continue;Object.assign(c,{x,z,y:g,ya,vx:Math.sin(ya)*T.v*.8,vz:Math.cos(ya)*T.v*.8});n++;for(let s=0;s<4;s+=1/30){const y=c.y;conduce(c,1/30,{g:0,a:1,f:0,h:0});const so=groundY(e,c.x,c.z,c.y+.4,.6);if(c.y<y-1.6||sdB(c.x,c.z)<-4&&!_gs&&deckY(e,c.x,c.z)===null&&hAt(c.x,c.z)<g-9){mal.push([Math.round(p[0]+OX),Math.round(p[1]+OZ),+c.y.toFixed(1),+g.toFixed(1)]);break}}}}AVI=A;return{n,mal}}''',[e,t]); ver(f'época {e}, tipo {t}: {r["n"]} intentos de caer al Tajo',not r['mal'],r['mal'][:12])
+    session(f,320,200,url=URL)
+def foto(a):
+    X,Y,R,e,t=float(a[0]),float(a[1]),float(a[2]),int(a[3]),int(a[4]); s=float(a[5]) if len(a)>5 else 1
+    def f(pg):
+        entra(pg); pg.evaluate('''([X,Y,r,e,t,s])=>{ROB.on=false;const x=X-OX,z=Y-OZ;PL.era=e;SIGLO.pon(e);if(t>=0){const c=COC.find(c=>c.tipo===t);c.era=e;c.x=x;c.z=z;c.ya=r/57.3;c.y=groundY(e,x,z,(deckY(e,x,z)??hAt(x,z))+1,1);sube(c)}else{placeSafe(x,z);PL.ya=r/57.3}CAM.yaw=r/57.3;CAM.px=1e6;$('toast').classList.remove('on');anda(s);$('toast').style.display='none';tick(.0001,33,true)}''',[X,Y,R,e,t,s]); n=f'libre_{int(X)}_{int(Y)}'; pg.screenshot(path=str(CAPTURAS/f'{n}.jpg'),type='jpeg',quality=88); print('foto',n)
+    session(f,1100,620,url=URL)
+if __name__=='__main__':
+    {'conduce':conduce,'tajo':tajo,'foto':foto}[sys.argv[1]](sys.argv[2:])
+    if mal: raise SystemExit('Fallan: '+', '.join(mal))

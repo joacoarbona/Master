@@ -15,7 +15,7 @@ pila de los personajes.
 |---|---|---|
 | Ronda, dos tiempos (paseo y misiones) | joaco.org/ronda | Publicado |
 | Gran Premio de Ronda (karts con salas) | joaco.org/ronda-karts | Publicado. Falta probarlo en un móvil de verdad y con dos dispositivos en la misma sala |
-| Ronda a tu aire (mundo abierto) | joaco.org/ronda-libre | **Sin empezar: bloques RL1 a RL4** |
+| Ronda a tu aire (mundo abierto) | joaco.org/ronda-libre | RL1 publicado: se conduce. **Siguen RL2 a RL4**. Sin probar aún en un móvil de verdad |
 
 ## Dónde está cada cosa (juegos/ronda/)
 - `src/`: la ciudad y el paseo. Útiles aquí: 02 terreno (`hAt` altura, `sdAt` distancia al borde del Tajo, PATHS, DECKS),
@@ -28,8 +28,11 @@ pila de los personajes.
   `.cambia(ficha)`, `.mando()`, `.G` (los demás), `.enlace()`. `SALA.juego` separa los canales; `SALA.prisa=1` durante la partida.
 - `karts/`: el Gran Premio, buen modelo para copiar: 54 física, 59 cámara, 60 mandos y ajustes, 61 sonido, 62 red
   (envío diez veces por segundo e interpolación), 64 pantallas, 90 arranque y bucle, `index.html` estilos.
-- `montar.mjs`: une todo en un fichero por juego. `npm run ronda` monta todos; `libre` ya está previsto y se monta solo en cuanto
-  exista `libre/index.html`.
+- `libre/`: el mundo abierto. 50 vehículos (`VEH` hoy, `ANT` siglo XV, `MOD` modelos, `pintaCoche`, `sienta`), 51 conducir
+  (`COC` lo que se puede coger, `YO` lo que llevas, `conduce`, `sube`, `baja`, `viaja`, `calle` la calle más cercana, `grua`),
+  52 tráfico y gente (`red(e)` calles medidas, `TRA`, `NPC.lado/antes/luego`), 53 sonido (`RUI`), 54 pantallas (`AJ`, `UI`,
+  `PLANO`), 90 arranque (`Game`, `AVI` avisos, `mundoPaso`, `pintaCalle`). Usa también los lugares de `src/17-data.js`.
+- `montar.mjs`: une todo en un fichero por juego. `npm run ronda` monta los tres.
 
 ## Reglas que no se ven a simple vista
 - Todo acaba en **un solo script**: ningún nombre de primer nivel puede repetirse entre src, sala, comun y la carpeta del juego.
@@ -53,6 +56,8 @@ pila de los personajes.
   con cuadrícula del plano y sirve para situar cosas; con `JUEGO=ronda-libre` funciona en el juego nuevo.
 - `salas_karts.py`: tres personas en una sala con un servidor de mentira (19 de 19). `salas.py` es la base para otro juego.
 - `a_pie.py` (41 de 41 hoy, 29 de 29 en el siglo XV): pásala si tocas `src/`.
+- `libre.py conduce | tajo | foto X Y RUMBO ÉPOCA TIPO`: un robot sube y baja de todo, conduce diez minutos y cambia de siglo en
+  marcha (10 de 10); se lanza contra el borde del Tajo desde todos los puntos (4 de 4); foto del juego en un sitio.
 - El navegador de la nube no tiene WebGL2: allí solo se comprueba que la página responde.
 
 ## Publicar
@@ -67,20 +72,11 @@ coches se abollan en broma y los que se pueden conducir llevan la llave puesta (
 **astrolabio**: en el siglo XV los coches pasan a ser caballos y carros, y cambiar de siglo sirve para escapar o atajar.
 Aspecto propio, distinto del rojo de lunares de los karts: señales de carretera (azul, blanco y amarillo) con las mismas letras.
 
-### RL1 · Conducir por Ronda — pendiente
-Lee: `src/15-play.js`, `comun/40` y `41`, `karts/54-fisica.js` (primera mitad), `karts/90-arranque.js` y los estilos de `karts/index.html`.
-1. Página y arranque: a pie con el código del paseo. `src/15-play.js` espera los ids gl, stick, knob, bSalto, bAccion y bTiempo, y
-   dos objetos mínimos: `Game` {on, action, timeJump, callHorse, fall, landed} y `UI` {modal, dl, key, open, pad, hint, toast}.
-2. `libre/50-coches.js`: seis vehículos con `Taller` a tamaño real (utilitario, furgoneta de reparto, todoterreno, moto, taxi y
-   coche de los municipales) y, para el siglo XV, carro y caballo (`HORSE` ya existe).
-3. `libre/51-conducir.js`: la parte de giro y velocidad de `pasoKart`, pero sin trazado: muros con `pushOut` en dos círculos
-   (morro y cola), altura con `groundY` y cámara con `camRay`. No se puede caer al Tajo: `sdAt`.
-4. Subir y bajar con el botón de acción, a menos de 2,5 m. Coches aparcados con llave por la ciudad.
-5. `libre/52-trafico.js`: de 10 a 14 coches cerca de quien juega, por los tramos de `grafo(1)` donde `hueco` dé 4,5 m o más; frenan
-   ante coches y personas. La gente (`updateNPC`) se aparta de un salto.
-
-Hecho cuando: una prueba automática conduce diez minutos por la ciudad sin quedarse atascada ni caerse, sube y baja de los seis
-vehículos y cambia de siglo conduciendo. Se publica ya en /ronda-libre, sin casilla en Proyectos todavía.
+### RL1 · Conducir por Ronda — hecho
+Seis vehículos con la llave encima (una fila en la salida y otros 28 sueltos), carro, carreta y caballo en el siglo XV, tráfico en
+las dos épocas y gente que salta. Un vehículo es un solo objeto con dos caras: la moto es caballo y los demás, carro o carreta.
+A caballo se usa el modo `ride` del paseo; lo demás, `conduce`. En las calles estrechas el tráfico es de sentido único y, si vienes
+de frente, se arrima y recula. Por la Alameda y el Parador no circula nadie. Ya hay plano redondo; el grande y la estela, en RL2.
 
 ### RL2 · Encargos y dinero — pendiente
 Mapa y estela al destino (`camino`), diez encargos (reparto de pan y churros, viajes en taxi, carreras contra el reloj, fotos,

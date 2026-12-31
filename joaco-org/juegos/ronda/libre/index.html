@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Ronda a tu aire</title>
+<!-- artefacto --><meta name="claude:search" content="Juego 3D en español de mundo abierto por Ronda: coches, moto y caballo por la ciudad de hoy y la andalusí del siglo XV, con tráfico y paseantes. Para niños."><!-- /artefacto -->
+<!-- web -->
+<meta name="description" content="Conduce por Ronda a tu aire: seis vehículos por la ciudad de hoy, y carros y caballos en la del siglo XV.">
+<link rel="canonical" href="https://joaco.org/ronda-libre/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="joaco.org"><meta property="og:locale" content="es_ES">
+<meta property="og:title" content="Ronda a tu aire"><meta property="og:description" content="Seis vehículos con la llave puesta y dos ciudades en el mismo sitio.">
+<meta property="og:url" content="https://joaco.org/ronda-libre/"><meta property="og:image" content="https://joaco.org/ronda-libre/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b4fa0"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Ronda libre">
+<link rel="manifest" href="/ronda-libre/manifest.webmanifest" data-sw>
+<link rel="icon" type="image/png" sizes="192x192" href="/ronda-libre/icons/icon-192.png" data-sw>
+<link rel="apple-touch-icon" href="/ronda-libre/icons/icon-180.png" data-sw>
+<!-- /web -->
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<style>
+/*__FONTS__*/
+/* señales de carretera: azul de autovía, blanco de poste y amarillo de desvío */
+:root{color-scheme:light;--azul:#0b4fa0;--azul2:#083c7c;--ama:#ffcf1a;--neg:#15181d;--gris:#56606d;--pos:#9aa3ad;--tit:'Reem Kufi','Trebuchet MS',sans-serif;--num:'Barlow Condensed','Arial Narrow',sans-serif;--txt:'Alegreya Sans','Segoe UI',system-ui,sans-serif;--st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom);--sl:env(safe-area-inset-left);--sr:env(safe-area-inset-right);--marco:inset 0 0 0 4px var(--azul),inset 0 0 0 7px #fff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#cfd9e2;color:var(--neg);font:17px/1.4 var(--txt);-webkit-user-select:none;user-select:none;overscroll-behavior:none;touch-action:none}
+canvas,svg{display:block}[hidden]{display:none!important}#gl{position:fixed;inset:0;width:100%;height:100%;touch-action:none;outline:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:4px solid var(--ama);outline-offset:3px;border-radius:8px}
+#flash{position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 55%,rgba(255,224,150,.55),rgba(255,196,84,.95));opacity:0}#flash.on{animation:destello .75s ease-out}@keyframes destello{0%{opacity:.85}100%{opacity:0}}
+#velo{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .35s}
+/* flecha de dirección */
+.fle{position:relative;isolation:isolate;display:flex;align-items:center;width:100%;min-height:52px;padding:4px 46px 7px 18px;text-align:left;font:700 24px/1.05 var(--num);color:var(--neg);--p:28px}.fle::before,.fle::after{content:'';position:absolute;z-index:-1;inset:0;background:var(--neg);clip-path:polygon(0 0,calc(100% - var(--p)) 0,100% 50%,calc(100% - var(--p)) 100%,0 100%)}.fle::after{inset:3px 5px 3px 3px;background:#fff}.fle.pri{min-height:66px;font-size:32px}.fle.pri::after{background:var(--ama)}.fle:active{transform:translateX(3px)}.fle:focus-visible{outline:0}.fle:focus-visible::before{inset:-5px -8px -5px -5px;background:#fff}
+/* panel: señal grande sobre dos postes */
+#menu{position:fixed;z-index:5;inset:0;display:flex;padding:calc(18px + var(--st)) calc(18px + var(--sr)) 0 calc(18px + var(--sl));pointer-events:none}
+#menu .pan{position:relative;pointer-events:auto;align-self:flex-start;width:min(470px,46vw);max-height:calc(100% - 12px - var(--sb));display:flex;flex-direction:column;background:var(--azul);color:#fff;border-radius:20px;box-shadow:var(--marco),0 6px 0 var(--azul2);padding:28px 30px 28px;overflow:hidden}
+#menu::before,#menu::after{content:'';position:absolute;z-index:-1;top:calc(40px + var(--st));bottom:0;width:18px;background:linear-gradient(90deg,#7f8892,#c9d0d7 45%,#8b949e);left:calc(70px + var(--sl))}#menu::after{left:calc(18px + var(--sl) + min(470px,46vw) - 70px)}
+#menu h1{font:700 clamp(50px,6.600vw,92px)/.88 var(--tit);margin:0 0 .16em}#menu h1 span{display:block}#menu h2{font:700 32px/1 var(--tit);margin:0;flex:1}#menu .lema{margin:0 0 16px;font-size:19px;line-height:1.3;max-width:32ch}
+.quien{display:flex;gap:10px;margin:0 0 18px}.quien button{flex:0 1 96px;font:600 19px/1 var(--num);text-align:center;padding-bottom:4px}.quien i{display:block;width:78px;height:78px;margin:0 auto 7px;border-radius:50%;background:#dfe8f2;overflow:hidden;box-shadow:0 0 0 3px var(--azul),0 0 0 5px rgba(255,255,255,.55)}.quien svg{width:66px;margin:4px auto 0}.quien .on{color:var(--ama)}.quien .on i{background:#fff;box-shadow:0 0 0 3px var(--azul),0 0 0 8px var(--ama)}
+.dir{display:grid;gap:9px}.dir.dos{grid-template-columns:1fr 1fr;margin-top:9px}.dir.dos .fle{font-size:21px;padding-right:34px;--p:22px}
+.enl{display:flex;flex-wrap:wrap;gap:2px 20px;margin-top:12px;font:600 18px/1 var(--num)}.enl a{color:#fff;padding:9px 0;text-underline-offset:4px;text-decoration-thickness:1px}
+#menu header{display:flex;align-items:center;gap:12px;margin-bottom:12px;flex:none}.vol{width:44px;height:44px;display:grid;place-items:center;margin-left:-8px}.vol svg{width:30px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.cuer{overflow:auto;min-height:0;margin:0 -8px;padding:0 8px 4px;touch-action:pan-y;-webkit-overflow-scrolling:touch}.cuer h3{font:700 22px/1.1 var(--num);color:var(--ama);margin:16px 0 5px}.cuer p{margin:0 0 9px;font-size:18px;line-height:1.35}
+.tab{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:17px;line-height:1.2}th,td{text-align:left;padding:7px 10px 7px 0;border-bottom:1.500px solid rgba(255,255,255,.35);vertical-align:top}th{font:700 18px/1.15 var(--num)}
+.fil{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:11px 0;border-bottom:1.500px solid rgba(255,255,255,.35)}.fil>span{font-weight:700;font-size:18px;flex:1 1 150px}.fil small{display:block;font-weight:400;font-size:16px;line-height:1.2}input[type=range]{width:150px;height:40px;accent-color:var(--ama)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{background:rgba(255,255,255,.16);border-radius:9px;padding:10px 13px 11px;font:600 18px/1 var(--num);min-height:42px}.seg .on{background:#fff;color:var(--azul2)}
+/* en pausa el panel va en medio */
+#menu.pausa{background:rgba(8,36,74,.42);align-items:center;justify-content:center;padding-bottom:calc(18px + var(--sb));pointer-events:auto}#menu.pausa::before,#menu.pausa::after{display:none}#menu.pausa .pan{align-self:center;width:min(480px,100%);max-height:100%}
+/* marcador */
+#hud{position:fixed;inset:0;pointer-events:none}#hud.fuera{opacity:0}#hud{transition:opacity .35s}
+#izq{position:absolute;left:calc(12px + var(--sl));top:calc(12px + var(--st));display:flex;align-items:flex-start;gap:10px;max-width:calc(100% - 190px)}
+#lugar{background:var(--azul);color:#fff;border-radius:12px;box-shadow:inset 0 0 0 2px var(--azul),inset 0 0 0 4px #fff;padding:10px 16px 11px}#lugar b{display:block;font:700 21px/1.05 var(--tit)}#lugar span{display:block;font:600 17px/1.1 var(--num);color:var(--ama);margin-top:2px}
+#vel{flex:none;width:74px;height:74px;border-radius:50%;background:var(--azul);color:#fff;box-shadow:inset 0 0 0 3px var(--azul),inset 0 0 0 6px #fff;display:grid;place-content:center;text-align:center}#vel b{font:700 31px/.86 var(--num);font-variant-numeric:tabular-nums}#vel span{font:600 15px/1 var(--num)}#vel.pal b{font-size:21px;line-height:1}body:not(.montado) #vel{visibility:hidden}
+#der{position:absolute;right:calc(12px + var(--sr));top:calc(12px + var(--st));display:flex;gap:9px;align-items:flex-start}#mini{width:118px;height:118px;border-radius:50%;background:#dfe6ec;box-shadow:0 0 0 3px #fff,0 0 0 7px var(--azul)}#bPausa{pointer-events:auto;order:-1;width:46px;height:46px;border-radius:12px;background:var(--azul);box-shadow:inset 0 0 0 2px var(--azul),inset 0 0 0 4px #fff;display:grid;place-items:center}#bPausa::before{content:'';width:15px;height:18px;border:solid #fff;border-width:0 5px}
+#hacer{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);pointer-events:auto;width:auto;min-height:46px;white-space:nowrap;font-size:22px;padding:4px 42px 7px 14px;--p:22px}#hacer kbd{background:var(--azul);color:#fff;border-radius:6px;font:inherit;padding:2px 10px 4px;margin-right:10px}
+#toast{position:absolute;left:50%;top:calc(16px + var(--st));transform:translate(-50%,-14px);width:max-content;max-width:min(430px,86vw);background:var(--ama);color:var(--neg);border-radius:12px;box-shadow:inset 0 0 0 3px var(--ama),inset 0 0 0 6px var(--neg);padding:13px 20px 14px;text-align:center;font-size:17px;line-height:1.25;opacity:0;transition:.22s}#toast.on{opacity:1;transform:translate(-50%,0)}#toast b{display:block;font:700 22px/1.1 var(--num)}
+/* mandos en pantalla */
+#stick{position:absolute;width:128px;height:128px;margin:-64px 0 0 -64px;border-radius:50%;border:3px solid rgba(255,255,255,.8);background:rgba(11,79,160,.20);opacity:.45;transition:opacity .15s;left:calc(94px + var(--sl));top:calc(100% - 108px - var(--sb))}#stick.on{opacity:1}#knob{position:absolute;left:50%;top:50%;width:56px;height:56px;border-radius:50%;background:#fff;transform:translate(-50%,-50%)}
+#btns{position:absolute;right:calc(14px + var(--sr));bottom:calc(16px + var(--sb));width:200px;height:200px}#btns button{position:absolute;pointer-events:auto;border-radius:50%;display:grid;place-items:center;background:var(--azul);color:#fff;box-shadow:inset 0 0 0 3px var(--azul),inset 0 0 0 5px #fff,0 3px 0 var(--azul2);width:66px;height:66px}#btns button.dn{transform:translateY(3px) scale(.96);box-shadow:inset 0 0 0 3px var(--azul),inset 0 0 0 5px #fff}#btns svg{width:34px;fill:none;stroke:currentColor;stroke-width:2.400;stroke-linecap:round;stroke-linejoin:round}
+#btns #bGas,#btns #bSalto{right:0;bottom:0;width:92px;height:92px}#bGas svg,#bSalto svg{width:44px!important}#btns #bFre{right:102px;bottom:2px;width:72px;height:72px}#btns #bAccion{right:12px;bottom:102px}#btns #bTiempo{right:90px;bottom:86px;background:var(--ama);color:var(--neg);box-shadow:inset 0 0 0 3px var(--ama),inset 0 0 0 5px var(--neg),0 3px 0 #a98608}#btns #bBoc{right:166px;bottom:78px;width:50px;height:50px}#bBoc svg{width:26px!important}
+body:not(.tactil) #btns,body:not(.tactil) #stick{display:none}body:not(.encoche) .co{display:none!important}.encoche .pie{display:none!important}.tactil #hacer{left:auto;right:calc(96px + var(--sr));bottom:calc(176px + var(--sb));transform:none}.tactil #hacer kbd{display:none}.tactil.montado #hacer{display:none}
+/* mientras carga se dibuja el mapa de carreteras */
+#carga{position:fixed;inset:0;background:var(--azul);display:grid;grid-template-rows:minmax(0,1fr) auto;color:#fff;z-index:20}#trazo{width:100%;height:100%}#carga div{padding:14px 20px calc(24px + var(--sb));font:600 20px/1.2 var(--num);display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}#carga b{font:700 32px/1 var(--tit)}#barra{flex:1 1 150px;max-width:360px;height:18px;border-radius:4px;overflow:hidden;background:repeating-linear-gradient(90deg,#fff 0 16px,transparent 16px 32px) 0 50%/100% 2px no-repeat,#343a42}#barra i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,var(--neg) 0 16px,transparent 16px 32px) 0 50%/360px 2px no-repeat,var(--ama)}
+@media(max-aspect-ratio:1/1){#menu{padding:0 12px;align-items:flex-end}#menu::before{top:auto;height:70px;left:58px}#menu::after{top:auto;height:70px;left:auto;right:58px}#menu .pan{align-self:flex-end;width:100%;max-height:calc(86% - var(--st));margin-bottom:calc(22px + var(--sb));padding:24px 22px 22px}#menu h1{font-size:clamp(46px,15vw,84px)}#menu .lema{margin-bottom:12px}.quien i{width:72px;height:72px}.quien svg{width:60px}#menu.pausa{padding:12px;align-items:center}#menu.pausa .pan{margin:0;max-height:100%}
+ #izq{flex-direction:column;max-width:calc(100% - 150px)}#der{flex-direction:column-reverse;align-items:flex-end}#mini{width:104px;height:104px}#toast{top:calc(150px + var(--st))}.tactil #hacer{right:calc(14px + var(--sr));bottom:calc(232px + var(--sb))}}
+@media(max-height:480px){#menu{padding-top:calc(10px + var(--st))}#menu .pan{width:min(500px,60vw);max-height:calc(100% - 10px);padding:18px 24px 18px;border-radius:16px}#menu::after{left:calc(18px + var(--sl) + min(500px,60vw) - 70px)}#menu h1{font-size:44px;margin-bottom:.1em}#menu h1 span{display:inline}#menu .lema{font-size:17px;margin-bottom:9px;max-width:none}.quien{margin-bottom:10px}.quien i{width:54px;height:54px;margin-bottom:5px}.quien svg{width:46px;margin-top:2px}.quien button{flex-basis:80px;font-size:17px}.fle{min-height:42px;font-size:21px}.fle.pri{min-height:50px;font-size:26px}.dir.dos .fle{font-size:19px}.enl{display:none}#mini{width:94px;height:94px}#lugar{padding:8px 14px 9px}#lugar b{font-size:19px}#lugar span{font-size:16px}#vel{width:66px;height:66px}#vel b{font-size:27px}#toast{padding:10px 18px 11px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="gl" tabindex="-1" aria-label="Vista 3D de Ronda"></canvas>
+<div id="flash"></div>
+<div id="hud" class="fuera">
+  <div id="izq"><div id="lugar"><b>Ronda</b><span>Hoy</span></div><div id="vel"><b>0</b><span>km/h</span></div></div>
+  <div id="der"><canvas id="mini" aria-hidden="true"></canvas><button id="bPausa" aria-label="Pausa"></button></div>
+  <button id="hacer" class="fle" hidden></button>
+  <div id="stick"><div id="knob"></div></div>
+  <div id="btns">
+    <button id="bAccion" aria-label="Subir o bajar" hidden><svg viewBox="0 0 24 24"><path d="M5 21V4.500L15 3v18zM15 5h4v16M12 12v1.500M2.500 21h19"/></svg></button>
+    <button id="bTiempo" aria-label="Cambiar de siglo"><svg viewBox="0 0 24 24" style="width:40px;stroke-width:1.800"><circle cx="12" cy="13" r="8.400"/><circle cx="12" cy="13" r="5.400"/><circle cx="12" cy="11" r="2.600"/><path d="M12 4.600V2.400M10.600 2.400h2.800M5.400 8.200l13.200 9.600M12 13l4.600-5"/></svg></button>
+    <button id="bSalto" class="pie" aria-label="Saltar"><svg viewBox="0 0 24 24"><path d="M5 12l7-7 7 7M5 19l7-7 7 7"/></svg></button>
+    <button id="bGas" class="co" aria-label="Acelerar"><svg viewBox="0 0 24 24"><path d="M12 20V5M5.500 11.500L12 5l6.500 6.500"/></svg></button>
+    <button id="bFre" class="co" aria-label="Frenar y marcha atrás"><svg viewBox="0 0 24 24"><path d="M12 4v15M5.500 12.500L12 19l6.500-6.500"/></svg></button>
+    <button id="bBoc" class="co" aria-label="Bocina"><svg viewBox="0 0 24 24"><path d="M3 10v4h3l9 4V6L6 10zM18.500 9a4 4 0 0 1 0 6"/></svg></button>
+  </div>
+  <div id="toast" role="status"></div>
+</div>
+<div id="menu" hidden></div>
+<div id="velo"></div>
+<div id="carga"><canvas id="trazo"></canvas><div><b>Ronda a tu aire</b><span id="barra"><i></i></span><span id="quehace">Calcando el plano</span></div></div>
+<!-- artefacto --><script>window.SIN_SALAS='Las salas con amigos funcionan en joaco.org.'</script><!-- /artefacto -->
+<!-- web --><script>window.EN_WEB=1</script><!-- /web -->
+<script>/*__THREE__*/</script>
+<script>/*__DATA__*/</script>
+<script>/*__CODE__*/</script>
+</body>
+</html>
