@@ -68,7 +68,11 @@ function cabe(e,x,z,ya,T,y){const g0=groundY(e,x,z,y+.5,.8);if(g0<y-3.4||insideS
 function calle(e,x,z,ya,T,R=90,libre){const L=[];for(const q of red(e).T){if(q.w<T.an*2+.7||q.su>.5)continue;for(let i=1;i<q.p.length;i++){const a=q.p[i-1],b=q.p[i],d=Math.sqrt(segD(x,z,a[0],a[1],b[0],b[1]));if(d<R)L.push([d,q,i,_st])}}L.sort((a,b)=>a[0]-b[0]);
   for(const[,q,i,t]of L.slice(0,60)){const a=q.p[i-1],b=q.p[i],l=dist2(...a,...b);for(const m of[0,2.5,-2.5,5,-5]){const u=clamp(t+m/l,0,1),X=lerp(a[0],b[0],u),Z=lerp(a[1],b[1],u);let w=Math.atan2(b[0]-a[0],b[1]-a[1]);if(Math.abs(wrapA(w-ya))>Math.PI/2)w+=Math.PI;const y=deckY(e,X,Z)??hAt(X,Z)+.3,g=cabe(e,X,Z,w,T,y+.4);if(g===null||libre&&!libre(X,Z))continue;return{x:X,z:Z,y:g,ya:w}}}return null}
 /* al cambiar de siglo: se queda donde está si es calle o campo; si es una casa o un patio, va a la calle más cercana */
-function sitio(e,x,z,y,ya,T){const g=cabe(e,x,z,ya,T,y);if(g!==null){let d=1e9;for(const q of red(e).T)for(let i=1;i<q.p.length;i++)d=Math.min(d,segD(x,z,q.p[i-1][0],q.p[i-1][1],q.p[i][0],q.p[i][1]));if(d<64||e===2&&!inPoly(x,z,TER.edges[1])||sdB(x,z)<-14)return{x,z,y:g,ya}}return calle(e,x,z,ya,T,70)}
+const copa=(e,x,z,r)=>VEG.list.some(v=>v[0]<6&&(!v[6]||v[6]===e)&&Math.abs(v[1]-x)<r&&Math.abs(v[3]-z)<r);
+function sitio(e,x,z,y,ya,T){const g=cabe(e,x,z,ya,T,y);
+  // en campo abierto, fuera de las copas de los árboles
+  if(g!==null&&e===2&&!inPoly(x,z,TER.edges[1])&&copa(e,x,z,4.2))for(let r=4;r<=32;r+=4)for(let i=0;i<10;i++){const a=ya+i/10*TAU,X=x+Math.sin(a)*r,Z=z+Math.cos(a)*r;if(sdB(X,Z)*sdB(x,z)<=0||copa(e,X,Z,4.2))continue;const h=cabe(e,X,Z,ya,T,hAt(X,Z)+.4);if(h!==null)return{x:X,z:Z,y:h,ya}}
+  if(g!==null){let d=1e9;for(const q of red(e).T)for(let i=1;i<q.p.length;i++)d=Math.min(d,segD(x,z,q.p[i-1][0],q.p[i-1][1],q.p[i][0],q.p[i][1]));if(d<64||e===2&&!inPoly(x,z,TER.edges[1])||sdB(x,z)<-14)return{x,z,y:g,ya}}return calle(e,x,z,ya,T,70)}
 const hayCoche=(e,x,z,r,no)=>{for(const L of[COC,TRA.L])for(const c of L)if(c!==no&&c.era===e&&dist2(c.x,c.z,x,z)<r)return true;return false};
 /* ───── subir, bajar y viajar ───── */
 const caballo=c=>c.era===2&&VEH[c.tipo].past==='caballo';
@@ -97,10 +101,11 @@ function atasco(c,dt,m){const m2=Math.hypot(c.x-(c.ax??1e9),c.z-(c.az??1e9));if(
 const FILA={x:463.5,y:997.0,p:3.55,o:[4,0,3,1,2,5]};
 const SUELTOS=[[236,985,3,1],[372,890,0,1],[425,625,1,1],[175,300,2,1],[232,110,3,1],[66,505,0,1],[120,752,4,1],[735,815,1,1],[646,648,3,1],[948,1108,4,1],[1004,1064,3,1],[690,1021,0,1],[1232,1150,2,1],[1262,1225,5,1],[520,470,0,1],[330,330,4,1],[846,880,3,1],[290,610,2,1],[560,790,5,1],
  [690,1020,0,2],[850,1036,3,2],[960,1108,1,2],[1002,1062,3,2],[1220,1100,4,2],[742,900,2,2],[800,925,3,2],[660,800,1,2],[480,880,3,2],[640,1009,3,2]];
-function aparca(){const F=FILA;F.o.forEach((t,i)=>{const x=F.x+i*F.p*1.12-OX,z=F.y+i*F.p*.125-OZ,T=VEH[t],c=nuevoCoche({tipo:t,era:1,ya:.11});c.x=x;c.z=z+(2.3-T.L/2)*.5;c.y=groundY(1,c.x,c.z,hAt(c.x,c.z)+2,1);COC.push(c)});
-  for(const[X,Y,t,e]of SUELTOS){const x=X-OX,z=Y-OZ,T=e===2?ANT[VEH[t].past]:VEH[t];let b=null,d=1e9;for(const q of red(e).T){if(q.w<(e===1?7.6:3.2)||q.su>.35)continue;for(let i=1;i<q.p.length;i++){const s=segD(x,z,q.p[i-1][0],q.p[i-1][1],q.p[i][0],q.p[i][1]);if(s<d&&dist2(...q.p[i-1],...q.p[i])>T.L){d=s;b=[q,i,clamp(_st,.2,.8)]}}}if(!b)continue;
-    const[q,i,u]=b,A=q.p[i-1],B=q.p[i],ya=Math.atan2(B[0]-A[0],B[1]-A[1]),cx=lerp(A[0],B[0],u),cz=lerp(A[1],B[1],u),y=deckY(e,cx,cz)??hAt(cx,cz),h=[-1,1].map(s=>hueco(e,cx,cz,y,Math.cos(ya)*s,-Math.sin(ya)*s,6)[0]),s=h[0]>h[1]?-1:1,w=Math.max(0,Math.min(Math.max(...h)-T.an-.45,4.6)),X2=cx+Math.cos(ya)*s*w,Z2=cz-Math.sin(ya)*s*w,g=cabe(e,X2,Z2,ya+(s>0?Math.PI:0),T,y+.4);if(g===null)continue;
-    const n=COC.length;COC.push(nuevoCoche({tipo:t,era:e,x:X2,y:g,z:Z2,ya:ya+(s>0?Math.PI:0),col:t===4||t===5?undefined:PINC[(n*3+t)%PINC.length]}))}
+/* sitio para dejar un vehículo arrimado a la acera, en la calle ancha más cercana */
+function aparcado(e,x,z,T,W){let b=null,d=1e9;for(const q of red(e).T){if(q.w<W||q.su>.35)continue;for(let i=1;i<q.p.length;i++){const s=segD(x,z,q.p[i-1][0],q.p[i-1][1],q.p[i][0],q.p[i][1]);if(s<d&&dist2(...q.p[i-1],...q.p[i])>T.L){d=s;b=[q,i,clamp(_st,.2,.8)]}}}if(!b)return null;
+  const[q,i,u]=b,A=q.p[i-1],B=q.p[i],ya=Math.atan2(B[0]-A[0],B[1]-A[1]),cx=lerp(A[0],B[0],u),cz=lerp(A[1],B[1],u),y=deckY(e,cx,cz)??hAt(cx,cz),h=[-1,1].map(s=>hueco(e,cx,cz,y,Math.cos(ya)*s,-Math.sin(ya)*s,6)[0]),s=h[0]>h[1]?-1:1,w=Math.max(0,Math.min(Math.max(...h)-T.an-.45,4.6)),X=cx+Math.cos(ya)*s*w,Z=cz-Math.sin(ya)*s*w,r=ya+(s>0?Math.PI:0),g=cabe(e,X,Z,r,T,y+.4);return g===null?null:{x:X,z:Z,y:g,ya:r}}
+function aparca(){const F=FILA;F.o.forEach((t,i)=>{const x=F.x+i*F.p*1.12-OX,z=F.y+i*F.p*.125-OZ,T=VEH[t],c=nuevoCoche({tipo:t,era:1,ya:.11,fila:1,col:COLOR(t)});c.x=x;c.z=z+(2.3-T.L/2)*.5;c.y=groundY(1,c.x,c.z,hAt(c.x,c.z)+2,1);COC.push(c)});
+  for(const[X,Y,t,e]of SUELTOS){const x=X-OX,z=Y-OZ,q=aparcado(e,x,z,e===2?ANT[VEH[t].past]:VEH[t],e===1?7.6:3.2),n=COC.length;if(q)COC.push(nuevoCoche({tipo:t,era:e,x:q.x,y:q.y,z:q.z,ya:q.ya,col:t===4||t===5?undefined:PINC[(n*3+t)%PINC.length]}))}
   for(const c of COC){const T=cara(c);c.pi=-Math.atan2(_piso(c,T,T.ej[0],0)-_piso(c,T,T.ej[1],0),T.ej[0]-T.ej[1])}}
 /* ───── cámara de coche: detrás, por donde haya aire ───── */
 function camCoche(dt,c){const T=cara(c),port=innerWidth<innerHeight,av=Math.hypot(c.vx,c.vz);CAM.man-=dt;const q=av>3&&c.v>0?c.ya+wrapA(Math.atan2(c.vx,c.vz)-c.ya)*.45:c.ya;if(CAM.man<0){CAM.yaw+=wrapA(q-CAM.yaw)*Math.min(1,dt*(2.0+Math.min(av,14)*.22));CAM.pit+=((port?.27:.20)-CAM.pit)*Math.min(1,dt*1.8)}

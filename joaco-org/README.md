@@ -142,9 +142,11 @@ Dependencias ya instaladas: recharts, lucide-react, @supabase/supabase-js, tailw
 ## Ronda a tu aire (mundo abierto, juego 3D)
 - URL: joaco.org/ronda-libre/. Tercer juego sobre la misma ciudad, para niños: se cogen los vehículos que llevan una llave
   encima, la gente se aparta de un salto y las abolladuras saltan solas. En el siglo XV los coches son carros y la moto, caballo.
-- Lo propio está en juegos/ronda/libre/ (50 vehículos, 51 conducir, 52 tráfico y gente, 53 sonido, 54 pantallas, 90 arranque).
+- Diez encargos (pan, churros, taxi, carreras, fotos y recados entre siglos), monedas, taller de pintura, plano y álbum. Juegan
+  Constanza, Casilda, Joaquín, Juan, Pilar y Bea; los tres últimos van con Tabú, un Jack Russell.
+- Lo propio está en juegos/ronda/libre/ (qué hay en cada fichero: juegos/ronda/CLAUDE.md).
   public/ronda-libre/index.html NO se edita a mano: se monta con `npm run ronda`.
-- Ajustes en localStorage (clave ronda-libre). Prueba: juegos/ronda/pruebas/libre.py.
+- Ajustes y partida en localStorage (claves ronda-libre y ronda-libre-fotos). Prueba: juegos/ronda/pruebas/libre.py.
 
 ## Pendiente de configurar
 - Documentos de la cuenta (#/app/documentos): para sincronizar el progreso, ejecutar

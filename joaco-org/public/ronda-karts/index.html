@@ -4931,14 +4931,17 @@ function updateGrass(p,era,on=true){if(!on){GRS.m.count=0;return}if(GRS.p.distan
 /* ───────── personas: viajero, vecinos y caballos ───────── */
 /* geometría de persona con «hueso» por vértice; anima la GPU */
 const BONE={torso:0,head:1,armL:2,foreL:3,armR:4,foreR:5,legL:6,shinL:7,legR:8,shinR:9};
-function personGeo(kind){const P=[],N=[],C=[],B=[],I=[];const r=THREE;
-  const add=(g,bone,slot,sh=1)=>{g=g.index?g:g;const p=g.attributes.position,n=g.attributes.normal,o=P.length/3;const h=bone===1&&nino?HS:1;for(let i=0;i<p.count;i++){P.push(p.getX(i)*h,1.53+(p.getY(i)-1.53)*h,p.getZ(i)*h);N.push(n.getX(i),n.getY(i),n.getZ(i));C.push(slot,sh);B.push(bone)}if(g.index)for(let i=0;i<g.index.count;i++)I.push(o+g.index.getX(i));else for(let i=0;i<p.count;i++)I.push(o+i)};
+/* gente con ficha propia: tipo → {cabeza tamaño, manga larga, tirantes hombros al aire, falda vuelo de la túnica, haz({add,cap,sph,cyl}) pelo, ropa y
+   complementos, cara(colores) retrato}. La rellena el juego que la use */
+const GENTE={};
+function personGeo(kind){const P=[],N=[],C=[],B=[],I=[],F=GENTE[kind];const r=THREE;
+  const add=(g,bone,slot,sh=1)=>{g=g.index?g:g;const p=g.attributes.position,n=g.attributes.normal,o=P.length/3;const h=bone===1?HS:1;for(let i=0;i<p.count;i++){P.push(p.getX(i)*h,1.53+(p.getY(i)-1.53)*h,p.getZ(i)*h);N.push(n.getX(i),n.getY(i),n.getZ(i));C.push(slot,sh.length?sh[i]:sh);B.push(bone)}if(g.index)for(let i=0;i<g.index.count;i++)I.push(o+g.index.getX(i));else for(let i=0;i<p.count;i++)I.push(o+i)};
   const cap=(rad,len,x,y,z,s=[1,1,1],rx=0,rz=0,seg=8)=>{const g=new r.CapsuleGeometry(rad,len,3,seg);g.scale(...s);if(rx)g.rotateX(rx);if(rz)g.rotateZ(rz);g.translate(x,y,z);return g};
   const sph=(rad,x,y,z,s=[1,1,1],w=10,h=8)=>{const g=new r.SphereGeometry(rad,w,h);g.scale(...s);g.translate(x,y,z);return g};
   const cyl=(a,b,h,x,y,z,s=[1,1,1],n=10,open=false)=>{const g=new r.CylinderGeometry(a,b,h,n,1,open);g.scale(...s);g.translate(x,y,z);return g};
   // ranuras de color: 0 piel, 1 camisa, 2 pantalón, 3 pelo, 4 zapato, 5 extra A, 6 extra B, 7 ojo
-  const past=kind.startsWith('p'),nino=/n\d$/.test(kind),HS=1.17; // los niños llevan la cabeza algo mayor en proporción
-  add(cap(.165,.26,0,1.22,0,[1.12,1,.72]),0,1);add(cap(.15,.05,0,.97,0,[1.06,1,.74]),0,past?1:2);add(cyl(.055,.065,.1,0,1.5,0),0,0);
+  const past=kind.startsWith('p'),nino=/n\d$/.test(kind),HS=F?F.cabeza||1.1:nino?1.17:1; // los niños llevan la cabeza algo mayor en proporción
+  add(cap(.165,.26,0,1.22,0,[1.12,1,.72]),0,F&&F.tirantes?0:1);add(cap(.15,.05,0,.97,0,[1.06,1,.74]),0,past?1:2);add(cyl(.055,.065,.1,0,1.5,0),0,0);
   add(sph(.128,0,1.665,.005,[.92,1.08,.98],12,10),1,0);add(sph(.022,0,1.655,.128,[.9,1,1],6,5),1,0,.94);for(const s of[-1,1]){add(sph(.0165,s*.044,1.685,.112,[1,1.25,.6],6,5),1,7);add(sph(.024,s*.12,1.66,0,[.5,1,.8],6,5),1,0,.95)}
   if(kind==='h1'){add(sph(.137,0,1.70,-.018,[.96,1.02,1],10,8),1,3);add(sph(.09,0,1.775,.035,[1.2,.5,.9],8,6),1,3)}
   if(kind==='m1'){add(sph(.139,0,1.70,-.02,[.98,1.03,1],10,8),1,3);add(cap(.075,.18,0,1.56,-.10,[1.25,1,.62]),1,3);add(sph(.09,0,1.77,.045,[1.25,.5,.8],8,6),1,3)}
@@ -4958,8 +4961,9 @@ function personGeo(kind){const P=[],N=[],C=[],B=[],I=[];const r=THREE;
     if(kind==='pn1'){add(sph(.150,0,1.698,-.026,[1,1.06,1.0],10,8),1,5);add(cap(.12,.14,0,1.5,-.045,[1.3,1,.85],0,0,8),0,5);medio();for(const s of[-1,1]){add(cap(.036,.20,s*.118,1.545,.045,[.9,1,1],0,s*.05,7),1,3);add(sph(.036,s*.127,1.40,.05,[1,1.2,1],7,6),1,3,1.85)}add(aro(.147,.0105,-.42,1.758),1,6)}
     if(kind==='pn2'){casco();raya();mel(9,1.60,.10,.045,1.12);add(aro(.145,.013,-.45,1.738),1,5)}
     if(kind==='pn3'){add(sph(.138,0,1.70,-.022,[.98,1.02,1.02],10,8),1,3);for(let i=0;i<5;i++){const q=i/4,x=-.07+q*.15;add(sph(.032,x,1.752-q*.018,.108-Math.abs(x)*.30,[1.3,.7,.7],7,6),1,3)}add(new r.TorusGeometry(.117,.048,7,14).rotateX(1.42).translate(0,1.79,-.012),1,5);add(sph(.105,0,1.815,-.012,[1,.8,1],8,6),1,5,.94);add(cap(.022,.12,.10,1.68,-.11,[1,1,.6],0,-.15,6),1,5,.9)}}
-  if(past)add(cyl(.17,kind==='pm'||kind==='pn1'||kind==='pn2'?.31:.27,kind==='pn3'?.62:.78,0,kind==='pn3'?.70:.62,0,[1.08,1,.86],12,true),0,1,.95),add(cyl(.198,.205,.075,0,.985,0,[1.08,1,.88],12,true),0,6);
-  for(const s of[-1,1]){const a=s<0?2:4,l=s<0?6:8;add(cap(past?.062:.052,.2,s*.235,1.27,0,[1,1,1],0,s*.1,7),a,1);add(cap(past?.055:.043,.2,s*.262,1.0,.01,[1,1,1],0,s*.04,7),a+1,past?1:0);add(sph(.048,s*.27,.85,.02,[.8,1.1,.9],7,6),a+1,0);
+  if(F)F.haz({add,cap,sph,cyl});
+  if(past)add(cyl(.17,F?F.falda||.27:kind==='pm'||kind==='pn1'||kind==='pn2'?.31:.27,kind==='pn3'?.62:.78,0,kind==='pn3'?.70:.62,0,[1.08,1,.86],12,true),0,1,.95),add(cyl(.198,.205,.075,0,.985,0,[1.08,1,.88],12,true),0,6);
+  for(const s of[-1,1]){const a=s<0?2:4,l=s<0?6:8;add(cap(past?.062:.052,.2,s*.235,1.27,0,[1,1,1],0,s*.1,7),a,F&&F.tirantes?0:1);add(cap(past?.055:.043,.2,s*.262,1.0,.01,[1,1,1],0,s*.04,7),a+1,(F?F.manga:past)?1:0);add(sph(.048,s*.27,.85,.02,[.8,1.1,.9],7,6),a+1,0);
     add(cap(.076,.3,s*.092,.72,0,[1,1,1],0,0,8),l,2);add(cap(.058,.3,s*.092,.31,0,[1,1,1],0,0,8),l+1,past?(kind==='pn3'?2:0):kind==='n2'||kind==='n3'?0:2);if(kind==='n2'||kind==='n3')add(cyl(.088,.092,.10,s*.092,.565,0,[1,1,1],9,true),l,2,.92);add(cap(.052,.1,s*.092,.055,.045,[.95,1,.9],Math.PI/2,0,7),l+1,4)}
   const g=new r.BufferGeometry;g.setAttribute('position',new r.Float32BufferAttribute(P,3));g.setAttribute('normal',new r.Float32BufferAttribute(N,3));g.setAttribute('slot',new r.Float32BufferAttribute(C,2));g.setAttribute('bone',new r.Float32BufferAttribute(B,1));g.setIndex(I);return g}
 /* a1..a4: colores empaquetados (camisa,pantalón,pelo,extra) + pose: fase, marcha(0-2), brazo, inclinación */
@@ -6207,7 +6211,7 @@ function eraNow(e){UN.uR.value=e===2?1e6:0;UN.uIn.value=2;UN.uC.value.set(0,0,0)
 /* ───────── dibujos planos compartidos: estrella, retratos y plano de la ciudad ───────── */
 const STAR='<svg viewBox="0 0 24 24"><path fill="F" stroke="S" stroke-width="1.4" stroke-linejoin="round" d="M12 2l2.4 5.2 5.4-2-2 5.4L23 13l-5.2 2.4 2 5.4-5.4-2L12 24l-2.4-5.2-5.4 2 2-5.4L1 13l5.2-2.4-2-5.4 5.4 2z" transform="scale(.93) translate(.9 0)"/></svg>';
 const star=on=>STAR.replace('F',on?'#f6dd3f':'none').replace('S',on?'#b98d12':'#b9a99a');
-const muneco=(a,past)=>{const[k,c]=past?a.past:a.now,p=k[0]==='p',n=/n\d$/.test(k),P=(d,f)=>`<path d="${d}" fill="${f}"/>`,E=(x,y,rx,ry,f)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}"/>`;
+const muneco=(a,past)=>{const[k,c]=past?a.past:a.now;if(GENTE[k]&&GENTE[k].cara)return GENTE[k].cara(c);const p=k[0]==='p',n=/n\d$/.test(k),P=(d,f)=>`<path d="${d}" fill="${f}"/>`,E=(x,y,rx,ry,f)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}"/>`;
   // lo que va detrás de la cara (melenas) y lo que va encima (flequillos, sombreros y tocados)
   const cl=c[2]==='#8a6440'?'#c9a46e':c[2];
   const tras={n1:P('M12 28C10 11 20 5 30 5s20 6 18 23c3 9 3 18 1.500 27-2 4-6 4-8 1.500H18.500c-2 2.500-6 2.500-8-1.500C9 46 9 37 12 28z',c[2])+P('M10.300 46c-.6 4-.4 7 .2 9 2 4 6 4 8 1.500l1-10.500zM49.700 46c.6 4 .4 7-.2 9-2 4-6 4-8 1.500l-1-10.500z',cl),n2:P('M12.500 27C11 11 20 6 30 6s19 5 17.500 21c2.500 6 2.500 11 1.500 16-2 3.500-5.500 3-7 1H18c-1.500 2-5 2.500-7-1-1-5-1-10 1.500-16z',c[2]),pn2:P('M12.500 27C11 11 20 6 30 6s19 5 17.500 21c2.500 6 2.500 11 1.500 16-2 3.500-5.500 3-7 1H18c-1.500 2-5 2.500-7-1-1-5-1-10 1.500-16z',c[2])}[k]||'';

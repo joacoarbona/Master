@@ -15,7 +15,7 @@ pila de los personajes.
 |---|---|---|
 | Ronda, dos tiempos (paseo y misiones) | joaco.org/ronda | Publicado |
 | Gran Premio de Ronda (karts con salas) | joaco.org/ronda-karts | Publicado. Falta probarlo en un móvil de verdad y con dos dispositivos en la misma sala |
-| Ronda a tu aire (mundo abierto) | joaco.org/ronda-libre | RL1 publicado: se conduce. **Siguen RL2 a RL4**. Sin probar aún en un móvil de verdad |
+| Ronda a tu aire (mundo abierto) | joaco.org/ronda-libre | RL1 y RL2 publicados: se conduce y hay diez encargos. **Siguen RL3 y RL4**. Sin probar aún en un móvil de verdad |
 
 ## Dónde está cada cosa (juegos/ronda/)
 - `src/`: la ciudad y el paseo. Útiles aquí: 02 terreno (`hAt` altura, `sdAt` distancia al borde del Tajo, PATHS, DECKS),
@@ -29,9 +29,12 @@ pila de los personajes.
 - `karts/`: el Gran Premio, buen modelo para copiar: 54 física, 59 cámara, 60 mandos y ajustes, 61 sonido, 62 red
   (envío diez veces por segundo e interpolación), 64 pantallas, 90 arranque y bucle, `index.html` estilos.
 - `libre/`: el mundo abierto. 50 vehículos (`VEH` hoy, `ANT` siglo XV, `MOD` modelos, `pintaCoche`, `sienta`), 51 conducir
-  (`COC` lo que se puede coger, `YO` lo que llevas, `conduce`, `sube`, `baja`, `viaja`, `calle` la calle más cercana, `grua`),
-  52 tráfico y gente (`red(e)` calles medidas, `TRA`, `NPC.lado/antes/luego`), 53 sonido (`RUI`), 54 pantallas (`AJ`, `UI`,
-  `PLANO`), 90 arranque (`Game`, `AVI` avisos, `mundoPaso`, `pintaCalle`). Usa también los lugares de `src/17-data.js`.
+  (`COC` lo que se puede coger, `YO` lo que llevas, `conduce`, `sube`, `baja`, `viaja`, `calle`, `aparcado`, `grua`), 52 tráfico y
+  gente (`red(e)` calles medidas, `TRA`, `NPC.lado/antes/luego`), 53 sonido (`RUI`), 54 pantallas (`AJ` ajustes y partida, `UI`,
+  `PLANO`), 55 familia (`GENTE`: Juan, Pilar y Bea), 56 animales (`BIC`, `TABU`), 57 guía (`ICO` iconos, `DEST` destino y camino,
+  `ESTELA`, `DIANA`, `SEN`, `ARCO`), 58 encargos (`ENCARGOS` los datos, `ENC` el motor, `FOTO`), 59 monedas y taller (`MON`,
+  `PINTURAS`, `TALLER`), 60 plano grande y álbum (`MAPA`), 90 arranque (`Game`, `AVI` avisos, `mundoPaso`, `pintaCalle`).
+  Usa también los lugares de `src/17-data.js`.
 - `montar.mjs`: une todo en un fichero por juego. `npm run ronda` monta los tres.
 
 ## Reglas que no se ven a simple vista
@@ -39,6 +42,8 @@ pila de los personajes.
 - Unidades: metros. Plano (X,Y) → mundo x = X − 590, z = Y − 1012; y es la altura. Rumbo `ya`: adelante es (sen ya, cos ya) y
   aumenta hacia la izquierda.
 - Épocas: 1 hoy, 2 siglo XV, 0 las dos. `eraNow(e)` la deja puesta; `SIGLO.cruza` hace la onda.
+- Personaje nuevo: ficha en `GENTE` (14 la lee; `haz` lo modela y `cara` lo dibuja) y sitio en `AVS`. Si es solo de un juego, en la
+  carpeta de ese juego.
 - Con `Kit` se acumula geometría: hay que llamar a `flushBatches(scene)` después. `DESPEJA` (función) quita farolas y árboles de
   donde estorben, y va antes de `mundo()`.
 - Rendimiento en móvil: `updateVeg` solo cada 12 a 18 m, sombras con `sunFollow`, copias instanciadas para lo repetido. Un
@@ -56,8 +61,9 @@ pila de los personajes.
   con cuadrícula del plano y sirve para situar cosas; con `JUEGO=ronda-libre` funciona en el juego nuevo.
 - `salas_karts.py`: tres personas en una sala con un servidor de mentira (19 de 19). `salas.py` es la base para otro juego.
 - `a_pie.py` (41 de 41 hoy, 29 de 29 en el siglo XV): pásala si tocas `src/`.
-- `libre.py conduce | tajo | foto X Y RUMBO ÉPOCA TIPO`: un robot sube y baja de todo, conduce diez minutos y cambia de siglo en
-  marcha (10 de 10); se lanza contra el borde del Tajo desde todos los puntos (4 de 4); foto del juego en un sitio.
+- `libre.py encargos [id,id] | conduce | tajo | foto X Y RUMBO ÉPOCA TIPO`: un robot hace los diez encargos con los mandos y
+  comprueba la partida guardada (13 de 13); sube y baja de todo, conduce diez minutos y cambia de siglo en marcha (10 de 10); se
+  lanza contra el borde del Tajo desde todos los puntos (4 de 4); foto del juego en un sitio.
 - El navegador de la nube no tiene WebGL2: allí solo se comprueba que la página responde.
 
 ## Publicar
@@ -68,8 +74,8 @@ manifest (copia los de ronda-karts), casilla en `src/ProjectsMenu.tsx` y secció
 ## Mundo abierto: decisiones ya tomadas
 Pidió «otra versión tipo GTA». Se hace **para niños**: sin armas, sin golpes a personas y sin robos. La gente salta a un lado, los
 coches se abollan en broma y los que se pueden conducir llevan la llave puesta («te lo presto»). Título «Ronda a tu aire», carpeta
-`libre/`, ajustes en localStorage `ronda-libre`. Viajeros: Constanza, Casilda y Joaquín, como en el paseo. La gracia propia es el
-**astrolabio**: en el siglo XV los coches pasan a ser caballos y carros, y cambiar de siglo sirve para escapar o atajar.
+`libre/`, ajustes en localStorage `ronda-libre`. Viajeros: Constanza, Casilda y Joaquín, como en el paseo, y solo aquí Juan (el
+abuelo), Pilar (la abuela) y Bea (la mamá), que llevan siempre a Tabú, un Jack Russell. La gracia propia es el **astrolabio**: en el siglo XV los coches pasan a ser caballos y carros, y cambiar de siglo sirve para escapar o atajar.
 Aspecto propio, distinto del rojo de lunares de los karts: señales de carretera (azul, blanco y amarillo) con las mismas letras.
 
 ### RL1 · Conducir por Ronda — hecho
@@ -78,10 +84,12 @@ las dos épocas y gente que salta. Un vehículo es un solo objeto con dos caras:
 A caballo se usa el modo `ride` del paseo; lo demás, `conduce`. En las calles estrechas el tráfico es de sentido único y, si vienes
 de frente, se arrima y recula. Por la Alameda y el Parador no circula nadie. Ya hay plano redondo; el grande y la estela, en RL2.
 
-### RL2 · Encargos y dinero — pendiente
-Mapa y estela al destino (`camino`), diez encargos (reparto de pan y churros, viajes en taxi, carreras contra el reloj, fotos,
-recados entre siglos), monedas, garaje con pinturas (`PINT`) y partida guardada. Hecho cuando: se completan los diez en una prueba
-automática. Se pone la casilla en Proyectos.
+### RL2 · Encargos y dinero — hecho
+Diez encargos con la gente en su sitio y una señal encima: pan, churros, taxi, boda, vuelta en moto, correo a caballo, postales,
+antes y ahora, harina del siglo XV y cabras. Los pide alguien de la familia que no seas tú, o un vecino, y presta el vehículo. Para
+añadir uno basta con una entrada en `ENCARGOS`: los pasos son `va`, `sube`, `deja`, `cabra`, `foto` y `arcos`. El camino (`DEST`)
+va por calles donde cabe lo que llevas y, si no llega, acaba a pie. Las fotos se hacen a pie y con los ojos de quien juega. Con las
+monedas se compran pinturas en el taller, un arco junto a la salida; la dorada es de quien hace los diez.
 
 ### RL3 · Municipales, radio y noche — pendiente
 Aviso de una a tres estrellas por correr, chocar o meterse en zona peatonal; los municipales te siguen por las calles (`camino`) y,
