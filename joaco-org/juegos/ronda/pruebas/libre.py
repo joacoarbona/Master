@@ -2,6 +2,7 @@
    python3 libre.py conduce [minutos]     sube y baja de los seis, conduce (10 min) y cambia de siglo en marcha
    python3 libre.py tajo                  se lanza a tope contra el borde del Tajo desde todos los puntos, en las dos épocas
    python3 libre.py encargos [id,id]      completa los diez encargos (o los que se digan) con los mandos, y comprueba que la partida se guarda
+   python3 libre.py persecucion           los municipales: la multa, las tres maneras de despistarlos y si llegan a cualquier calle
    python3 libre.py foto X Y RUMBO ÉPOCA TIPO [segundos]   foto del juego con ese vehículo ahí (TIPO: 0 a 5; -1 a pie)
    Las fotos van a capturas/."""
 from banco import *
@@ -41,7 +42,7 @@ def conduce(a):
             r=pg.evaluate('''t=>{const c=COC.find(c=>c.tipo===t&&c.era===1),j=('''+JUNTO+''')(c);ROB.on=false;anda(.4);const lab=Game.near&&Game.near.lab;IN.act=1;anda(.3);const sub=YO===c&&PL.mode==='coche',x=c.x,z=c.z;IN.keys.w=1;anda(1.8);IN.keys.w=0;const m=dist2(x,z,c.x,c.z);IN.act=1;anda(4);ROB.on=true;return{n:VEH[t].n,j,lab,sub,m:+m.toFixed(1),baja:!YO&&PL.mode==='pie'&&!insideSolid(1,PL.x,PL.z,PL.y+.05)&&dist2(PL.x,PL.z,c.x,c.z)<5}}''',t)
             ver('sube y baja: '+r['n'],r['sub'] and r['baja'] and r['m']>3,r)
         # diez minutos por la ciudad, cambiando de vehículo
-        pg.evaluate("ROB.met=0;ROB.ne=0;ROB.gruas=[];ROB.caidas=0;0"); t0=time.time(); n=max(6,round(mins))
+        pg.evaluate("AJ.mun=0;MUN.limpia();ROB.met=0;ROB.ne=0;ROB.gruas=[];ROB.caidas=0;0"); t0=time.time(); n=max(6,round(mins))
         for k in range(n): pg.evaluate('''([t,s])=>{if(YO){baja();anda(.2)}const L=COC.filter(c=>c.tipo===t&&c.era===1&&red(1).S.some(q=>dist2(...q.p[q.p.length>>1],c.x,c.z)<60)),c=L[Math.random()*L.length|0];sube(c);ROB.P=[];anda(s)}''',[k%6,mins*60/n])
         r=pg.evaluate("({km:+(ROB.met/1000).toFixed(2),gruas:ROB.gruas,caidas:ROB.caidas,marchaAtras:ROB.ne})"); ver(f'{mins:g} minutos conduciendo sin atascos ni caídas',not r['gruas'] and not r['caidas'] and r['km']>mins*.35,{**r,'segundos de prueba':round(time.time()-t0)})
         # cambio de siglo en marcha: de hoy al XV y vuelta, con cada vehículo y en sitios distintos
@@ -84,6 +85,36 @@ def encargos(a):
             q=pg.evaluate("({hechos:ENC.hechos(),mon:AJ.mon,oro:AJ.com.includes(PINTURAS.length-1),fotos:Object.keys(FOTO.A).length})"); ver('la partida sigue ahí al volver',q==t,q)
         ver('sin errores',not err,err[:3]); print(ok,'de',ok+len(mal))
     session(f,320,200,url=URL)
+# una persecución de principio a fin: se mete con el coche por la Alameda, le caen los municipales y acaba de una de las cuatro maneras
+CAZA='''window.CAZA=(fin,max=170)=>{if(UI.modal)UI.atras();if(YO)baja();ENC.deja();DEST.quita();MUN.limpia(0);MUN.U.length=0;MUN.fin='';PL.era=1;SIGLO.pon(1);const c=COC.find(c=>c.fila&&c.tipo===0),ta=fin==='pintado',es=fin==='escondido'||fin==='multa',tl=TALLER.l,sg=cabe(1,tl.x-Math.sin(tl.ya)*24,tl.z-Math.cos(tl.ya)*24,tl.ya,VEH[0],tl.y+.5)===null?1:-1,x=ta?tl.x+Math.sin(tl.ya)*24*sg:(es?320:256)-OX,z=ta?tl.z+Math.cos(tl.ya)*24*sg:(es?996:1001)-OZ;Object.assign(c,{era:1,x,z,y:groundY(1,x,z,hAt(x,z)+1,1),ya:ta?tl.ya+(sg>0?Math.PI:0):es?Math.PI/2:0,vx:0,vz:0,v:0,col:VEH[0].col});delete AJ.pin[0];sube(c);const R={fin,t:0,estrellas:0,coches:0,muro:0,visto:0};
+  const paso=s=>{anda(s);R.t+=s;R.estrellas=Math.max(R.estrellas,MUN.e);R.coches=Math.max(R.coches,MUN.U.length);if(MUN.ve)R.visto+=s;for(const u of MUN.U)if(insideSolid(1,u.x,u.z,u.y+.05)||u.y<hAt(u.x,u.z)-1)R.muro++},pul=k=>{IN.keys[k]=1};
+  // el del taller empieza en su misma calle y el de esconderse, en una de paso, con las faltas ya puestas
+  ROB.on=false;ROB.fin=undefined;ROB.fija=0;pul('w');if(ta||es){MUN.falta('golpes',1.01);if(ta){MUN.f=1.99;MUN.falta('golpes',.1)}}while(!MUN.e&&R.t<14)paso(.25);IN.keys.w=0;R.aviso=+R.t.toFixed(1);if(!MUN.e)return{...R,mal:'no salta el aviso'};const m0=AJ.mon;R.t=0;
+  if(fin==='multa'){while(!UI.modal&&R.t<max)paso(.25);R.panel=UI.p;R.debe=MUN.mu&&MUN.mu.paga;const b=document.querySelector('[data-f=multa]');if(b)b.click();R.pagado=m0-AJ.mon;R.bien=R.panel==='multa'&&R.pagado===R.debe&&R.debe===Math.min(m0,10*R.estrellas)&&!MUN.e&&!UI.modal;return R}
+  ROB.on=true;ROB.vmax=15;ROB.P=[];
+  if(fin==='siglo'){paso(5);while(MUN.e&&R.t<max){if(PL.era===1){IN.time=1;paso(.2);if(PL.era===1)paso(2)}else{ROB.on=PL.mode==='coche';paso(.25)}}R.alla=PL.era===2;ROB.on=true;paso(1);for(let i=0;i<12&&PL.era===2;i++){IN.time=1;paso(.2);if(PL.era===2)paso(1.5)}paso(4);R.vuelta=PL.era===1;R.bien=MUN.fin==='siglo'&&R.alla&&R.vuelta&&!MUN.e;return R}
+  // huir es alejarse: de diez rutas, la que menos se acerca a ellos; y al perderlos de vista, quieto
+  if(fin==='escondido'){let q=0,ru=0;const huye=()=>{let b=null,m=-1e9;for(let i=0;i<10;i++){ROB.ruta(1,c.x,c.z);const P=ROB.P;let l=0,d=1e9;for(let k=1;k<P.length&&l<110;k++){l+=dist2(...P[k-1],...P[k]);for(const u of MUN.U)d=Math.min(d,dist2(P[k][0],P[k][1],u.x,u.z))}if(d>m){m=d;b=P}}ROB.P=b||[];ROB.i=0;ru=6};while(MUN.e&&!UI.modal&&R.t<max){q=MUN.ve?0:q+.25;ru-=.25;const J=ROB.P[Math.min(ROB.i+9,ROB.P.length-1)];if(ru<=0&&(!J||ROB.i>ROB.P.length-6||MUN.U.some(u=>dist2(u.x,u.z,J[0],J[1])<dist2(u.x,u.z,c.x,c.z)&&dist2(u.x,u.z,c.x,c.z)<60)))huye();ROB.fin=q>2.5?0:undefined;paso(.25)}ROB.fin=undefined;R.panel=UI.modal?UI.p:'';R.bien=MUN.fin==='escondido'&&!UI.modal;return R}
+  // al taller: si le ven al llegar, da otra vuelta
+  const l=TALLER.l;let vu=0;AJ.mon=Math.max(AJ.mon,60);while(MUN.e&&!UI.modal&&R.t<max){if(vu>0){vu-=.25;ROB.fija=0;ROB.fin=undefined;if(vu<=0){ROB.P=[];DEST.quita()}}else{if(!DEST.d)DEST.pon({x:l.x,z:l.z,y:l.y,e:1,n:'Taller',ico:'taller',r:4,punto:1});if(!DEST.P.length)DEST.traza();ROB.fija=1;ROB.P=DEST.P;ROB.i=0;ROB.fin=DEST.m;const n=Game.near;if(n&&/^Pintar/.test(n.lab)){IN.act=1}else if(n&&/viendo/.test(n.lab)){vu=11;ROB.P=[]}}paso(.25)}
+  R.panel=UI.modal?UI.p:'';if(UI.p==='garaje'&&UI.modal){document.querySelector('[data-pi="2"]').click();const b=document.querySelector('[data-f=compra]');if(b)b.click();document.querySelector('[data-f=sale]').click()}ROB.fija=0;ROB.fin=undefined;DEST.quita();R.color=c.col[0];R.bien=MUN.fin==='pintado'&&!MUN.e&&!UI.modal;return R};0'''
+def persecucion(a):
+    def f(pg):
+        err=[]; pg.on('pageerror',lambda e:err.append(str(e)[:300])); entra(pg); pg.evaluate(CAZA); pg.evaluate("AJ.mon=45;AJ.vis={hola:1,sube:1};0")
+        r=pg.evaluate("CAZA('multa')"); ver('si te paras, multa',r.get('bien') and not r['muro'],r)
+        # huir es cosa de maña: el robot tiene hasta cuatro intentos por final
+        for q in ('siglo','escondido','pintado'):
+            for i in range(4):
+                r=pg.evaluate('q=>CAZA(q)',q)
+                if r.get('bien') or i==3: break
+                print('       otra vez:',r)
+            ver('se despistan: '+q,r.get('bien') and not r['muro'],r)
+        r=pg.evaluate('''()=>{if(YO)baja();MUN.limpia(0);ENC.empieza(ENCARGOS[0]);MUN.falta('golpes',1.2);const a=MUN.e;ENC.deja();AJ.mun=0;MUN.falta('golpes',1.2);const b=MUN.e;AJ.mun=1;return[a,b]}'''); ver('con un encargo, o con los municipales quitados, no hay aviso',r==[0,0],r)
+        # parado en doce calles al azar: ¿llegan?
+        L=pg.evaluate('''()=>{const o=[];for(let k=0;k<12;k++){if(UI.modal)MUN.paga();if(YO)baja();MUN.limpia(0);MUN.U.length=0;TRA.vacia();const S=red(1).S.filter(q=>q.l>10),q=S[Math.random()*S.length|0],m=q.c[q.c.length>>1],a=q.c[0],y=deckY(1,...m)??hAt(...m),c=COC[0];Object.assign(c,{era:1,x:m[0],z:m[1],y:groundY(1,m[0],m[1],y+.4,.8),ya:Math.atan2(m[0]-a[0],m[1]-a[1]),vx:0,vz:0,v:0});sube(c);ROB.on=false;anda(.3);MUN.falta('golpes',1.01);if(k%3){MUN.f=k%3+.99;MUN.falta('golpes',.1)}let t=0,muro=0;while(t<60&&!UI.modal&&MUN.e){anda(.5);t+=.5;for(const u of MUN.U)if(insideSolid(1,u.x,u.z,u.y+.05))muro++}o.push([Math.round(m[0]+OX),Math.round(m[1]+OZ),1+k%3,t,UI.modal?UI.p:MUN.fin,muro])}if(UI.modal)MUN.paga();ROB.on=true;return o}''')
+        ver('llegan hasta ti',sum(q[4]=='multa' for q in L)>=11 and not any(q[5] for q in L),L)
+        ver('sin errores',not err,err[:3]); print(ok,'de',ok+len(mal))
+    session(f,320,200,url=URL)
 def tajo(_):
     def f(pg):
         entra(pg)
@@ -98,5 +129,5 @@ def foto(a):
         entra(pg); pg.evaluate('''([X,Y,r,e,t,s])=>{ROB.on=false;const x=X-OX,z=Y-OZ;PL.era=e;SIGLO.pon(e);if(t>=0){const c=COC.find(c=>c.tipo===t);c.era=e;c.x=x;c.z=z;c.ya=r/57.3;c.y=groundY(e,x,z,(deckY(e,x,z)??hAt(x,z))+1,1);sube(c)}else{placeSafe(x,z);PL.ya=r/57.3}CAM.yaw=r/57.3;CAM.px=1e6;$('toast').classList.remove('on');anda(s);$('toast').style.display='none';tick(.0001,33,true)}''',[X,Y,R,e,t,s]); n=f'libre_{int(X)}_{int(Y)}'; pg.screenshot(path=str(CAPTURAS/f'{n}.jpg'),type='jpeg',quality=88); print('foto',n)
     session(f,1100,620,url=URL)
 if __name__=='__main__':
-    {'conduce':conduce,'tajo':tajo,'foto':foto,'encargos':encargos}[sys.argv[1]](sys.argv[2:])
+    {'conduce':conduce,'tajo':tajo,'foto':foto,'encargos':encargos,'persecucion':persecucion}[sys.argv[1]](sys.argv[2:])
     if mal: raise SystemExit('Fallan: '+', '.join(mal))

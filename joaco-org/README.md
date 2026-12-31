@@ -142,6 +142,7 @@ Dependencias ya instaladas: recharts, lucide-react, @supabase/supabase-js, tailw
 ## Ronda a tu aire (mundo abierto, juego 3D)
 - URL: joaco.org/ronda-libre/. Tercer juego sobre la misma ciudad, para niños: se cogen los vehículos que llevan una llave
   encima, la gente se aparta de un salto y las abolladuras saltan solas. En el siglo XV los coches son carros y la moto, caballo.
+- Hay día y noche, tres emisoras de radio y municipales que persiguen a quien asusta a la gente o choca.
 - Diez encargos (pan, churros, taxi, carreras, fotos y recados entre siglos), monedas, taller de pintura, plano y álbum. Juegan
   Constanza, Casilda, Joaquín, Juan, Pilar y Bea; los tres últimos van con Tabú, un Jack Russell.
 - Lo propio está en juegos/ronda/libre/ (qué hay en cada fichero: juegos/ronda/CLAUDE.md).

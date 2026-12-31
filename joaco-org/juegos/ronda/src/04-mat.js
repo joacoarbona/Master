@@ -2,9 +2,9 @@
 const V3=(x,y,z)=>new THREE.Vector3(x,y,z), COL=c=>new THREE.Color(c);
 const UN={uT:{value:0},uC:{value:V3(0,0,0)},uR:{value:0},uIn:{value:2},uRing:{value:0},uNight:{value:0},uSun:{value:V3(0,1,0)},
   uFog:{value:COL('#d8dfe6')},uFogS:{value:COL('#ffe2b0')},uFogD:{value:.0011},uKit:{value:null},uFac:{value:null},uGA:{value:null},uGB:{value:null},uAO:{value:null},
-  uHs:{value:null},uHsR:{value:new THREE.Vector4(0,0,1,1)},uLamp:{value:Array.from({length:6},()=>new THREE.Vector4(0,-999,0,0))},uWind:{value:1},uCloud:{value:.25},uSat:{value:1},uPZ:{value:null},uPZr:{value:new THREE.Vector4(0,0,1,1)}};
+  uHs:{value:null},uHsR:{value:new THREE.Vector4(0,0,1,1)},uLamp:{value:Array.from({length:6},()=>new THREE.Vector4(0,-999,0,0))},/* faros: [sitio, fuerza] y [hacia dónde, coseno del borde]; con fuerza 0 no hay */uFaro:{value:[new THREE.Vector4(0,-999,0,0),new THREE.Vector4(0,0,1,.86)]},uWind:{value:1},uCloud:{value:.25},uSat:{value:1},uPZ:{value:null},uPZr:{value:new THREE.Vector4(0,0,1,1)}};
 const GL_COMMON=`
-uniform float uT,uR,uIn,uRing,uNight,uFogD,uCloud;uniform vec3 uC,uSun,uFog,uFogS;uniform sampler2D uHs;uniform vec4 uHsR;uniform vec4 uLamp[6];
+uniform float uT,uR,uIn,uRing,uNight,uFogD,uCloud;uniform vec3 uC,uSun,uFog,uFogS;uniform sampler2D uHs;uniform vec4 uHsR;uniform vec4 uLamp[6];uniform vec4 uFaro[2];
 varying vec3 vWp;varying vec3 vWn;
 #ifndef FMAX
 #define FMAX .9
@@ -16,7 +16,7 @@ float sunLit(){vec2 u=(vWp.xz-uHsR.xy)*uHsR.zw;float h=texture2D(uHs,u).r;float 
   float c=vnoise(vWp.xz*.0065+uT*.013)*.65+vnoise(vWp.xz*.019-uT*.017)*.35;return a*mix(1.,smoothstep(.30,.62,c),uCloud);}
 vec3 bumpN(vec3 P,vec3 N,float h,float s){vec3 dx=dFdx(P),dy=dFdy(P);float hx=dFdx(h),hy=dFdy(h);vec3 r1=cross(dy,N),r2=cross(N,dx);float d=dot(dx,r1);return normalize(abs(d)*N-s*sign(d)*(hx*r1+hy*r2));}
 vec3 bumpG(vec3 P,vec3 N,vec2 g){vec3 dx=dFdx(P),dy=dFdy(P);vec3 r1=cross(dy,N),r2=cross(N,dx);float d=dot(dx,r1);return normalize(abs(d)*N-sign(d)*(g.x*r1+g.y*r2));}
-vec3 lampLight(vec3 alb,vec3 n){vec3 s=vec3(0.);for(int i=0;i<6;i++){vec3 l=uLamp[i].xyz-vWp;float d2=dot(l,l);if(d2<900.){float a=uLamp[i].w/(1.+d2*.045)*smoothstep(900.,300.,d2);s+=a*(max(dot(n,l/sqrt(d2)),0.)*.75+.25);}}return alb*vec3(1.,.63,.30)*s*uNight;}
+vec3 lampLight(vec3 alb,vec3 n){vec3 s=vec3(0.);for(int i=0;i<6;i++){vec3 l=uLamp[i].xyz-vWp;float d2=dot(l,l);if(d2<900.){float a=uLamp[i].w/(1.+d2*.045)*smoothstep(900.,300.,d2);s+=a*(max(dot(n,l/sqrt(d2)),0.)*.75+.25);}}float f=0.;if(uFaro[0].w>0.){vec3 l=vWp-uFaro[0].xyz;float d=length(l);l/=d;f=uFaro[0].w*smoothstep(uFaro[1].w,uFaro[1].w+.10,dot(l,uFaro[1].xyz))*smoothstep(62.,16.,d)/(1.+d*.05)*(max(-dot(n,l),0.)*.6+.4);}return alb*(vec3(1.,.63,.30)*s+vec3(1.,.90,.70)*f)*uNight;}
 vec3 aerial(vec3 c){vec3 v=vWp-cameraPosition;float d=length(v);v/=d;float f=1.-exp(-pow(d*uFogD,1.25));f*=mix(1.,.80,smoothstep(60.,170.,vWp.y));float s=pow(max(dot(v,uSun),0.),5.);vec3 fc=mix(uFog,uFogS,s*.8);fc*=mix(vec3(1.),vec3(.80,.87,1.),smoothstep(500.,3600.,d)*(1.-s*.6));return mix(c,fc,clamp(f,0.,1.)*FMAX);}
 vec3 ringGlow(vec3 c){if(uRing<=0.)return c;float d=abs(distance(vWp,uC)-uR);float n=vnoise(vWp.xz*1.3+vWp.y*1.7+uT*3.);float g=smoothstep(3.2,0.,d+n*1.6);float t=smoothstep(26.,0.,d)*.22;return c+uRing*(vec3(1.,.74,.28)*g*3.2+vec3(.95,.62,.25)*t);}
 `;
@@ -51,7 +51,7 @@ function buildMats(){
   const fac=era=>patch(new THREE.MeshLambertMaterial({vertexColors:true}),{era,key:'fac',vd:'attribute vec3 auv;attribute float aid;varying vec3 vAuv;varying float vId;',vb:'vAuv=auv;vId=aid;',
     fd:'uniform highp sampler2DArray uFac;varying vec3 vAuv;varying float vId;float gM;',
     map:'vec4 kt=texture(uFac,vAuv);gM=kt.a;diffuseColor.rgb*=mix(vColor,vec3(min(1.,vColor.g*1.2)),gM)*kt.rgb;',
-    emi:'float on=step(.42,hash12(vec2(vId,floor(vId*7.3)+2.)));float fl=.85+.15*sin(uT*1.7+vId*9.);totalEmissiveRadiance+=vec3(1.,.66,.30)*gM*on*fl*uNight*.95;',
+    emi:'float vi=floor(vId+.5),on=step(.42,hash12(vec2(vi,floor(vi*7.3)+2.)));float fl=.85+.15*sin(uT*1.7+vi*9.);totalEmissiveRadiance+=vec3(1.,.66,.30)*gM*on*fl*uNight*.95;',
     post:'{vec3 vv=normalize(cameraPosition-vWp);vec3 nn=normalize(vWn);float fr=pow(1.-max(dot(vv,nn),0.),3.);vec3 rr=reflect(-vv,nn);vec3 sk=mix(uFog,uFog*.75+vec3(.05,.10,.18),clamp(rr.y*2.,0.,1.));outgoingLight=mix(outgoingLight,sk*(1.-uNight*.8),gM*(.05+.42*fr));outgoingLight+=gM*uFogS*pow(max(dot(rr,uSun),0.),60.)*1.6*(1.-uNight);}'});
   // el color de vértice ya se multiplica en map: anulamos color_fragment en fachadas
   const f2=m=>{const b=m.onBeforeCompile;m.onBeforeCompile=s=>{b(s);s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','')};return m};
