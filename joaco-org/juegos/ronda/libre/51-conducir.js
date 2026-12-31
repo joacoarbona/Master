@@ -1,5 +1,6 @@
 /* ───────── conducir: física sin trazado, choques, subir y bajar, aparcamientos, cambio de siglo y cámara ───────── */
 const COC=[]; // lo que se puede coger, en las dos épocas
+const RUEDAN=[COC]; // todas las listas de cosas con ruedas: lo que se coge, el tráfico, los municipales y los amigos
 let YO=null;  // lo que llevas ahora
 function nuevoCoche(o){const c=Object.assign({tipo:0,era:1,x:0,y:0,z:0,ya:0,pi:0,ro:0,bal:0,cab:0,vx:0,vy:0,vz:0,v:0,w:0,gir:0,suelo:true,rod:0,sq:0,sqv:0,abo:0,aboT:0,luz:0,mojado:false,quieto:0,sirena:0,ph:Math.random()*6,bien:null,bienT:0},o);if(!c.col)c.col=VEH[c.tipo].col;
   // en el siglo XV, el caballo que tira o que se monta
@@ -51,12 +52,12 @@ function conduce(c,dt,m){const T=cara(c),g=clamp(m.g,-1,1);c.gir+=(g-c.gir)*Math
   c.bienT-=dt;if(c.bienT<0&&c.suelo&&!c.mojado&&Math.abs(vf)>1&&Math.abs(pend)<.3){c.bienT=1;c.bien=[c.x,c.y,c.z,c.ya,c.era]}return im}
 function golpea(c,f){c.abo=Math.min(1,c.abo+f*.075);c.aboT=2.8;c.sqv-=Math.min(1.6,f*.12);AVI('golpe',c,f)}
 /* ───── choques entre vehículos ───── */
-/* A se mueve con su física; B también, salvo que circule solo: entonces guarda el empujón y vuelve a su carril */
-function chocan(A,B){if(A.era!==B.era||Math.abs(A.y-B.y)>1.7)return;const Ta=cara(A),Tb=cara(B),d=dist2(A.x,A.z,B.x,B.z);if(d>Ta.L*.5+Tb.L*.5+1)return;let m=0,nx=0,nz=0,ka=0,kb=0;const sa=Math.sin(A.ya),ca=Math.cos(A.ya),sb=Math.sin(B.ya),cb=Math.cos(B.ya);
+/* A se mueve con su física; B también, salvo que circule solo: entonces guarda el empujón y vuelve a su carril. Devuelve la fuerza del golpe */
+function chocan(A,B){if(A.era!==B.era||Math.abs(A.y-B.y)>1.7)return 0;const Ta=cara(A),Tb=cara(B),d=dist2(A.x,A.z,B.x,B.z);if(d>Ta.L*.5+Tb.L*.5+1)return 0;let m=0,nx=0,nz=0,ka=0,kb=0;const sa=Math.sin(A.ya),ca=Math.cos(A.ya),sb=Math.sin(B.ya),cb=Math.cos(B.ya);
   for(const la of[Ta.zf,(Ta.zf+Ta.zr)/2,Ta.zr])for(const lb of[Tb.zf,(Tb.zf+Tb.zr)/2,Tb.zr]){const x=B.x+sb*lb-A.x-sa*la,z=B.z+cb*lb-A.z-ca*la,l=Math.hypot(x,z),p=Ta.rc+Tb.rc-.06-l;if(p>m&&l>1e-4){m=p;nx=x/l;nz=z/l;ka=la;kb=lb}}
-  if(!m)return;const pa=Ta.p+1,pb=(Tb.p+1)*(B.tr?1.6:1),s=pa+pb;A.x-=nx*m*pb/s;A.z-=nz*m*pb/s;B.x+=nx*m*pa/s;B.z+=nz*m*pa/s;if(B.tr){B.ox+=nx*m*pa/s;B.oz+=nz*m*pa/s}
-  const bx=B.tr?B.evx+sb*B.v:B.vx,bz=B.tr?B.evz+cb*B.v:B.vz,vr=(bx-A.vx)*nx+(bz-A.vz)*nz;if(vr>=0)return;const j=-vr*1.25/s;A.vx-=nx*j*pb;A.vz-=nz*j*pb;A.ya+=clamp((nx*ca-nz*sa)*-ka*j*.030,-.10,.10);if(B.tr){B.evx+=nx*j*pa;B.evz+=nz*j*pa;B.v*=.25;B.susto=1.5;B.eya=clamp(B.eya+(nx*cb-nz*sb)*kb*j*.05,-.5,.5)}else{B.vx+=nx*j*pa;B.vz+=nz*j*pa;B.ya+=clamp((nx*cb-nz*sb)*kb*j*.035,-.12,.12)}
-  if(vr<-2){A.gx=nx;A.gz=nz;B.gx=-nx;B.gz=-nz;golpea(A,-vr);golpea(B,-vr*.9)}}
+  if(!m)return 0;const pa=Ta.p+1,pb=(Tb.p+1)*(B.tr?1.6:1),s=pa+pb;A.x-=nx*m*pb/s;A.z-=nz*m*pb/s;B.x+=nx*m*pa/s;B.z+=nz*m*pa/s;if(B.tr){B.ox+=nx*m*pa/s;B.oz+=nz*m*pa/s}
+  const bx=B.tr?B.evx+sb*B.v:B.vx,bz=B.tr?B.evz+cb*B.v:B.vz,vr=(bx-A.vx)*nx+(bz-A.vz)*nz;if(vr>=0)return 0;const j=-vr*1.25/s;A.vx-=nx*j*pb;A.vz-=nz*j*pb;A.ya+=clamp((nx*ca-nz*sa)*-ka*j*.030,-.10,.10);if(B.tr){B.evx+=nx*j*pa;B.evz+=nz*j*pa;B.v*=.25;B.susto=1.5;B.eya=clamp(B.eya+(nx*cb-nz*sb)*kb*j*.05,-.5,.5)}else{B.vx+=nx*j*pa;B.vz+=nz*j*pa;B.ya+=clamp((nx*cb-nz*sb)*kb*j*.035,-.12,.12)}
+  if(vr<-2){A.gx=nx;A.gz=nz;B.gx=-nx;B.gz=-nz;golpea(A,-vr);golpea(B,-vr*.9)}return-vr}
 /* punto → coordenadas propias del coche: a la izquierda y hacia delante */
 const enCoche=(c,x,z)=>{const s=Math.sin(c.ya),k=Math.cos(c.ya),dx=x-c.x,dz=z-c.z;return[dx*k-dz*s,dx*s+dz*k-(cara(c).zf+cara(c).zr)/2]};
 /* saca a una persona de dentro de la chapa */
@@ -73,7 +74,7 @@ function sitio(e,x,z,y,ya,T){const g=cabe(e,x,z,ya,T,y);
   // en campo abierto, fuera de las copas de los árboles
   if(g!==null&&e===2&&!inPoly(x,z,TER.edges[1])&&copa(e,x,z,4.2))for(let r=4;r<=32;r+=4)for(let i=0;i<10;i++){const a=ya+i/10*TAU,X=x+Math.sin(a)*r,Z=z+Math.cos(a)*r;if(sdB(X,Z)*sdB(x,z)<=0||copa(e,X,Z,4.2))continue;const h=cabe(e,X,Z,ya,T,hAt(X,Z)+.4);if(h!==null)return{x:X,z:Z,y:h,ya}}
   if(g!==null){let d=1e9;for(const q of red(e).T)for(let i=1;i<q.p.length;i++)d=Math.min(d,segD(x,z,q.p[i-1][0],q.p[i-1][1],q.p[i][0],q.p[i][1]));if(d<64||e===2&&!inPoly(x,z,TER.edges[1])||sdB(x,z)<-14)return{x,z,y:g,ya}}return calle(e,x,z,ya,T,70)}
-const hayCoche=(e,x,z,r,no)=>{for(const L of[COC,TRA.L])for(const c of L)if(c!==no&&c.era===e&&dist2(c.x,c.z,x,z)<r)return true;return false};
+const hayCoche=(e,x,z,r,no)=>{for(const L of RUEDAN)for(const c of L)if(c!==no&&c.era===e&&dist2(c.x,c.z,x,z)<r)return true;return false};
 /* ───── subir, bajar y viajar ───── */
 const caballo=c=>c.era===2&&VEH[c.tipo].past==='caballo';
 function sube(c){const p=PL;YO=c;c.baja=0;p.busy=.12;c.sqv-=1.1;p.x=c.x;p.z=c.z;p.y=c.y;p.ya=c.ya;if(caballo(c)){p.mode='ride';p.horse=c.h;c.h.rid=true;c.h.era=2;p.vx=p.vz=0;p.on=true;AU.sfx('neigh')}else{p.mode='coche';p.hide=true;AVI('puerta',c)}CAM.man=0;if(!AJ.vis.sube){AJ.vis.sube=1;guarda();UI.toast(caballo(c)?'Te lo prestan':'Te lo presto',(caballo(c)?'Es manso. ':'La llave está puesta. ')+(IN.pad?'R2 acelera, L2 frena y □ para bajar.':IN.touch?'El pedal grande acelera y el pequeño frena.':'W acelera, S frena y E para bajar.'),6500)}UI.estado()}
@@ -118,5 +119,5 @@ function leeCoche(dt){const K=IN.keys,m=PIE.m;readInput();const q=(K.d||K.ArrowR
   // con un solo dedo: a los lados gira, adelante acelera y atrás frena
   if(IN.tx||IN.ty){m.g=Math.sign(IN.tx)*Math.pow(Math.abs(IN.tx),1.3);if(!PIE.gas&&!PIE.fre){if(IN.ty<-.30)m.a=clamp((-IN.ty-.30)/.35,.2,1);else if(IN.ty>.55)m.f=1}}if(PIE.gas)m.a=1;if(PIE.fre)m.f=1;
   let p=null;try{for(const g of navigator.getGamepads())if(g&&g.connected&&g.axes.length>=2&&g.buttons.length>=8){p=g;break}}catch(_){}
-  if(p&&!UI.modal){const v=i=>p.buttons[i]?p.buttons[i].value:0,x=Math.abs(p.axes[0])<.13?0:(p.axes[0]-Math.sign(p.axes[0])*.13)/.87;if(x)m.g=Math.sign(x)*Math.pow(Math.abs(x),1.35);if(v(14)>.5)m.g=-1;if(v(15)>.5)m.g=1;m.a=Math.max(m.a,v(7)>.06?v(7):0,v(0));m.f=Math.max(m.f,v(6)>.06?v(6):0);if(v(5)>.5||v(4)>.5)m.h=1}
+  if(p&&!UI.modal){const v=i=>p.buttons[i]?p.buttons[i].value:0,x=Math.abs(p.axes[0])<.13?0:(p.axes[0]-Math.sign(p.axes[0])*.13)/.87;if(x)m.g=Math.sign(x)*Math.pow(Math.abs(x),1.35);if(v(14)>.5)m.g=-1;if(v(15)>.5)m.g=1;m.a=Math.max(m.a,v(7)>.06?v(7):0,v(0));m.f=Math.max(m.f,v(6)>.06?v(6):0);if(v(5)>.5)m.h=1;if(v(4)>.5&&!PIE.l1)RAD.cambia();PIE.l1=v(4)>.5}
   IN.jp=0;return m}

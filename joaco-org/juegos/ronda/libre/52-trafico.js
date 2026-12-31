@@ -38,7 +38,7 @@ const TRA={L:[],n:0,id:0,on:true,
   /* ¿lo ve la cámara? */
   seve(x,y,z){const d=cam.getWorldDirection(_tv),dx=x-cam.position.x,dy=y-cam.position.y,dz=z-cam.position.z,l=Math.hypot(dx,dy,dz);return l<8||(dx*d.x+dy*d.y+dz*d.z)/l>.50},
   /* estorbos cerca de quien juega: chapa y personas, una vez por fotograma */
-  bultos(f){const O=this.O=[];for(const L of[this.L,COC])for(const c of L){if(dist2(c.x,c.z,f.x,f.z)>150)continue;const T=cara(c),s=Math.sin(c.ya),k=Math.cos(c.ya);for(const l of[T.zf,T.zr])O.push([c.x+s*l,c.z+k*l,T.rc,c,c.era,c.y])}for(const e of[1,2]){if(!NPC[e])continue;for(const a of NPC[e].arr)if(a.live&&(!a.sal||a.sal.t>.6))O.push([a.x,a.z,.28,a,e,a.y])}if(!YO||PL.mode==='ride')O.push([PL.x,PL.z,PL.mode==='ride'?.9:.40,PL,PL.era,PL.y])},
+  bultos(f){const O=this.O=[];for(const L of RUEDAN)for(const c of L){if(dist2(c.x,c.z,f.x,f.z)>150)continue;const T=cara(c),s=Math.sin(c.ya),k=Math.cos(c.ya);for(const l of[T.zf,T.zr])O.push([c.x+s*l,c.z+k*l,T.rc,c,c.era,c.y])}for(const e of[1,2]){if(!NPC[e])continue;for(const a of NPC[e].arr)if(a.live&&(!a.sal||a.sal.t>.6))O.push([a.x,a.z,.28,a,e,a.y])}if(!YO||PL.mode==='ride')O.push([PL.x,PL.z,PL.mode==='ride'?.9:.40,PL,PL.era,PL.y])},
   tramo(c){let i=1;while(i<c.Q.length-1&&c.Q[i][2]<c.s)i++;return c.Q[i][3]},
   piensa(c,dt){const T=cara(c),L=T.L/2,past=c.era===2,q=this.tramo(c),cr=(past?2.6:clamp(3.6+q.w*.45,5.4,8.6))*(.88+c.ro2*.24);let vm=cr;
     // curvas
@@ -52,6 +52,7 @@ const TRA={L:[],n:0,id:0,on:true,
         if(!c.latT&&c.por===YO&&c.par>.9){c.latT=-Math.max(sit,.01);c.latH=c.s+9;c.cede=3}}
       if(c.por.tr&&c.par>5.5){c.ign=2.2;c.par=0}c.pit-=dt;if(c.par>1.6&&c.pit<0&&(c.por===YO||c.por===PL||co)&&dist2(c.x,c.z,PL.x,PL.z)<40){c.pit=2.6+Math.random()*3;AVI('pito',c)}}else c.par=Math.max(0,c.par-dt*2);
     if(c.cede>0){c.cede-=dt;if(gap<3.4&&c.s>1&&!this.O.some(o=>{if(o[3]===c||o[4]!==c.era)return false;const[l,f]=enCoche(c,o[0],o[1]);return f<-L&&f>-L-o[2]-1.6&&Math.abs(l)<T.an+o[2]}))vm=-1.7}
+    if(MUN.e&&c.era===1&&this.arrima(c,q))vm=Math.min(vm,2);
     if(c.latT&&c.s>c.latH)c.latT=0;return vm},
   paso(dt,f){if(!this.on)return;for(const e of[1,2]){const act=e===PL.era||SIGLO.on;let n=0;for(let i=this.L.length-1;i>=0;i--){const c=this.L[i];if(c.era!==e)continue;const d=dist2(c.x,c.z,f.x,f.z);if(!act||d>(e===2?175:135)||c.par>9&&d>24&&!this.seve(c.x,c.y+1,c.z)){this.L.splice(i,1);this.suelta(c);continue}n++}if(act&&n<this.cuantos(e,f)){this.nt=(this.nt||0)-dt;if(this.nt<=0){this.nt=.12;this.nuevo(e,f.x,f.z)}}}
     this.bultos(f);for(const c of this.L){let vm=this.piensa(c,dt);if(c.susto>0){c.susto-=dt;vm=0;if(c.susto<=0)AVI('pito',c)}const v0=c.v;c.v=vm<c.v?Math.max(vm,c.v-(vm<.1?13:8)*dt):Math.min(vm,c.v+(c.era===2?1.4:3.2)*dt);
@@ -60,8 +61,11 @@ const TRA={L:[],n:0,id:0,on:true,
       c.s+=c.v*dt;c.rod+=c.v*dt;c.luz=(c.v<v0-.02||c.v<.1?1:0)|(c.tipo===4?4:0);
       const la=c.lat;c.lat+=clamp(c.latT-c.lat,-1.7*dt,1.7*dt)*Math.min(1,Math.abs(c.v)+.15);c.latS+=(clamp((c.lat-la)/Math.max(dt,.001)/Math.max(Math.abs(c.v),1),-1,1)*(c.v<0?-1:1)-c.latS)*Math.min(1,dt*5);c.ox+=c.evx*dt;c.oz+=c.evz*dt;const r=Math.exp(-3.4*dt);c.evx*=r;c.evz*=r;if(c.susto<=0){const q=Math.exp(-1.5*dt*Math.min(1,c.v*.5));c.ox*=q;c.oz*=q;c.eya*=q;if(Math.hypot(c.ox,c.oz)<.02)c.ox=c.oz=0}
       this.alarga(c);this.pon(c,dt);c.bal+=(-c.gir*.03*Math.min(1,c.v/6)-c.bal)*Math.min(1,dt*5);c.cab+=(clamp(-(c.v-v0)/Math.max(dt,.001)*.004,-.03,.045)-c.cab)*Math.min(1,dt*7);if(VEH[c.tipo].id==='moto'&&c.era===1)c.ro=c.gir*.32*Math.min(1,c.v/6);c.sqv+=(-c.sq*150-c.sqv*12)*dt;c.sq=clamp(c.sq+c.sqv*dt,-.2,.24);if(c.aboT>0){c.aboT-=dt;if(c.aboT<=0){AVI('plof',c);c.sqv+=2.4}}else if(c.abo>0)c.abo=Math.max(0,c.abo-dt*4)}},
+  /* si viene una sirena detrás, se arrima a la derecha y la deja pasar */
+  arrima(c,q){for(const u of MUN.U)if(u.sirena>0&&Math.abs(u.y-c.y)<3){const[l,f]=enCoche(u,c.x,c.z);if(f>2&&f<22&&Math.abs(l)<4){const T=cara(c);c.latT=-Math.max(.01,q.w/2-T.an-.2-(q.uno?0:Math.min(q.w/4,1.65)));c.latH=c.s+8;return true}}return false},
   suelta(c){const i=HORSE.list.indexOf(c.h);if(i>=0)HORSE.list.splice(i,1)},
   vacia(){for(const c of this.L)this.suelta(c);this.L.length=0}};
+RUEDAN.push(TRA.L);
 const _tq=[0,0],_ta=[0,0],_tb=[0,0],_tv=V3();
 /* ───── la gente ───── */
 /* pasea por los lados de la calle, no por el medio, y rodea lo aparcado por el lado de la calzada */
@@ -78,4 +82,4 @@ function aparta(a,c,T,l,f,e){const s=Math.sin(c.ya),k=Math.cos(c.ya),v=Math.max(
   a.mx=c.x;a.mz=c.z;a.sal=L?{c,t:0,d:clamp(.62-v*.014,.34,.6),x0:a.x,z0:a.z,y0:a.y,x1:L[0],z1:L[1],y1:L[2],h:.75}:{c,t:0,d:clamp((2*g+T.L)/v,.5,2),x0:a.x,z0:a.z,y0:a.y,x1:a.x,z1:a.z,y1:a.y,h:T.al+1.3};a.alto=0;AVI('uy',a)}
 /* quienes pueden asustar a alguien, con su rapidez y su sentido */
 const JIN={tipo:3,era:1,x:0,y:0,z:0,ya:0,v:0,rap:0,sen:1};
-TRA.cerca=[];TRA.avisa=()=>{const o=TRA.cerca;o.length=0;if(PL.mode==='ride'&&!YO)o.push(Object.assign(JIN,{era:PL.era,x:PL.x,y:PL.y,z:PL.z,ya:PL.ya,rap:Math.hypot(PL.vx,PL.vz)}));for(const L of[COC,TRA.L])for(const c of L){if(dist2(c.x,c.z,PL.x,PL.z)>(c===YO?1e9:70))continue;const r=c===YO&&PL.mode==='ride';c.rap=r?Math.hypot(PL.vx,PL.vz):Math.abs(c.v);c.sen=c.v<0&&!r?-1:1;if(r){c.x=PL.x;c.y=PL.y;c.z=PL.z;c.ya=PL.ya}o.push(c)}};
+TRA.cerca=[];TRA.avisa=()=>{const o=TRA.cerca;o.length=0;if(PL.mode==='ride'&&!YO)o.push(Object.assign(JIN,{era:PL.era,x:PL.x,y:PL.y,z:PL.z,ya:PL.ya,rap:Math.hypot(PL.vx,PL.vz)}));for(const L of RUEDAN)for(const c of L){if(dist2(c.x,c.z,PL.x,PL.z)>(c===YO?1e9:70))continue;const r=c===YO&&PL.mode==='ride';c.rap=r?Math.hypot(PL.vx,PL.vz):Math.abs(c.v);c.sen=c.v<0&&!r?-1:1;if(r){c.x=PL.x;c.y=PL.y;c.z=PL.z;c.ya=PL.ya}o.push(c)}};

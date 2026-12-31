@@ -15,7 +15,7 @@ pila de los personajes.
 |---|---|---|
 | Ronda, dos tiempos (paseo y misiones) | joaco.org/ronda | Publicado |
 | Gran Premio de Ronda (karts con salas) | joaco.org/ronda-karts | Publicado. Falta probarlo en un móvil de verdad y con dos dispositivos en la misma sala |
-| Ronda a tu aire (mundo abierto) | joaco.org/ronda-libre | RL1 y RL2 publicados: se conduce y hay diez encargos. **Siguen RL3 y RL4**. Sin probar aún en un móvil de verdad |
+| Ronda a tu aire (mundo abierto) | joaco.org/ronda-libre | RL1 a RL3 publicados: se conduce, hay diez encargos, municipales, radio y noche. **Sigue RL4**. Sin probar aún en un móvil de verdad |
 
 ## Dónde está cada cosa (juegos/ronda/)
 - `src/`: la ciudad y el paseo. Útiles aquí: 02 terreno (`hAt` altura, `sdAt` distancia al borde del Tajo, PATHS, DECKS),
@@ -33,8 +33,9 @@ pila de los personajes.
   gente (`red(e)` calles medidas, `TRA`, `NPC.lado/antes/luego`), 53 sonido (`RUI`), 54 pantallas (`AJ` ajustes y partida, `UI`,
   `PLANO`), 55 familia (`GENTE`: Juan, Pilar y Bea), 56 animales (`BIC`, `TABU`), 57 guía (`ICO` iconos, `DEST` destino y camino,
   `ESTELA`, `DIANA`, `SEN`, `ARCO`), 58 encargos (`ENCARGOS` los datos, `ENC` el motor, `FOTO`), 59 monedas y taller (`MON`,
-  `PINTURAS`, `TALLER`), 60 plano grande y álbum (`MAPA`), 90 arranque (`Game`, `AVI` avisos, `mundoPaso`, `pintaCalle`).
-  Usa también los lugares de `src/17-data.js`.
+  `PINTURAS`, `TALLER`), 60 plano grande y álbum (`MAPA`), 61 noche y radio (`DIA` la hora, `FARO`, `EMI` emisoras, `RAD`), 62
+  municipales (`MUN`), 90 arranque (`Game`, `AVI` avisos, `mundoPaso`, `pintaCalle`).
+  Todo lo que rueda está en las listas de `RUEDAN`. Usa también los lugares de `src/17-data.js`.
 - `montar.mjs`: une todo en un fichero por juego. `npm run ronda` monta los tres.
 
 ## Reglas que no se ven a simple vista
@@ -61,9 +62,10 @@ pila de los personajes.
   con cuadrícula del plano y sirve para situar cosas; con `JUEGO=ronda-libre` funciona en el juego nuevo.
 - `salas_karts.py`: tres personas en una sala con un servidor de mentira (19 de 19). `salas.py` es la base para otro juego.
 - `a_pie.py` (41 de 41 hoy, 29 de 29 en el siglo XV): pásala si tocas `src/`.
-- `libre.py encargos [id,id] | conduce | tajo | foto X Y RUMBO ÉPOCA TIPO`: un robot hace los diez encargos con los mandos y
-  comprueba la partida guardada (13 de 13); sube y baja de todo, conduce diez minutos y cambia de siglo en marcha (10 de 10); se
-  lanza contra el borde del Tajo desde todos los puntos (4 de 4); foto del juego en un sitio.
+- `libre.py encargos [id,id] | conduce | tajo | persecucion | foto X Y RUMBO ÉPOCA TIPO`: un robot hace los diez encargos con los
+  mandos y comprueba la partida guardada (13 de 13); sube y baja de todo, conduce diez minutos y cambia de siglo en marcha (10 de
+  10); se lanza contra el borde del Tajo desde todos los puntos (4 de 4); huye de los municipales y se deja coger (7 de 7); foto
+  del juego en un sitio.
 - El navegador de la nube no tiene WebGL2: allí solo se comprueba que la página responde.
 
 ## Publicar
@@ -91,10 +93,12 @@ añadir uno basta con una entrada en `ENCARGOS`: los pasos son `va`, `sube`, `de
 va por calles donde cabe lo que llevas y, si no llega, acaba a pie. Las fotos se hacen a pie y con los ojos de quien juega. Con las
 monedas se compran pinturas en el taller, un arco junto a la salida; la dorada es de quien hace los diez.
 
-### RL3 · Municipales, radio y noche — pendiente
-Aviso de una a tres estrellas por correr, chocar o meterse en zona peatonal; los municipales te siguen por las calles (`camino`) y,
-si te alcanzan, multa. Se les despista escondiéndose, repintando el coche o cambiando de siglo. Radio con tres emisoras (`MUS`), día y
-noche (`setHour`) y faros. Hecho cuando: una persecución completa sale bien por los tres finales.
+### RL3 · Municipales, radio y noche — hecho
+Las faltas (`MUN.falta`) suman: asustar a la gente, chocar, los jardines y correr delante de ellos. Cada unidad es una estrella y un
+coche más, hasta tres, que van por las calles hacia el último sitio donde te vieron. Se les despista sin que te vean unos segundos,
+saliendo del taller con otro color o en el siglo XV; si te paras a su lado, diez monedas por estrella. Con un encargo en marcha no
+hay faltas, y en Ajustes se quitan. Tres emisoras tocadas con osciladores, solo al volante y hoy. El día dura unos diez minutos y la
+noche, cinco; la hora se puede fijar. Tu coche alumbra de verdad (`uFaro` en 04); los demás echan una mancha de luz.
 
 ### RL4 · Salas — pendiente
 Hasta ocho en la misma ciudad con `SALA`: verse a pie y en coche, subir de pasajero, saludar, pillapilla y carrera improvisada.

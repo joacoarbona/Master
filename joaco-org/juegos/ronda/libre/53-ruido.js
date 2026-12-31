@@ -9,8 +9,10 @@ const RUI={n:null,gal:0,
   tono(v,vm,mo){const q=v/vm,m=q<.30?0:q<.62?1:2,r=[q/.30,.45+(q-.30)/.32*.55,.45+(q-.62)/.38*.55][m];return[mo*(1+r*1.75),clamp(r,0,1.1)]},
   paso(dt,m,quieto){const n=this.nodos();if(!n)return;const t=AU.cx.currentTime,S=(p,v,q=.06)=>p.setTargetAtTime(v,t,q),c=PL.mode==='coche'?YO:null;
     if(quieto){for(const q of[n.yo.mg,n.ot.mg,n.rod.a,n.der.a,n.vie.a,n.sg])S(q.gain,0,.10);return}
-    if(c){const T=cara(c),v=Math.abs(c.v),past=c.era===2,[f,r]=this.tono(v,T.v,T.mo||40);this.pon(n.yo,f,260+r*780+m.a*260,past?0:.026+.020*r+.016*m.a,S);S(n.rod.a.gain,c.suelo?Math.min(.5,v*(past?.032:.010)):0);S(n.rod.fl.frequency,past?170+v*10:110+v*7);S(n.der.a.gain,c.suelo&&!past&&c.der>2.2?Math.min(.17,c.der*.026):0,.04);S(n.vie.a.gain,clamp((v-12)/70,0,.14));S(n.vie.fl.frequency,380+v*22);S(n.sg.gain,c.sirena>0?.030:0,.03);S(n.so.frequency,t%.9<.45?660:880,.01)}
-    else for(const q of[n.yo.mg,n.rod.a,n.der.a,n.vie.a,n.sg])S(q.gain,0,.10);
+    // sirena: la tuya o la del coche de los municipales que tengas más cerca
+    {let v=c&&c.sirena>0?.030:0;if(PL.era===1)for(const u of MUN.U)if(u.sirena>0)v=Math.max(v,.027*Math.max(0,1-dist2(u.x,u.z,PL.x,PL.z)/100));S(n.sg.gain,v,.05);if(v)S(n.so.frequency,t%.9<.45?660:880,.01)}
+    if(c){const T=cara(c),v=Math.abs(c.v),past=c.era===2,[f,r]=this.tono(v,T.v,T.mo||40);this.pon(n.yo,f,260+r*780+m.a*260,past?0:.026+.020*r+.016*m.a,S);S(n.rod.a.gain,c.suelo?Math.min(.5,v*(past?.032:.010)):0);S(n.rod.fl.frequency,past?170+v*10:110+v*7);S(n.der.a.gain,c.suelo&&!past&&c.der>2.2?Math.min(.17,c.der*.026):0,.04);S(n.vie.a.gain,clamp((v-12)/70,0,.14));S(n.vie.fl.frequency,380+v*22)}
+    else for(const q of[n.yo.mg,n.rod.a,n.der.a,n.vie.a])S(q.gain,0,.10);
     // cascos: del carro que llevas o del caballo que tira de él
     const h=c&&c.era===2?Math.abs(c.v):0;if(h>.6){this.gal-=dt*(1.1+h*.42);if(this.gal<=0){this.gal=.42;AU.step(PL,1.6,true)}}
     // el coche del tráfico más cercano
@@ -21,4 +23,5 @@ const RUI={n:null,gal:0,
   bee(k){if(!AU.cx)return;const t0=AU.cx.currentTime,v=clamp(1-dist2(k.x,k.z,PL.x,PL.z)/60,.2,1);for(let i=0;i<8;i++)AU.tone(470-i*9+(i%2)*46,t0+i*.062,.075,.060*v,'sawtooth',430-i*9)},
   ev(q,k,a){if(!AU.cx)return;const t=AU.cx.currentTime,T=(...x)=>AU.tone(...x),N=(...x)=>AU.noise(...x),d=dist2(k.x,k.z,PL.x,PL.z),v=k===YO?1:clamp(1-d/45,0,.75);if(v<=0)return;
     ({golpe:()=>{N(t,.20,360,.9,Math.min(.7,.12+a*.06)*v);N(t+.02,.12,1900,1.4,Math.min(.25,a*.022)*v);T(120,t,.16,Math.min(.28,a*.035)*v,'triangle',52)},cae:()=>{N(t,.18,160,1,Math.min(.6,a*.07)*v);T(74,t,.16,.18*v,'sine',40)},plof:()=>{T(210,t,.16,.16*v,'sine',760);N(t+.05,.05,1400,1.2,.14*v)},agua:()=>N(t,.7,1100,.5,.5*v,'bandpass',380),puerta:()=>{N(t,.07,300,1.2,.40);T(105,t,.09,.20,'triangle',60)},pito:()=>this.pito(k,v),grua:()=>[330,440,554,659].forEach((f,i)=>T(f,t+i*.09,.3,.06,'triangle')),
-      uy:()=>{const f=430+Math.random()*260;T(f,t,.20,.075*v,'triangle',f*1.75);T(f*2,t,.18,.020*v,'sine',f*3.4)},cae2:()=>N(t,.07,420,1,.12*v)}[q]||(()=>{}))()}};
+      uy:()=>{const f=430+Math.random()*260;T(f,t,.20,.075*v,'triangle',f*1.75);T(f*2,t,.18,.020*v,'sine',f*3.4)},cae2:()=>N(t,.07,420,1,.12*v),
+      silbato:()=>[0,.30].forEach((q,i)=>{for(let k=0;k<(i?9:5);k++)T(k&1?2350:2520,t+q+k*.036,.045,.055,'square')}),alto:()=>{[0,.30].forEach((q,i)=>{for(let k=0;k<(i?9:5);k++)T(k&1?2350:2520,t+q+k*.036,.045,.045,'square')});[659,880].forEach((f,i)=>T(f,t+.62+i*.13,.35,.09,'triangle'))}}[q]||(()=>{}))()}};

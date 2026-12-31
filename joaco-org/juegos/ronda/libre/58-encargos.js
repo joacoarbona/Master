@@ -69,9 +69,9 @@ const ENC={a:null,O:[],G:[],no:null,noT:0,ult:null,cab:[],
   /* lo que hay a mano: hablar con alguien o hacer la foto */
   mano(p){const v=p.mode==='pie'?0:p.mode==='ride'?Math.hypot(p.vx,p.vz):YO?Math.abs(YO.v):9,a=this.a;if(v>1.4)return null;
     if(a){const s=a.s;if(s&&s.t==='foto'&&this.enSitio&&!FOTO.pide&&!this.fotoT){if(p.mode!=='pie')return{lab:'Baja para hacer la foto',f:()=>YO||p.mode==='coche'?baja():apea(),enc:'postales'};if(FOTO.k<.8)return null;const q=FOTO.mira(a.l.a);if(!q)return{lab:'Hacer la foto',f:()=>this.foto(),enc:'postales'};return{lab:q<0?'Gira la cámara a la izquierda':'Gira la cámara a la derecha',f:()=>AU.sfx('no'),enc:'postales',gira:q}}return null}
-    let b=null,m=p.mode==='pie'?3.6:7.5;for(const o of this.O){if(o.d.e!==p.era||Math.abs(o.g.y-p.y)>2.5||this.no===o.d&&this.noT>0)continue;const d=dist2(o.g.x,o.g.z,p.x,p.z);if(d<m){m=d;b=o}}return b&&{lab:'Hablar con '+this.nombre(b.d),f:()=>this.ofrece(b.d),enc:'habla'}},
+    let b=null,m=p.mode==='pie'?3.6:7.5;for(const o of this.O){if(o.d.e!==p.era||Math.abs(o.g.y-p.y)>2.5||this.no===o.d&&this.noT>0)continue;const d=dist2(o.g.x,o.g.z,p.x,p.z);if(d<m){m=d;b=o}}return b&&{lab:'Hablar con '+this.nombre(b.d),f:()=>MUN.e?(AU.sfx('no'),UI.toast('Ahora no','Primero despista a los municipales.',2800)):this.ofrece(b.d),enc:'habla'}},
   ofrece(d){this.of=d;AU.sfx('ok');UI.ve('encargo')},luego(){this.no=this.of;this.noT=9;UI.cierra()},
-  empieza(d){if(!d)return;const o=this.sitioDe(d),a=this.a={d,i:-1,t:0,gol:0,cae:0,co:null,j:0,bien:0};this.of=null;this.G=[];this.cab=[];this.pas=null;UI.cierra();if(d.ve!==undefined)a.co=presta(d.ve,d.e,o.l);for(const q of this.O)q.g.oculto=false;AU.sfx('seal');this.sigue()},
+  empieza(d){if(!d)return;MUN.f=0;const o=this.sitioDe(d),a=this.a={d,i:-1,t:0,gol:0,cae:0,co:null,j:0,bien:0};this.of=null;this.G=[];this.cab=[];this.pas=null;UI.cierra();if(d.ve!==undefined)a.co=presta(d.ve,d.e,o.l);for(const q of this.O)q.g.oculto=false;AU.sfx('seal');this.sigue()},
   sigue(){const a=this.a;if(!a)return;a.i++;const s=a.s=a.d.pasos[a.i];this.enSitio=false;if(!s){this.cumple();return}const e=s.e||1;
     if(s.t==='arcos'){a.L=pasoArcos(e,[a.d.p,...s.v],e===2?ANT[VEH[a.d.ve].past]:VEH[a.d.ve]);a.j=0;a.l=a.L[0]}
     else{a.l=lugar(e,s.p,s.libre||s.t==='foto');if(s.t==='foto')a.l=Object.assign({},a.l,{r:3.4,a:s.a});
@@ -98,7 +98,8 @@ const ENC={a:null,O:[],G:[],no:null,noT:0,ult:null,cab:[],
     else this.hecho(s.d);this.sigue()},
   /* ─── cabras ─── */
   pastora(dt,d){const a=this.a,b=a.cb,p=PL;if(b.sal){b.sal+=dt/.75;const f=Math.min(1,b.sal),c=YO||p,T=YO?cara(YO):null,X=c.x-Math.sin(c.ya)*1.2,Z=c.z-Math.cos(c.ya)*1.2;b.x=lerp(b.x0,X,f);b.z=lerp(b.z0,Z,f);b.y=lerp(b.y0,c.y+(T?T.as[1]:0),f)+4*1.5*f*(1-f);b.ph+=dt*9;b.g=1;if(f>=1){this.cab.push(b.col);if(YO){YO.sqv-=2.2;AVI('cae',YO,3)}a.cb=null;AU.sfx('coin');UI.dice(['¡Una menos!','Dos a bordo.','Tres. Queda una.','¡Están todas!'][this.cab.length-1]||'');this.sigue()}return}
-    b.t-=dt;if(b.t<0){b.t=1.5+Math.random()*3;b.an=Math.random()<.5?1:0;b.w=Math.random()*TAU}const s=b.an&&d>5?.7:0;b.ya+=wrapA((d<9?Math.atan2(p.x-b.x,p.z-b.z):b.w||0)-b.ya)*Math.min(1,dt*2.4);const x=b.x+Math.sin(b.ya)*s*dt,z=b.z+Math.cos(b.ya)*s*dt;if(dist2(x,z,a.l.x,a.l.z)<2.2){b.x=x;b.z=z}b.y=groundY(1,b.x,b.z,b.y+.4,.5);b.g+=((s?.8:0)-b.g)*Math.min(1,dt*6);b.ph+=s*dt*6;for(const c of TRA.cerca)if(c.era===1)fueraDe(c,b,.45)},
+    b.t-=dt;if(b.t<0){b.t=1.5+Math.random()*3;b.an=Math.random()<.5?1:0;b.w=Math.random()*TAU}// si un coche la ha apartado, vuelve a su sitio
+    const le=dist2(b.x,b.z,a.l.x,a.l.z)>2.3,s=le?2:b.an&&d>5?.7:0;b.ya+=wrapA((le?Math.atan2(a.l.x-b.x,a.l.z-b.z):d<9?Math.atan2(p.x-b.x,p.z-b.z):b.w||0)-b.ya)*Math.min(1,dt*(le?6:2.4));const x=b.x+Math.sin(b.ya)*s*dt,z=b.z+Math.cos(b.ya)*s*dt;if(le||dist2(x,z,a.l.x,a.l.z)<2.2){b.x=x;b.z=z}b.y=groundY(1,b.x,b.z,b.y+.4,.5);b.g+=((s?.8:0)-b.g)*Math.min(1,dt*6);b.ph+=s*dt*6;for(const c of TRA.cerca)if(c.era===1)fueraDe(c,b,.45)},
   /* suena la bocina: si hay una cabra cerca, sube */
   pito(){const a=this.a,b=a&&a.cb;if(!b||b.sal||!YO||YO.tipo!==a.d.ve||YO.era!==1||dist2(b.x,b.z,YO.x,YO.z)>11)return false;Object.assign(b,{sal:.001,x0:b.x,y0:b.y,z0:b.z});RUI.bee(b);return true},
   /* ─── golpes: se caen los churros y baja la propina ─── */
