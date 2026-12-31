@@ -1,0 +1,31 @@
+{
+ "name": "Gran Premio de Ronda",
+ "short_name": "GP Ronda",
+ "description": "Karts por las calles de Ronda: cinco circuitos entre la ciudad de hoy y la del siglo XV.",
+ "lang": "es",
+ "id": "/ronda-karts/",
+ "start_url": "/ronda-karts/",
+ "scope": "/ronda-karts/",
+ "display": "fullscreen",
+ "orientation": "any",
+ "background_color": "#c3202f",
+ "theme_color": "#c3202f",
+ "icons": [
+  {
+   "src": "/ronda-karts/icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "/ronda-karts/icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "/ronda-karts/icons/icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

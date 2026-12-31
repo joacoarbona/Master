@@ -132,7 +132,6 @@ const Game={on:false,S:DEF(),race:null,guide:null,cano:[0,0],items:[],near:null,
     this.saveT=(this.saveT||12)-dt;if(this.saveT<0){this.saveT=12;if(p.on&&!UI.modal)this.save()}}};
 let ALM=null;
 function velo(f,d=380){const v=$('velo');v.style.opacity=1;setTimeout(()=>{f();setTimeout(()=>v.style.opacity=0,90)},d)}
-function eraNow(e){UN.uR.value=e===2?1e6:0;UN.uIn.value=2;UN.uC.value.set(0,0,0);UN.uRing.value=0;eraG[1].visible=e===1;eraG[2].visible=e===2;VEG.era=-1;GRS.p.set(1e9,0,0)}
 /* cámara de cine por puntos clave */
 function CINE(K,end){let t=0;const a=V3(),b=V3(),T=K[K.length-1].t;const cr=(k,i,f,o)=>{const g=j=>K[clamp(j,0,K.length-1)][k],p0=g(i-1),p1=g(i),p2=g(i+1),p3=g(i+2);const q=n=>.5*((2*p1[n])+(-p0[n]+p2[n])*f+(2*p0[n]-5*p1[n]+4*p2[n]-p3[n])*f*f+(-p0[n]+3*p1[n]-3*p2[n]+p3[n])*f*f*f);o.set(q(0),q(1),q(2))};document.body.classList.add('cine');CAM.cine=dt=>{t+=dt;let i=0;while(i<K.length-2&&t>K[i+1].t)i++;const f=clamp((t-K[i].t)/(K[i+1].t-K[i].t),0,1),s=f*f*(3-2*f);cr('p',i,s,a);cr('l',i,s,b);a.y=Math.max(a.y,hAt(a.x,a.z)+1.2);cam.position.copy(a);cam.lookAt(b);if(t>=T){CAM.cine=null;document.body.classList.remove('cine');CAM.px=PL.x;CAM.py=PL.y+1.5;CAM.pz=PL.z;end&&end()}}}
 /* ───── objetos que brillan ───── */

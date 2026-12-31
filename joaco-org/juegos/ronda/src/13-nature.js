@@ -33,7 +33,7 @@ const VT={
  lirio:{tex:5,sh:0,fino:1,hi:{b:[],q:[{n:4,w:1.15,h:.78,d:.25,c:[.62,.74,.56]}]},lo:{b:[],q:[{n:2,w:1.15,h:.78,c:[.62,.74,.56]}]}},
 };
 const VK=Object.keys(VT);
-function addVeg(k,x,z,era=0,s=1,y=null,rot=null){VEG.list.push([VK.indexOf(k),x,y===null?hAt(x,z):y,z,s*(.82+h2(Math.round(x*9),Math.round(z*9),3)*.4),rot===null?h2(Math.round(x*7),Math.round(z*7),4)*TAU:rot,era,h2(Math.round(x*5),Math.round(z*5),6)])}
+function addVeg(k,x,z,era=0,s=1,y=null,rot=null){if(DESPEJA&&DESPEJA(era,x,z,VT[k].r||VK.indexOf(k)<6?5.6:4.6))return;VEG.list.push([VK.indexOf(k),x,y===null?hAt(x,z):y,z,s*(.82+h2(Math.round(x*9),Math.round(z*9),3)*.4),rot===null?h2(Math.round(x*7),Math.round(z*7),4)*TAU:rot,era,h2(Math.round(x*5),Math.round(z*5),6)])}
 const freeOf=(e,x,z,r=1.5)=>!insideSolid(e,x,z,hAt(x,z),1)&&![[r,0],[-r,0],[0,r],[0,-r]].some(q=>insideSolid(e,x+q[0],z+q[1],hAt(x,z),1));
 let GPX=null;
 function groundPix(im){const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);return g.getImageData(0,0,im.width,im.height)}
