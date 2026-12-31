@@ -1,12 +1,4 @@
-/* ───────── chispas, polvo y confeti; y cómo se ven los objetos en la calle ───────── */
-const CHI={n:420,i:0,P:null,ini(sc){const n=this.n,g=new THREE.BufferGeometry;this.p=new Float32Array(n*3);this.c=new Float32Array(n*4);this.s=new Float32Array(n);this.v=new Float32Array(n*3);this.t=new Float32Array(n);this.T=new Float32Array(n);this.g=new Float32Array(n);this.k=new Float32Array(n);this.r=new Float32Array(n);
-    g.setAttribute('position',new THREE.BufferAttribute(this.p,3).setUsage(THREE.DynamicDrawUsage));g.setAttribute('co',new THREE.BufferAttribute(this.c,4).setUsage(THREE.DynamicDrawUsage));g.setAttribute('sz',new THREE.BufferAttribute(this.s,1).setUsage(THREE.DynamicDrawUsage));
-    const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uS:{value:600}},vertexShader:'attribute vec4 co;attribute float sz;uniform float uS;varying vec4 vC;varying float vB;void main(){vec4 m=modelViewMatrix*vec4(position,1.);vC=vec4(co.rgb,abs(co.a));vB=step(0.,co.a);gl_Position=projectionMatrix*m;gl_PointSize=clamp(uS*sz/max(.3,-m.z),0.,260.);if(sz<=0.)gl_Position=vec4(2.,2.,2.,1.);}',fragmentShader:'varying vec4 vC;varying float vB;void main(){vec2 q=gl_PointCoord-.5;float d=length(q)*2.;float a=mix(step(max(abs(q.x),abs(q.y)*1.6),.42),smoothstep(1.,.25,d),vB);if(a*vC.a<.01)discard;gl_FragColor=vec4(vC.rgb,a*vC.a);}'});
-    this.m=new THREE.Points(g,m);this.m.frustumCulled=false;this.m.renderOrder=5;sc.add(this.m)},
-  /* tipo: 0 chispa (brilla, cae), 1 polvo (crece y se va), 2 confeti */
-  echa(x,y,z,vx,vy,vz,col,tam,vida,tipo=0){const i=this.i=(this.i+1)%this.n,c=rgb(col);this.p.set([x,y,z],i*3);this.v.set([vx,vy,vz],i*3);const b=tipo===0?2.6:1;this.c.set([c[0]*b,c[1]*b,c[2]*b,tipo===2?-1:1],i*4);this.s[i]=this.k[i]=tam;this.t[i]=this.T[i]=vida;this.g[i]=tipo===0?13:tipo===2?3.2:-.5;this.r[i]=tipo},
-  paso(dt){for(let i=0;i<this.n;i++){if(this.t[i]<=0){this.s[i]=0;continue}const a=i*3;this.t[i]-=dt;this.v[a+1]-=this.g[i]*dt;const q=this.t[i]/this.T[i],r=this.r[i];if(r){const f=Math.exp(-dt*(r===2?1.6:2.2));this.v[a]*=f;this.v[a+2]*=f;if(r===2)this.v[a+1]=Math.max(this.v[a+1],-1.8)}for(let k=0;k<3;k++)this.p[a+k]+=this.v[a+k]*dt;this.s[i]=r===1?this.k[i]*(2.1-q*1.1):this.k[i]*(r===2?1:Math.min(1,q*2));this.c[i*4+3]=r===2?-Math.min(1,q*4):r===1?q*.42:Math.min(1,q*3)}const g=this.m.geometry.attributes;g.position.needsUpdate=g.co.needsUpdate=g.sz.needsUpdate=true}};
-const RN=(a=1)=>(Math.random()-.5)*2*a;
+/* ───────── estela de los karts y cómo se ven los objetos en la calle ───────── */
 const COLN=['#ffffff','#5fb4ff','#ffd23c','#ff5a8a'];// colores de carga del derrape
 /* estela de cada kart: chispas al derrapar, polvo en tierra, llama en el turbo */
 function estela(k,dt,cerca){if(!cerca)return;const s=Math.sin(k.ya),c=Math.cos(k.ya),T=TIPOS[k.tipo];const tr=(l,b)=>[k.x+s*b-c*l,k.z+c*b+s*l];
@@ -15,7 +7,6 @@ function estela(k,dt,cerca){if(!cerca)return;const s=Math.sin(k.ya),c=Math.cos(k
   if(k.suelo&&Math.abs(k.v)>7&&Math.random()<dt*9){const g=groundAt(k.era,k.x,k.z);if(!_gs&&g[0]<.35||k.era===2&&g[0]<.7){const p=tr(RN(.5),-.8);CHI.echa(p[0],k.y+.1,p[1],k.vx*.2+RN(.5),.9,k.vz*.2+RN(.5),'#cdb58a',.42,.7,1)}}
   if(k.nube>0&&Math.random()<dt*24){const p=tr(RN(.7),RN(1));CHI.echa(p[0],k.y+.5+Math.random(),p[1],k.vx*.8+RN(2),RN(.6),k.vz*.8+RN(2),'#d9b88a',.75,.6,1)}
   if(k.golpe>0&&Math.random()<dt*16){const p=tr(RN(.4),RN(.4));CHI.echa(p[0],k.y+1.35,p[1],RN(1.4),1.2,RN(1.4),'#ffd23c',.13,.5,0)}}
-const estallido=(x,y,z,col,n,f=5,tam=.13,tipo=0)=>{for(let i=0;i<n;i++)CHI.echa(x,y,z,RN(f),Math.random()*f,RN(f),Array.isArray(col)?col[i%col.length]:col,tam,.4+Math.random()*.5,tipo)};
 /* toro de lidia, con los mismos huesos que el caballo */
 function toroGeo(){const P=[],N=[],C=[],B=[],I=[],r=THREE;const add=(g,b,s,sh=1)=>{const p=g.attributes.position,n=g.attributes.normal,o=P.length/3;for(let i=0;i<p.count;i++){P.push(p.getX(i),p.getY(i),p.getZ(i));N.push(n.getX(i),n.getY(i),n.getZ(i));C.push(s,sh);B.push(b)}for(let i=0;i<g.index.count;i++)I.push(o+g.index.getX(i))};
   const cap=(R,len,x,y,z,s,rx,rz=0,n=12)=>{const g=new r.CapsuleGeometry(R,len,5,n);if(s)g.scale(...s);if(rx)g.rotateX(rx);if(rz)g.rotateZ(rz);g.translate(x,y,z);return g};

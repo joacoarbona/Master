@@ -1,0 +1,16 @@
+/* ───────── música sin ficheros: MUS.paso(época, pulsos por minuto) en cada fotograma ───────── */
+/* música: rumba con palmas para hoy; laúd y darbuka para el siglo XV */
+const MUS={t:0,b:0,mo:null,on:true,
+  palma(t,v){const c=AU.cx;for(let i=0;i<2;i++){const s=c.createBufferSource();s.buffer=AU.nb;const f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=1500+Math.random()*700;f.Q.value=1.6;const g=c.createGain(),q=t+i*.011;g.gain.setValueAtTime(v,q);g.gain.exponentialRampToValueAtTime(.001,q+.055);s.connect(f);f.connect(g);g.connect(AU.gM);s.start(q,Math.random()*1.5,.07)}},
+  caja(t,v,alto){AU.drum(t,v,alto);if(alto){const c=AU.cx,s=c.createBufferSource();s.buffer=AU.nb;const f=c.createBiquadFilter();f.type='highpass';f.frequency.value=2200;const g=c.createGain();g.gain.setValueAtTime(v*.5,t);g.gain.exponentialRampToValueAtTime(.001,t+.07);s.connect(f);f.connect(g);g.connect(AU.gM);s.start(t,Math.random(),.09)}},
+  rasgueo(A,t,v,abajo){const n=A.length;for(let i=0;i<n;i++)AU.note(A[abajo?i:n-1-i],t+i*.010,v*(.72+Math.random()*.3))},
+  paso(era,ani){if(!AU.cx||AU.mus<=0||!this.on)return;const n=AU.cx.currentTime;if(this.t<n-1)this.t=n+.08;while(this.t<n+.32)era===2?this.ayer(ani):this.hoy(ani)},
+  motivo(n,lo,hi){const m=[];let k=(lo+hi)>>1;for(let i=0;i<n;i++){m.push(k);k=clamp(k+[-2,-1,-1,1,1,2][Math.random()*6|0],lo,hi)}return m},
+  hoy(ani){const s=60/(ani*4),t=this.t,b=this.b++,B=b%16,P=B<8?[0,1,2,3][B%4]:[4,5,2,3][B%4],A=[[45,52,57,60,64,69],[43,50,55,59,62,67],[41,48,53,57,60,65],[40,47,52,56,59,64],[50,57,62,65,69],[48,55,60,64,67]][P],r=Math.random;
+    for(const[k,v,d]of[[0,.24,1],[3,.17,0],[4,.32,1],[6,.15,0],[8,.22,1],[10,.18,0],[11,.14,1],[12,.34,1],[14,.18,0]])this.rasgueo(d?A.slice(1):A.slice(2),t+k*s,v*.62,d);
+    AU.note(A[0]-(A[0]>46?12:0),t,.62);AU.note(A[0]-(A[0]>46?12:0),t+6*s,.42);AU.note(A[1]-12,t+8*s,.46);this.caja(t,.42);this.caja(t+4*s,.22,1);this.caja(t+7*s,.20);this.caja(t+8*s,.34);this.caja(t+12*s,.24,1);if(b%4===3)this.caja(t+14*s,.16,1),this.caja(t+15*s,.18,1);
+    for(const[k,v]of[[2,.10],[4,.26],[6,.11],[10,.12],[12,.28],[14,.12],[15,.08]])this.palma(t+k*s,v);
+    // punteo frigio, cada ocho compases
+    if(B>=4&&B<8||B>=12){const S=[64,65,68,69,71,72,74,76,77,80,81],R=[[0,2,3,4,6,8,10,12],[0,3,4,6,7,8,11,12,14],[0,2,4,6,8,9,10,11,12]][b%3];if(!this.mo||B%4===0)this.mo=this.motivo(9,1,9);R.forEach((k,i)=>{let q=this.mo[i]+(B%4===2?-1:0);if(B%4===3)q=Math.max(0,7-i);AU.note(S[clamp(q,0,10)],t+k*s,.30+r()*.06)});}this.t=t+16*s},
+  ayer(ani){const s=60/(ani*4),t=this.t,b=this.b++,B=b%16,S=[50,51,54,55,57,58,60,62,63,66,67],r=Math.random;for(const o of[0,8]){this.caja(t+o*s,.46);this.caja(t+(o+3)*s,.22,1);this.caja(t+(o+6)*s,.24,1);if(r()<.6)this.caja(t+(o+5)*s,.10,1);if(r()<.4)this.caja(t+(o+7)*s,.10,1)}for(let k=0;k<16;k+=2)this.palma(t+k*s,k%4===2?.10:.04);
+    AU.note(38,t,.55,true);AU.note(B%4===2?43:B%4===3?39:38,t+8*s,.45,true);if(!this.mu||B%4===0)this.mu=this.motivo(10,2,9);const R=B%2?[0,2,3,6,8,10,11,14]:[0,3,4,6,8,11,12,13,14];R.forEach((k,i)=>{const q=clamp(this.mu[i]+(B%4===1?1:B%4===3?-1:0),0,10);AU.note(S[q],t+k*s,.36+r()*.1,true);if(r()<.18)AU.note(S[clamp(q+1,0,10)],t+(k+.5)*s,.18,true)});if(B>=8&&B%2)AU.note(S[clamp(this.mu[0]+3,0,10)]+12,t+8*s,.22,true);this.t=t+16*s}};

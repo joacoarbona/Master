@@ -2,6 +2,8 @@
 import sys,json
 from salas import *
 def clic(g,f): g.evaluate("f=>{const b=document.querySelector('[data-f='+f+']');if(!b)throw Error('sin botón '+f);b.click()}",f)
+# cerrar la pestaña: se despide y calla (Playwright no avisa al servidor de mentira cuando se cierra una página)
+CIERRA='for(const c of SALA.cab)c.pub(SALA.canal,SALA.dadios);SALA.key=null;0'
 ok=0; mal=[]
 def ver(n,c,x=''):
     global ok
@@ -23,7 +25,7 @@ with sync_playwright() as p:
     B.evaluate("(()=>{const k=CAR.yo;k.obj='naranja';k.objN=1;k.golpe=0;return usaObjeto(k,0)})()"); m.paso(.5); ver('la naranja de Beto rueda en la de Ana',A.evaluate("_pr>0"),A.evaluate('_pr'))
     A.evaluate("golpea(CAR.yo,null,'naranja')"); m.paso(.45); ver('se ve el trompo de Ana',C.evaluate("CAR.K.find(k=>k.nom==='Ana').golpe>0"))
     C.evaluate("CAR.yo.esc=5"); m.paso(.5); ver('se ve el escudo de Cleo',A.evaluate("CAR.K.find(k=>k.nom==='Cleo').esc>0"))
-    n=A.evaluate("CAR.K.filter(k=>!k.rem).length"); C.context.close(); del m.P['Cleo']; m.paso(3); ver('si Cleo se va, Ana lleva su kart',A.evaluate("CAR.K.filter(k=>!k.rem).length")==n+1 and A.evaluate('SALA.G.size')==1,(n,A.evaluate("CAR.K.filter(k=>!k.rem).length")))
+    n=A.evaluate("CAR.K.filter(k=>!k.rem).length"); C.evaluate(CIERRA); del m.P['Cleo']; m.paso(1.5); ver('si Cleo se va, Ana lleva su kart',A.evaluate("CAR.K.filter(k=>!k.rem).length")==n+1 and A.evaluate('SALA.G.size')==1,(n,A.evaluate("CAR.K.filter(k=>!k.rem).length")))
     # llegar antes: se acorta la carrera en las dos pantallas
     for g in (A,B): g.evaluate("CAR.vueltas=1;0")
     for _ in range(9):
@@ -32,6 +34,6 @@ with sync_playwright() as p:
     ver('sale la clasificación en las dos',A.evaluate("CAR.est==='tabla'") and B.evaluate("CAR.est==='tabla'"),[g.evaluate("[CAR.est,CAR.yo.fin,CAR.yo.vuelta,CAR.reloj]") for g in (A,B)]); ver('y es la misma',A.evaluate("CAR.orden.map(k=>k.nom).join()")==B.evaluate("CAR.orden.map(k=>k.nom).join()"),[g.evaluate("CAR.orden.map(k=>k.nom).join()") for g in (A,B)])
     clic(A,'lobby'); m.paso(1); ver('vuelven a la sala',B.evaluate("PAN.p==='sala'&&SALA.dentro()"))
     A.evaluate("document.querySelector('[data-g=s_gp] [data-v=\"1\"]').click()"); m.paso(.6); clic(A,'salas'); m.paso(2); ver('Gran Premio en sala',B.evaluate("RED.serie&&RED.serie.i===0&&CIRC.c.id==='puentes'"))
-    A.context.close(); del m.P['Ana']; m.paso(3); ver('si se va quien manda, sigue Beto',B.evaluate("SALA.mando()&&CAR.K.every(k=>!k.rem)"))
+    A.evaluate('SALA.key=null;0'); del m.P['Ana']; m.paso(10); ver('si quien manda se queda sin conexión, sigue Beto',B.evaluate("SALA.mando()&&CAR.K.every(k=>!k.rem)"))
     ver('sin errores',not m.err,m.err[:4]); print(f'{ok} bien, {len(mal)} mal'); m.b.close()
 sys.exit(1 if mal else 0)

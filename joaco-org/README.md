@@ -135,7 +135,9 @@ Dependencias ya instaladas: recharts, lucide-react, @supabase/supabase-js, tailw
   mensajes van cifrados con el código por dos servidores MQTT públicos y no se guarda nada. Quien manda en la sala mueve a los
   pilotos del juego; cada persona decide si le han dado. En los artefactos de Claude no hay salas (bloquean la conexión).
 - Ajustes, copas, tiempos y la sombra del contrarreloj se guardan en localStorage (clave ronda-karts).
-- Pruebas: juegos/ronda/pruebas/salas_karts.py juega una carrera entera con tres personas y un servidor de mentira.
+- Lo que comparten los juegos de coches está en juegos/ronda/comun/ (calles, taller de vehículos, chispas, música y cambio de siglo).
+- Pruebas, en juegos/ronda/pruebas/: karts.py (rivales, campeonato y fotos) y salas_karts.py (tres personas en una sala).
+- Notas para seguir en otra conversación y bloques pendientes: juegos/ronda/CLAUDE.md.
 
 ## Pendiente de configurar
 - Documentos de la cuenta (#/app/documentos): para sincronizar el progreso, ejecutar
