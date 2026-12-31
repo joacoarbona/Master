@@ -139,6 +139,13 @@ Dependencias ya instaladas: recharts, lucide-react, @supabase/supabase-js, tailw
 - Pruebas, en juegos/ronda/pruebas/: karts.py (rivales, campeonato y fotos) y salas_karts.py (tres personas en una sala).
 - Notas para seguir en otra conversación y bloques pendientes: juegos/ronda/CLAUDE.md.
 
+## Ronda a tu aire (mundo abierto, juego 3D)
+- URL: joaco.org/ronda-libre/. Tercer juego sobre la misma ciudad, para niños: se cogen los vehículos que llevan una llave
+  encima, la gente se aparta de un salto y las abolladuras saltan solas. En el siglo XV los coches son carros y la moto, caballo.
+- Lo propio está en juegos/ronda/libre/ (50 vehículos, 51 conducir, 52 tráfico y gente, 53 sonido, 54 pantallas, 90 arranque).
+  public/ronda-libre/index.html NO se edita a mano: se monta con `npm run ronda`.
+- Ajustes en localStorage (clave ronda-libre). Prueba: juegos/ronda/pruebas/libre.py.
+
 ## Pendiente de configurar
 - Documentos de la cuenta (#/app/documentos): para sincronizar el progreso, ejecutar
   supabase/app_store.sql y seguir supabase/DOCUMENTOS.md. Sin eso funciona en cada dispositivo.

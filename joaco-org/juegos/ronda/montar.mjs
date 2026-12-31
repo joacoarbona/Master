@@ -5,8 +5,8 @@
 import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';
 const D=path.dirname(fileURLToPath(import.meta.url)),lee=f=>fs.readFileSync(path.join(D,f),'utf8'),arg=process.argv.slice(2),ia=arg.indexOf('--artefacto');
 const destino=ia>=0?arg.splice(ia,2)[1]:null;
-const DE_PASEO=/^(17|18|19|20|90)-/; // cuaderno, misiones y bucle del paseo: solo en su juego
-const JUEGOS={ronda:{dirs:['src'],html:'src/index.html',web:'ronda'},karts:{dirs:['src','sala','comun','karts'],html:'karts/index.html',web:'ronda-karts',sin:DE_PASEO},libre:{dirs:['src','sala','comun','libre'],html:'libre/index.html',web:'ronda-libre',sin:DE_PASEO}};
+const DE_PASEO=/^(17|18|19|20|90)-/; // textos, cuaderno, misiones y bucle del paseo: solo en su juego (el libre sí usa los nombres de lugares de 17)
+const JUEGOS={ronda:{dirs:['src'],html:'src/index.html',web:'ronda'},karts:{dirs:['src','sala','comun','karts'],html:'karts/index.html',web:'ronda-karts',sin:DE_PASEO},libre:{dirs:['src','sala','comun','libre'],html:'libre/index.html',web:'ronda-libre',sin:/^(18|19|20|90)-/}};
 const pon=s=>()=>s.replace(/<\/script/g,'<\\/script');
 function monta(n,salida){const J=JUEGOS[n],quita=destino?'web':'artefacto';
   const F=J.dirs.flatMap(d=>fs.readdirSync(path.join(D,d)).filter(f=>/^\d\d-.*\.js$/.test(f)&&f!=='00-data.js'&&!(d==='src'&&J.sin&&J.sin.test(f))).map(f=>[f,d])).sort((a,b)=>a[0]<b[0]?-1:1);
