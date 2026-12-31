@@ -106,11 +106,18 @@ Dependencias ya instaladas: recharts, lucide-react, @supabase/supabase-js, tailw
 - Qué hay en cada fichero de src/: 02 terreno y caminos, 04 materiales, 06 piezas de construcción, 07 casas, 08 tierra y
   paredes del Tajo, 10 a 12 monumentos (11 hoy, 12 siglo XV), 13 vegetación, 14 gente y caballos, 15 controles, cámara y
   movimiento, 16 sonido, 17 textos (lugares, azulejos, glosario y guía), 18 cuaderno y plano, 19 juegos de ingenio,
-  20 personajes y misiones (tabla MIS), 90 arranque y calidad.
+  20 personajes y misiones (tabla MIS), 21 plaza de María Auxiliadora, 90 arranque y calidad.
+- Viajeros (AVS en 15-play.js): Constanza, Casilda y Joaquín, con su talla (s) y su modelo en 14-people.js (n1 a n3 hoy,
+  pn1 a pn3 en el siglo XV). Bandolero y Astrónoma se abren con azulejos.
+- La plaza de María Auxiliadora no sale del cartel: está medida sobre fotos de la calle y del aire que mandó Joaquín
+  (sept. 2017; solo como referencia, no hay ninguna imagen de Google en el juego ni en el repositorio). Tiene ejes propios
+  (pzP y pzL: x a lo largo de la plaza, z hacia el Tajo). PZQ son las casas del cartel que se quitan, PZC las plantas de los
+  edificios nuevos, PZB los macizos del jardín; plazaSuelo pinta el empedrado y plazaPlano corrige calles y plano.
 - 00-data.js (manzanas, casas, calles y suelo) sale de las dos fotos del cartel turístico con juegos/ronda/mapa/hacer.sh.
   Las fotos no están en el repositorio.
 - Pruebas (Python con Playwright): juegos/ronda/pruebas/a_pie.py comprueba que se llega andando a todos los lugares y
-  personajes, e historia.py juega las nueve misiones. Pásalas después de tocar casas, murallas o caminos.
+  personajes, e historia.py juega las nueve misiones. Pásalas después de tocar casas, murallas o caminos. Usan
+  public/ronda/index.html: monta antes el juego con `npm run ronda`.
 - Los nombres del 1 al 34 son los de la guía de la Junta de Andalucía; del 36 al 43, por su posición en el plano. Faltan el
   35, el 42 y el 44, que en la foto no se identifican.
 - Licencias de las letras y de three.js en public/ronda/LICENCIAS.txt.
