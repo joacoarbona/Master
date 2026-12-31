@@ -50,8 +50,13 @@ const TRA={L:[],n:0,id:0,on:true,
     if(c.por){c.par+=dt;const co=c.por.tipo!==undefined&&!c.por.tr,sit=Math.max(0,q.w/2-T.an-.2-(q.uno?0:Math.min(q.w/4,1.65)));
       if(co&&c.par>.5&&!c.latT){for(const la of q.uno?[-sit,sit]:[2.15,-sit]){if(Math.abs(la)<.3||mira(la)[0]<gap+2.5)continue;let ok=true;for(let k=0;ok&&k<8;k++){this.en(c,c.s+L+k*1.6,_ta);this.en(c,c.s+L+k*1.6+.8,_tb);const w=Math.atan2(_tb[0]-_ta[0],_tb[1]-_ta[1]),x=_ta[0]+Math.cos(w)*la,z=_ta[1]-Math.sin(w)*la,p=pushOut(c.era,x,z,c.y,T.rc,1.2,.4);if(dist2(p[0],p[1],x,z)>.25)ok=false}if(ok){c.latT=la;c.latH=c.s+15;break}}
         if(!c.latT&&c.por===YO&&c.par>.9){c.latT=-Math.max(sit,.01);c.latH=c.s+9;c.cede=3}}
-      if(c.por.tr&&c.par>5.5){c.ign=2.2;c.par=0}c.pit-=dt;if(c.par>1.6&&c.pit<0&&(c.por===YO||c.por===PL||co)&&dist2(c.x,c.z,PL.x,PL.z)<40){c.pit=2.6+Math.random()*3;AVI('pito',c)}}else c.par=Math.max(0,c.par-dt*2);
-    if(c.cede>0){c.cede-=dt;if(gap<3.4&&c.s>1&&!this.O.some(o=>{if(o[3]===c||o[4]!==c.era)return false;const[l,f]=enCoche(c,o[0],o[1]);return f<-L&&f>-L-o[2]-1.6&&Math.abs(l)<T.an+o[2]}))vm=-1.7}
+      // si sigues ahí, vuelve a recular
+      if(c.por===YO&&c.latT&&c.cede<=0&&c.par>4&&(c.nc=(c.nc||0)+1)<4){c.cede=3;c.par=1}
+      // si se cortan el paso unos a otros, uno pasa a través; en una cola detrás de ti o de algo parado, se espera
+      if(c.por.tr&&c.par>5.5){let r=c.por,n=0;while(r&&r.tr&&n++<9)r=r.por;if(!r||n>8){c.ign=2.2;c.par=0}}c.pit-=dt;if(c.par>1.6&&c.pit<0&&(c.por===YO||c.por===PL||co)&&dist2(c.x,c.z,PL.x,PL.z)<40){c.pit=2.6+Math.random()*3;AVI('pito',c)}}else if(!(c.par=Math.max(0,c.par-dt*2)))c.nc=0;
+    if(c.cede>0){c.cede-=dt;if(gap<3.4&&c.s>1){const b=this.O.find(o=>{if(o[3]===c||o[4]!==c.era)return false;const[l,f]=enCoche(c,o[0],o[1]);return f<-L&&f>-L-o[2]-1.6&&Math.abs(l)<T.an+o[2]});
+      // el de detrás recula también
+      if(!b)vm=-1.7;else if(b[3].tr&&b[3].cede<.5)b[3].cede=1.8}}
     if(MUN.e&&c.era===1&&this.arrima(c,q))vm=Math.min(vm,2);
     if(c.latT&&c.s>c.latH)c.latT=0;return vm},
   paso(dt,f){if(!this.on)return;for(const e of[1,2]){const act=e===PL.era||SIGLO.on;let n=0;for(let i=this.L.length-1;i>=0;i--){const c=this.L[i];if(c.era!==e)continue;const d=dist2(c.x,c.z,f.x,f.z);if(!act||d>(e===2?175:135)||c.par>9&&d>24&&!this.seve(c.x,c.y+1,c.z)){this.L.splice(i,1);this.suelta(c);continue}n++}if(act&&n<this.cuantos(e,f)){this.nt=(this.nt||0)-dt;if(this.nt<=0){this.nt=.12;this.nuevo(e,f.x,f.z)}}}
