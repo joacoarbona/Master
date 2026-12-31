@@ -63,13 +63,13 @@ pila de los personajes.
 ## Probar (en juegos/ronda/pruebas, con `CHROME=/usr/bin/google-chrome` y después de montar)
 - `karts.py rivales | copa | vista CIRCUITO n | cenital X Y ANCHO ÉPOCA`: simulación, campeonato entero y fotos. La cenital sale
   con cuadrícula del plano y sirve para situar cosas; con `JUEGO=ronda-libre` funciona en el juego nuevo.
-- `salas_karts.py` y `salas_libre.py`: tres personas en una sala con un servidor de mentira (19 de 19 y 33 de 33). `salas.py` es la
+- `salas_karts.py` y `salas_libre.py`: tres personas en una sala con un servidor de mentira (19 de 19 y 34 de 34). `salas.py` es la
   base de las dos.
 - `a_pie.py` (41 de 41 hoy, 29 de 29 en el siglo XV): pásala si tocas `src/`.
-- `libre.py encargos [id,id] | conduce | tajo | persecucion | foto X Y RUMBO ÉPOCA TIPO`: un robot hace los diez encargos con los
+- `libre.py encargos [id,id] | conduce | tajo | persecucion | pantallas | foto X Y RUMBO ÉPOCA TIPO`: un robot hace los diez encargos con los
   mandos y comprueba la partida guardada (13 de 13); sube y baja de todo, conduce diez minutos y cambia de siglo en marcha (10 de
-  10); se lanza contra el borde del Tajo desde todos los puntos (4 de 4); huye de los municipales y se deja coger (7 de 7); foto
-  del juego en un sitio.
+  10); se lanza contra el borde del Tajo desde todos los puntos (4 de 4); huye de los municipales y se deja coger (7 de 7); mira
+  que ningún panel quede cortado en 22 tamaños de pantalla (18 de 18); foto del juego en un sitio.
 - El navegador de la nube no tiene WebGL2: allí solo se comprueba que la página responde.
 
 ## Publicar
