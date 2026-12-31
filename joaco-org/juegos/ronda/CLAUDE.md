@@ -15,7 +15,7 @@ pila de los personajes.
 |---|---|---|
 | Ronda, dos tiempos (paseo y misiones) | joaco.org/ronda | Publicado |
 | Gran Premio de Ronda (karts con salas) | joaco.org/ronda-karts | Publicado. Falta probarlo en un móvil de verdad y con dos dispositivos en la misma sala |
-| Ronda a tu aire (mundo abierto) | joaco.org/ronda-libre | RL1 a RL3 publicados: se conduce, hay diez encargos, municipales, radio y noche. **Sigue RL4**. Sin probar aún en un móvil de verdad |
+| Ronda a tu aire (mundo abierto) | joaco.org/ronda-libre | RL1 a RL4 publicados: se conduce, hay diez encargos, municipales, radio, noche y salas. Falta probarlo en un móvil de verdad y con dos dispositivos en la misma sala |
 
 ## Dónde está cada cosa (juegos/ronda/)
 - `src/`: la ciudad y el paseo. Útiles aquí: 02 terreno (`hAt` altura, `sdAt` distancia al borde del Tajo, PATHS, DECKS),
@@ -26,6 +26,7 @@ pila de los personajes.
   ruedas `RGEO`, `matKart`, pilotos `PIL`, pinturas `PINT`), 42 chispas (`CHI`), 43 música (`MUS`), 44 cambio de siglo (`SIGLO`).
 - `sala/30-sala.js`: salas con código. `SALA.crea()`, `.entra(cod)`, `.sale()`, `.di({t:'tipo',…})`, `.en.tipo=(persona,msj)=>…`,
   `.cambia(ficha)`, `.mando()`, `.G` (los demás), `.enlace()`. `SALA.juego` separa los canales; `SALA.prisa=1` durante la partida.
+  `di` escribe `i`, `q`, `v` y `h` en cada mensaje: con `t`, son nombres que no puedes usar tú.
 - `karts/`: el Gran Premio, buen modelo para copiar: 54 física, 59 cámara, 60 mandos y ajustes, 61 sonido, 62 red
   (envío diez veces por segundo e interpolación), 64 pantallas, 90 arranque y bucle, `index.html` estilos.
 - `libre/`: el mundo abierto. 50 vehículos (`VEH` hoy, `ANT` siglo XV, `MOD` modelos, `pintaCoche`, `sienta`), 51 conducir
@@ -34,7 +35,9 @@ pila de los personajes.
   `PLANO`), 55 familia (`GENTE`: Juan, Pilar y Bea), 56 animales (`BIC`, `TABU`), 57 guía (`ICO` iconos, `DEST` destino y camino,
   `ESTELA`, `DIANA`, `SEN`, `ARCO`), 58 encargos (`ENCARGOS` los datos, `ENC` el motor, `FOTO`), 59 monedas y taller (`MON`,
   `PINTURAS`, `TALLER`), 60 plano grande y álbum (`MAPA`), 61 noche y radio (`DIA` la hora, `FARO`, `EMI` emisoras, `RAD`), 62
-  municipales (`MUN`), 90 arranque (`Game`, `AVI` avisos, `mundoPaso`, `pintaCalle`).
+  municipales (`MUN`), 63 amigos (`AMI`: lo que se manda y se recibe, pasajeros, saludos), 64 juntos (`JUE` pillapilla y
+  carrera, y la pantalla de la sala), 90 arranque (`Game`, `AVI` avisos, `mundoPaso`, `pintaCalle`).
+  `YO` es lo que conduces; `enQue()`, el vehículo en el que vas, sea tuyo o de un amigo.
   Todo lo que rueda está en las listas de `RUEDAN`. Usa también los lugares de `src/17-data.js`.
 - `montar.mjs`: une todo en un fichero por juego. `npm run ronda` monta los tres.
 
@@ -60,7 +63,8 @@ pila de los personajes.
 ## Probar (en juegos/ronda/pruebas, con `CHROME=/usr/bin/google-chrome` y después de montar)
 - `karts.py rivales | copa | vista CIRCUITO n | cenital X Y ANCHO ÉPOCA`: simulación, campeonato entero y fotos. La cenital sale
   con cuadrícula del plano y sirve para situar cosas; con `JUEGO=ronda-libre` funciona en el juego nuevo.
-- `salas_karts.py`: tres personas en una sala con un servidor de mentira (19 de 19). `salas.py` es la base para otro juego.
+- `salas_karts.py` y `salas_libre.py`: tres personas en una sala con un servidor de mentira (19 de 19 y 33 de 33). `salas.py` es la
+  base de las dos.
 - `a_pie.py` (41 de 41 hoy, 29 de 29 en el siglo XV): pásala si tocas `src/`.
 - `libre.py encargos [id,id] | conduce | tajo | persecucion | foto X Y RUMBO ÉPOCA TIPO`: un robot hace los diez encargos con los
   mandos y comprueba la partida guardada (13 de 13); sube y baja de todo, conduce diez minutos y cambia de siglo en marcha (10 de
@@ -90,7 +94,7 @@ de frente, se arrima y recula. Por la Alameda y el Parador no circula nadie. Ya 
 Diez encargos con la gente en su sitio y una señal encima: pan, churros, taxi, boda, vuelta en moto, correo a caballo, postales,
 antes y ahora, harina del siglo XV y cabras. Los pide alguien de la familia que no seas tú, o un vecino, y presta el vehículo. Para
 añadir uno basta con una entrada en `ENCARGOS`: los pasos son `va`, `sube`, `deja`, `cabra`, `foto` y `arcos`. El camino (`DEST`)
-va por calles donde cabe lo que llevas y, si no llega, acaba a pie. Las fotos se hacen a pie y con los ojos de quien juega. Con las
+va por calles donde cabe lo que llevas y, si no llega, acaba a pie; por el campo del siglo XV va en recto y rodea las casas. Las fotos se hacen a pie y con los ojos de quien juega. Con las
 monedas se compran pinturas en el taller, un arco junto a la salida; la dorada es de quien hace los diez.
 
 ### RL3 · Municipales, radio y noche — hecho
@@ -100,9 +104,12 @@ saliendo del taller con otro color o en el siglo XV; si te paras a su lado, diez
 hay faltas, y en Ajustes se quitan. Tres emisoras tocadas con osciladores, solo al volante y hoy. El día dura unos diez minutos y la
 noche, cinco; la hora se puede fijar. Tu coche alumbra de verdad (`uFaro` en 04); los demás echan una mancha de luz.
 
-### RL4 · Salas — pendiente
-Hasta ocho en la misma ciudad con `SALA`: verse a pie y en coche, subir de pasajero, saludar, pillapilla y carrera improvisada.
-Modelo: `karts/62-red.js`. Hecho cuando: pasa una prueba como `salas_karts.py`.
+### RL4 · Salas — hecho
+Hasta ocho, con código o enlace. Cada cual manda su sitio, su vehículo y los municipales que le siguen; el tráfico, la gente y los
+encargos son de cada uno. El vehículo de la calle que coge alguien desaparece para los demás hasta que lo deja. De pasajero
+(`PL.mode==='copi'`) vas donde vaya quien conduce, también de siglo. Se saluda con cinco frases fijas: no hay chat. Pillapilla de
+tres minutos: comprueba el alcance quien la lleva y gana quien menos rato la tenga. Carrera: el mismo vehículo para todos, a un sitio
+a unos 600 m o al que marques en el plano. El final lo da quien manda en la sala; si no contesta, cada uno con sus cuentas.
 
 ## Otros bloques, cuando los pida
 - **RK1 · Repaso de los karts** con lo que cuente tras probar en el móvil: fluidez (`QL`), dificultad (`RITMOS`, `goma`), mandos y salas.

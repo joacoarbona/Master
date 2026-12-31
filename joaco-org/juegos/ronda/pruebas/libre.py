@@ -101,8 +101,7 @@ CAZA='''window.CAZA=(fin,max=170)=>{if(UI.modal)UI.atras();if(YO)baja();ENC.deja
 def persecucion(a):
     def f(pg):
         err=[]; pg.on('pageerror',lambda e:err.append(str(e)[:300])); entra(pg); pg.evaluate(CAZA); pg.evaluate("AJ.mon=45;AJ.vis={hola:1,sube:1};0")
-        # a veces no dan contigo a la primera, y también vale
-        r=next((r for r in (pg.evaluate("CAZA('multa')") for _ in range(4)) if r.get('bien')),{}); ver('si te paras, multa',r.get('bien') and not r['muro'],r)
+        r=pg.evaluate("CAZA('multa')"); ver('si te paras, multa',r.get('bien') and not r['muro'],r)
         # huir es cosa de maña: el robot tiene hasta cuatro intentos por final
         for q in ('siglo','escondido','pintado'):
             for i in range(4):
