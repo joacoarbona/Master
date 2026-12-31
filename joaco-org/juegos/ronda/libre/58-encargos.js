@@ -55,7 +55,8 @@ const FIJ={L:[],pinta(dt,G){const p=PL;for(const g of G){if(g.e!==p.era||g.ocult
 const tiempoTxt=s=>{s=Math.max(0,Math.ceil(s));return(s/60|0)+':'+String(s%60).padStart(2,'0')};
 const ENC={a:null,O:[],G:[],no:null,noT:0,ult:null,cab:[],
   hechos(){return ENCARGOS.filter(d=>AJ.hec[d.id]).length},
-  quien(d){return Array.isArray(d.q)?d.q.find(i=>i!==PL.av):d.q},
+  /* nadie se encarga cosas a sí mismo, ni a quien ya anda por la calle con ese personaje */
+  quien(d){return Array.isArray(d.q)?d.q.find(i=>i!==PL.av&&!AMI.hay(i))??d.q.find(i=>i!==PL.av):d.q},
   nombre(d){const q=this.quien(d);return typeof q==='number'?AVS[q].n:VEC[q].n},
   oficio(d){const q=this.quien(d);return typeof q==='number'?(AVS[q].r||''):VEC[q].r||''},
   texto(d){return Array.isArray(d.d)?d.d[Array.isArray(d.q)?d.q.indexOf(this.quien(d)):0]:d.d},
@@ -79,7 +80,7 @@ const ENC={a:null,O:[],G:[],no:null,noT:0,ult:null,cab:[],
       if(s.q&&s.q!=='suyo')this.G.push(a.g=nuevoFijo(s.q,a.l.g,e,{lla:1}));else a.g=s.q==='suyo'?this.sitioDe(a.d).g:null}
     this.guia()},
   /* a dónde toca ir ahora: al vehículo, a cambiar de siglo o a la parada */
-  meta(){const a=this.a;if(!a||!a.s)return null;if(a.d.ve!==undefined&&!(YO&&YO.tipo===a.d.ve)){const c=a.co,T=VEH[a.d.ve];return{x:c.x,z:c.z,y:c.y,e:c.era,r:3,ico:'coche',n:c.era!==PL.era?T.tu+' está en el otro siglo':'Sube '+cara(c).su,co:c}}
+  meta(){const a=this.a;if(!a||!a.s)return null;if(a.d.ve!==undefined&&!(YO&&YO.tipo===a.d.ve)){if(a.co.due)a.co=presta(a.d.ve,a.d.e,this.sitioDe(a.d).l);const c=a.co,T=VEH[a.d.ve];return{x:c.x,z:c.z,y:c.y,e:c.era,r:3,ico:'coche',n:c.era!==PL.era?T.tu+' está en el otro siglo':'Sube '+cara(c).su,co:c}}
     return{x:a.l.x,z:a.l.z,y:a.l.y,e:a.s.e||1,r:a.l.r,ico:a.d.id,n:a.s.x}},
   /* cuando ya estás en el sitio y falta un gesto */
   gesto(){const a=this.a,b=a&&a.cb;return b&&!b.sal&&YO&&YO.era===1&&dist2(b.x,b.z,PL.x,PL.z)<16?'Toca la bocina para que suba':''},

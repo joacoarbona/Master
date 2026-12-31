@@ -38,7 +38,7 @@ const TRA={L:[],n:0,id:0,on:true,
   /* ¿lo ve la cámara? */
   seve(x,y,z){const d=cam.getWorldDirection(_tv),dx=x-cam.position.x,dy=y-cam.position.y,dz=z-cam.position.z,l=Math.hypot(dx,dy,dz);return l<8||(dx*d.x+dy*d.y+dz*d.z)/l>.50},
   /* estorbos cerca de quien juega: chapa y personas, una vez por fotograma */
-  bultos(f){const O=this.O=[];for(const L of RUEDAN)for(const c of L){if(dist2(c.x,c.z,f.x,f.z)>150)continue;const T=cara(c),s=Math.sin(c.ya),k=Math.cos(c.ya);for(const l of[T.zf,T.zr])O.push([c.x+s*l,c.z+k*l,T.rc,c,c.era,c.y])}for(const e of[1,2]){if(!NPC[e])continue;for(const a of NPC[e].arr)if(a.live&&(!a.sal||a.sal.t>.6))O.push([a.x,a.z,.28,a,e,a.y])}if(!YO||PL.mode==='ride')O.push([PL.x,PL.z,PL.mode==='ride'?.9:.40,PL,PL.era,PL.y])},
+  bultos(f){const O=this.O=[];for(const L of RUEDAN)for(const c of L){if(dist2(c.x,c.z,f.x,f.z)>150)continue;const T=cara(c),s=Math.sin(c.ya),k=Math.cos(c.ya);for(const l of[T.zf,T.zr])O.push([c.x+s*l,c.z+k*l,T.rc,c,c.era,c.y])}for(const e of[1,2]){if(!NPC[e])continue;for(const a of NPC[e].arr)if(a.live&&(!a.sal||a.sal.t>.6))O.push([a.x,a.z,.28,a,e,a.y])}if(!YO&&PL.mode!=='copi'||PL.mode==='ride')O.push([PL.x,PL.z,PL.mode==='ride'?.9:.40,PL,PL.era,PL.y]);for(const p of AMI.en())if(p.a.m===0||p.a.m===2)O.push([p.a.x,p.a.z,p.a.m?.9:.4,p.a,p.a.e,p.a.y])},
   tramo(c){let i=1;while(i<c.Q.length-1&&c.Q[i][2]<c.s)i++;return c.Q[i][3]},
   piensa(c,dt){const T=cara(c),L=T.L/2,past=c.era===2,q=this.tramo(c),cr=(past?2.6:clamp(3.6+q.w*.45,5.4,8.6))*(.88+c.ro2*.24);let vm=cr;
     // curvas

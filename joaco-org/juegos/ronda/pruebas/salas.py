@@ -59,6 +59,8 @@ class Mesa:
             g.goto(f'http://localhost:8124/ronda-{juego}/?servidor=ws://localhost:8883/mqtt'); s.P[q]=g
         for g in s.P.values():
             g.wait_for_function('window.READY===true',timeout=120000,polling=300)
+            # Playwright se rompe si un cable se cierra sin decir el código
+            g.evaluate("{const f=Cable.prototype.cierra;Cable.prototype.cierra=function(){const w=this.w;if(w){const c=w.close.bind(w);w.close=(a,b)=>c(a||1000,b||'')}f.call(this)};0}")
     def paso(s,seg,d=1/20):
         """avanza en tiempo real para que los relojes de red y los del juego vayan a la par"""
         t0=time.time(); u={q:t0 for q in s.P}

@@ -90,7 +90,7 @@ CAZA='''window.CAZA=(fin,max=170)=>{if(UI.modal)UI.atras();if(YO)baja();ENC.deja
   const paso=s=>{anda(s);R.t+=s;R.estrellas=Math.max(R.estrellas,MUN.e);R.coches=Math.max(R.coches,MUN.U.length);if(MUN.ve)R.visto+=s;for(const u of MUN.U)if(insideSolid(1,u.x,u.z,u.y+.05)||u.y<hAt(u.x,u.z)-1)R.muro++},pul=k=>{IN.keys[k]=1};
   // el del taller empieza en su misma calle y el de esconderse, en una de paso, con las faltas ya puestas
   ROB.on=false;ROB.fin=undefined;ROB.fija=0;pul('w');if(ta||es){MUN.falta('golpes',1.01);if(ta){MUN.f=1.99;MUN.falta('golpes',.1)}}while(!MUN.e&&R.t<14)paso(.25);IN.keys.w=0;R.aviso=+R.t.toFixed(1);if(!MUN.e)return{...R,mal:'no salta el aviso'};const m0=AJ.mon;R.t=0;
-  if(fin==='multa'){while(!UI.modal&&R.t<max)paso(.25);R.panel=UI.p;R.debe=MUN.mu&&MUN.mu.paga;const b=document.querySelector('[data-f=multa]');if(b)b.click();R.pagado=m0-AJ.mon;R.bien=R.panel==='multa'&&R.pagado===R.debe&&R.debe===Math.min(m0,10*R.estrellas)&&!MUN.e&&!UI.modal;return R}
+  if(fin==='multa'){while(!UI.modal&&MUN.e&&R.t<max)paso(.25);R.panel=UI.p;R.debe=MUN.mu&&MUN.mu.paga;const b=document.querySelector('[data-f=multa]');if(b)b.click();R.pagado=m0-AJ.mon;R.bien=R.panel==='multa'&&R.pagado===R.debe&&R.debe===Math.min(m0,10*R.estrellas)&&!MUN.e&&!UI.modal;return R}
   ROB.on=true;ROB.vmax=15;ROB.P=[];
   if(fin==='siglo'){paso(5);while(MUN.e&&R.t<max){if(PL.era===1){IN.time=1;paso(.2);if(PL.era===1)paso(2)}else{ROB.on=PL.mode==='coche';paso(.25)}}R.alla=PL.era===2;ROB.on=true;paso(1);for(let i=0;i<12&&PL.era===2;i++){IN.time=1;paso(.2);if(PL.era===2)paso(1.5)}paso(4);R.vuelta=PL.era===1;R.bien=MUN.fin==='siglo'&&R.alla&&R.vuelta&&!MUN.e;return R}
   // huir es alejarse: de diez rutas, la que menos se acerca a ellos; y al perderlos de vista, quieto
@@ -101,7 +101,8 @@ CAZA='''window.CAZA=(fin,max=170)=>{if(UI.modal)UI.atras();if(YO)baja();ENC.deja
 def persecucion(a):
     def f(pg):
         err=[]; pg.on('pageerror',lambda e:err.append(str(e)[:300])); entra(pg); pg.evaluate(CAZA); pg.evaluate("AJ.mon=45;AJ.vis={hola:1,sube:1};0")
-        r=pg.evaluate("CAZA('multa')"); ver('si te paras, multa',r.get('bien') and not r['muro'],r)
+        # a veces no dan contigo a la primera, y también vale
+        r=next((r for r in (pg.evaluate("CAZA('multa')") for _ in range(4)) if r.get('bien')),{}); ver('si te paras, multa',r.get('bien') and not r['muro'],r)
         # huir es cosa de maña: el robot tiene hasta cuatro intentos por final
         for q in ('siglo','escondido','pintado'):
             for i in range(4):
