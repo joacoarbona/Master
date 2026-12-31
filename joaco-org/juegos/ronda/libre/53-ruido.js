@@ -7,7 +7,7 @@ const RUI={n:null,gal:0,
   pon(m,f,lp,v,S){S(m.O[0].frequency,Math.max(18,f),.05);S(m.O[1].frequency,Math.max(9,f*.5),.05);S(m.O[2].frequency,Math.max(18,f*1.503),.05);S(m.lp.frequency,lp);S(m.mg.gain,v)},
   /* motor de tres marchas a partir de la velocidad */
   tono(v,vm,mo){const q=v/vm,m=q<.30?0:q<.62?1:2,r=[q/.30,.45+(q-.30)/.32*.55,.45+(q-.62)/.38*.55][m];return[mo*(1+r*1.75),clamp(r,0,1.1)]},
-  paso(dt,m,quieto){const n=this.nodos();if(!n)return;const t=AU.cx.currentTime,S=(p,v,q=.06)=>p.setTargetAtTime(v,t,q),c=PL.mode==='coche'?YO:null;
+  paso(dt,m,quieto){const n=this.nodos();if(!n)return;const t=AU.cx.currentTime,S=(p,v,q=.06)=>p.setTargetAtTime(v,t,q),c=enQue();
     if(quieto){for(const q of[n.yo.mg,n.ot.mg,n.rod.a,n.der.a,n.vie.a,n.sg])S(q.gain,0,.10);return}
     // sirena: la tuya o la del coche de los municipales que tengas más cerca
     {let v=c&&c.sirena>0?.030:0;if(PL.era===1)for(const u of MUN.U)if(u.sirena>0)v=Math.max(v,.027*Math.max(0,1-dist2(u.x,u.z,PL.x,PL.z)/100));S(n.sg.gain,v,.05);if(v)S(n.so.frequency,t%.9<.45?660:880,.01)}
@@ -15,8 +15,8 @@ const RUI={n:null,gal:0,
     else for(const q of[n.yo.mg,n.rod.a,n.der.a,n.vie.a])S(q.gain,0,.10);
     // cascos: del carro que llevas o del caballo que tira de él
     const h=c&&c.era===2?Math.abs(c.v):0;if(h>.6){this.gal-=dt*(1.1+h*.42);if(this.gal<=0){this.gal=.42;AU.step(PL,1.6,true)}}
-    // el coche del tráfico más cercano
-    let o=null,d=34;for(const q of TRA.L)if(q.era===1&&PL.era===1){const e=dist2(q.x,q.z,PL.x,PL.z);if(e<d){d=e;o=q}}if(o){const[f,r]=this.tono(o.v,14,VEH[o.tipo].mo);this.pon(n.ot,f,300+r*500,.030*(1-d/34),S)}else S(n.ot.mg.gain,0,.15)},
+    // el coche ajeno más cercano
+    let o=null,d=34;for(const L of[TRA.L,AMI.C])for(const q of L)if(q!==c&&q.era===1&&PL.era===1){const e=dist2(q.x,q.z,PL.x,PL.z);if(e<d){d=e;o=q}}if(o){const[f,r]=this.tono(Math.abs(o.v),14,VEH[o.tipo].mo);this.pon(n.ot,f,300+r*500,.030*(1-d/34),S)}else S(n.ot.mg.gain,0,.15)},
   pito(c,v=1){if(!AU.cx)return;const t=AU.cx.currentTime,past=c.era===2;if(past){AU.sfx('neigh');return}const B={furgo:[[392,494],.42],campo:[[330,415],.40],moto:[[720,725],.24],taxi:[[466,587],.32],municipal:[[466,587],.30],utilitario:[[523,659],.30]}[VEH[c.tipo].id];for(const f of B[0]){AU.tone(f,t,B[1],.050*v,'square');AU.tone(f*2,t,B[1],.016*v,'sawtooth')}},
   /* ladridos cortos y agudos, de perro pequeño */
   guau(k,n=2){if(!AU.cx)return;const t0=AU.cx.currentTime,v=clamp(1-dist2(k.x,k.z,PL.x,PL.z)/40,0,1);for(let i=0;i<n;i++){const t=t0+i*.19;AU.tone(640,t,.10,.11*v,'sawtooth',300);AU.tone(980,t,.07,.05*v,'square',420);AU.noise(t,.07,1500,1.1,.16*v,'bandpass',700)}},

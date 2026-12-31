@@ -145,9 +145,11 @@ Dependencias ya instaladas: recharts, lucide-react, @supabase/supabase-js, tailw
 - Hay día y noche, tres emisoras de radio y municipales que persiguen a quien asusta a la gente o choca.
 - Diez encargos (pan, churros, taxi, carreras, fotos y recados entre siglos), monedas, taller de pintura, plano y álbum. Juegan
   Constanza, Casilda, Joaquín, Juan, Pilar y Bea; los tres últimos van con Tabú, un Jack Russell.
+- Salas para ocho con código o enlace ?sala=CODIGO, con el mismo sistema que los karts: verse por la ciudad, ir de pasajero,
+  saludar, jugar al pillapilla y echar carreras.
 - Lo propio está en juegos/ronda/libre/ (qué hay en cada fichero: juegos/ronda/CLAUDE.md).
   public/ronda-libre/index.html NO se edita a mano: se monta con `npm run ronda`.
-- Ajustes y partida en localStorage (claves ronda-libre y ronda-libre-fotos). Prueba: juegos/ronda/pruebas/libre.py.
+- Ajustes y partida en localStorage (claves ronda-libre y ronda-libre-fotos). Pruebas, en juegos/ronda/pruebas/: libre.py y salas_libre.py.
 
 ## Pendiente de configurar
 - Documentos de la cuenta (#/app/documentos): para sincronizar el progreso, ejecutar

@@ -3,7 +3,7 @@
 const PASEOS=[[[206,1030],[212,1013],[236,1011],[262,1009],[303,1007],[312,1050],[326,1118],[300,1128],[262,1146],[232,1140],[214,1100]],[[553,1024],[580,1024],[584,1100],[560,1112],[508,1108],[508,1096],[548,1094],[556,1060]]].map(P=>P.map(p=>[p[0]-OX,p[1]-OZ]));
 /* f: faltas (cada unidad entera, una estrella) · e: estrellas · U: sus coches · ve: te ven ahora mismo · ul: último sitio donde te vieron · os: segundos sin
    verte · al: segundos alcanzado · du: lo que dura ya · ca: lo que les queda de ganas (1 a .5): si se alarga, aflojan · av: segundos que aún saben dónde estás porque alguien ha llamado · ta: tregua después de acabar · cu: qué has hecho, para la multa · fin: cómo acabó la última */
-const MUN={e:0,f:0,U:[],ve:false,ul:null,os:0,al:0,ta:0,cu:null,vm:0,A:null,A2:null,tA:0,tN:0,tz:0,qt:0,tg:0,av:0,fa:0,du:0,ca:1,fin:'',mu:null,LIM:[0,8,14,20],VM:[7,11.2,14.5,18],VE:[46,48,60,72],
+const MUN={e:0,f:0,U:[],ve:false,ul:null,os:0,al:0,ta:0,cu:null,vm:0,A:null,A2:null,avP:null,tA:0,tN:0,tz:0,qt:0,tg:0,av:0,fa:0,du:0,ca:1,fin:'',mu:null,LIM:[0,8,14,20],VM:[7,11.2,14.5,18],VE:[46,48,60,72],
   /* con un encargo en marcha hacen la vista gorda */
   activo(){return Game.on&&!!AJ.mun&&!ENC.a&&this.ta<=0&&!this.tregua()},tregua:()=>false,
   zona(x,z){if(!this.Z)this.Z=[...PASEOS,...DATA.greens.filter(p=>Math.abs(polyArea(p))>300)];return this.Z.some(P=>inPoly(x,z,P))},
@@ -14,7 +14,7 @@ const MUN={e:0,f:0,U:[],ve:false,ul:null,os:0,al:0,ta:0,cu:null,vm:0,A:null,A2:n
     else if(!this.e&&this.f>.45&&!AJ.vis.falta){AJ.vis.falta=1;guarda();UI.toast('Con cuidado','Si asustas a la gente, chocas o corres delante de ellos, vendrán los municipales.',5600)}},
   susto(){if(Math.abs(YO.v)>5)this.falta('sustos',.17)},
   choque(q,f){if(this.tg>0)return;this.tg=.9;const m=q.mu||q.tipo===5&&q.tr;this.falta('golpes',m?this.e?.4:1:q.tr?.28:.14)},
-  sube(e){const n=this.e;this.e=e;this.ve=true;this.os=0;this.al=0;this.ul=this.yo();this.A=null;this.tA=0;this.tN=n?1.5:1.1;if(!n)this.av=16;this.du=0;this.ca=1;AVI('alto',PL);const b=$('avi');b.classList.remove('sube');void b.offsetWidth;b.classList.add('sube');
+  sube(e){const n=this.e;this.e=e;this.ve=true;this.os=0;this.al=0;this.ul=this.yo();this.A=null;this.tA=0;this.tN=n?1.5:1.1;if(!n){this.av=16;this.avP=this.ul}this.du=0;this.ca=1;AVI('alto',PL);const b=$('avi');b.classList.remove('sube');void b.offsetWidth;b.classList.add('sube');
     if(!AJ.vis.mun){AJ.vis.mun=1;guarda();UI.toast('¡Vienen los municipales!','Escóndete donde no te vean, pinta el coche en el taller o cambia de siglo. Si te alcanzan, multa.',8000)}else UI.toast(['','¡Alto ahí!','Dos estrellas','Tres estrellas'][e],['','Los municipales vienen a por ti.','Viene otro coche.','Han salido todos.'][e],3000)},
   yo(){const p=PL;return{x:p.x,y:p.y,z:p.z,vx:p.vx,vz:p.vz}},
   /* ─── sus coches ─── */
@@ -37,6 +37,8 @@ const MUN={e:0,f:0,U:[],ve:false,ul:null,os:0,al:0,ta:0,cu:null,vm:0,A:null,A2:n
     for(const of of junto?[0,1.2,-1.2,2.4,-2.4]:[-.9,0,.9,-1.8,1.8,2.7,-2.7]){const X=A[0]+Math.cos(dr)*of,Z=A[1]-Math.sin(dr)*of,L=dist2(X,Z,u.x,u.z)||1,ux=(X-u.x)/L,uz=(Z-u.z)/L;let co=junto?Math.abs(of)*.8:Math.abs(of+.9)*.6,gg=99;for(let t=1,n=Math.min(L+3,15);t<=n;t+=1.2){const x=u.x+ux*t,z=u.z+uz*t,q=pushOut(1,x,z,u.y+.2,T.rc+.1,1.2,T.paso);if(dist2(q[0],q[1],x,z)>.02){co+=t<L?14:3;break}}
       for(const o of O){if(o[3]===u||o[4]!==1||junto&&(o[3]===YO||o[3]===p))continue;const dx=o[0]-u.x,dz=o[1]-u.z,f=dx*ux+dz*uz,l=Math.abs(dx*uz-dz*ux);if(f>-.5&&f<16&&l<T.an+o[2]+.18&&Math.abs(o[5]-u.y)<3){co+=30-f;gg=Math.min(gg,f-T.L/2-o[2])}}if(co<mc){mc=co;X0=X;Z0=Z;g=gg}}
     m.g=clamp(-wrapA(Math.atan2(X0-u.x,Z0-u.z)-u.ya)*2.1,-1,1);vm=Math.min(vm,clamp(VM-bn*(u.sg&&this.e<2?10:8.5),3,VM),Math.sqrt(14*Math.max(0,g-.8)));if(v<vm-.4)m.a=1;else if(v>vm+1&&v>.4)m.f=clamp((v-vm)/4,.35,1);if(vm<.6){m.a=0;if(v>.4)m.f=1;else m.h=1}
+    // parado detrás de algo que no se mueve: marcha atrás y a probar por otro lado
+    if(!junto&&v<.4&&vm<.6){u.qu+=dt;if(u.qu>2.2){u.qu=0;u.re=1.4;u.rg=u.rn%2?1:-1;if(++u.rn>5)u.mal=1}}else if(v>2)u.qu=0;
     // si no avanza, recula; si no hay manera, se retira y viene otro
     u.tq+=dt;if(u.tq>1.7){const q=dist2(u.x,u.z,u.ax??1e9,u.az??1e9);u.tq=0;u.ax=u.x;u.az=u.z;if(q<.5&&vm>2){if(dist2(u.x,u.z,u.rx??1e9,u.rz??1e9)<9)u.rn++;else u.rn=0;u.rx=u.x;u.rz=u.z;u.re=1.2+Math.min(u.rn,3)*.6;u.rg=u.rn%3===2?0:-m.g||1;if(u.rn>4)u.mal=1}}return m},
   /* ─── un paso ─── */
@@ -46,7 +48,7 @@ const MUN={e:0,f:0,U:[],ve:false,ul:null,os:0,al:0,ta:0,cu:null,vm:0,A:null,A2:n
     if(this.qt>0)this.qt-=dt;else if(!e)this.f=Math.max(0,this.f-.08*dt);if(!e&&!this.f)this.cu=null,this.vm=0;
     if(this.e){this.du+=dt;this.ca=clamp(1-(this.du-25-this.e*20)/80,.5,1);if(p.era!==1){this.ve=false;this.al=0;this.os+=dt*1.7;if(this.os>this.LIM[this.e])this.libre('siglo');return}
       // quién te ve, y dónde te vieron por última vez
-      let ve=false;for(const u of U){if(!u.sg)continue;u.tv-=dt;if(u.tv<=0){u.tv=.2+Math.random()*.08;u.ve=this.mira(u)}if(u.ve)ve=true}if(ve)this.av=0;else if(this.av>0){this.av-=dt;ve=true}if(ve)this.ul=this.yo();this.ve=ve;this.os=ve?0:this.os+dt;if(this.os>this.LIM[this.e]){this.libre('escondido');return}
+      let ve=false;for(const u of U){if(!u.sg)continue;u.tv-=dt;if(u.tv<=0){u.tv=.2+Math.random()*.08;u.ve=this.mira(u)}if(u.ve)ve=true}if(ve)this.av=0;else if(this.av>0){/* si no te mueves de donde ha sido, acaban llegando */if(this.du>60||dist2(p.x,p.z,this.avP.x,this.avP.z)>12)this.av-=dt;ve=true}if(ve)this.ul=this.yo();this.ve=ve;this.os=ve?0:this.os+dt;if(this.os>this.LIM[this.e]){this.libre('escondido');return}
       this.tA-=dt;if(this.tA<=0){const l=this.ul,A=this.A;this.tA=.8;if(!A||dist2(A.x,A.z,l.x,l.z)>5)this.A=arbol(1,l.x,l.z,VEH[5],l.y);const v=Math.hypot(l.vx,l.vz);this.A2=ve&&v>5&&U.length>1?arbol(1,l.x+l.vx*2.8,l.z+l.vz*2.8,VEH[5]):null}
       this.tN-=dt;if(this.tN<=0&&U.filter(u=>u.sg).length<this.e){const u=this.nueva();this.tN=u?1.6:.3;this.fa=u?0:Math.min(12,this.fa+1)}
       // te alcanzan si te quedas parado a su lado

@@ -3,6 +3,7 @@
    python3 libre.py tajo                  se lanza a tope contra el borde del Tajo desde todos los puntos, en las dos épocas
    python3 libre.py encargos [id,id]      completa los diez encargos (o los que se digan) con los mandos, y comprueba que la partida se guarda
    python3 libre.py persecucion           los municipales: la multa, las tres maneras de despistarlos y si llegan a cualquier calle
+   python3 libre.py pantallas              todos los paneles, en 22 tamaños de pantalla: que nada quede cortado ni fuera
    python3 libre.py foto X Y RUMBO ÉPOCA TIPO [segundos]   foto del juego con ese vehículo ahí (TIPO: 0 a 5; -1 a pie)
    Las fotos van a capturas/."""
 from banco import *
@@ -61,7 +62,7 @@ RECADO='''window.HAZ=(id,max,foto)=>{const d=ENCARGOS.find(q=>q.id===id),o=ENC.s
      const P=DEST.P;if(!P.length)return;let b=1e9,i0=0;for(let i=0;i<Math.min(P.length,30);i++){const q=dist2(...P[i],PL.x,PL.z);if(q<b){b=q;i0=i}}let j=i0,l=0;const v=PL.mode==='ride'?5:2.6;while(j<P.length-1&&l<v){l+=dist2(...P[j],...P[j+1]);j++}CAM.yaw=Math.atan2(P[j][0]-PL.x,P[j][1]-PL.z);
      // si hay un coche parado delante, lo rodea
      if(dist2(PL.x,PL.z,ux,uz)<.4&&IN.keys.w)rod=5;ux=PL.x;uz=PL.z;if(rod>0){rod--;CAM.yaw+=rl*(rod>2?1.5:.7);if(!rod)rl*=-1}CAM.man=1;IN.keys.w=1;IN.keys.Shift=PL.mode==='pie'?1:0};
-  const maneja=(para)=>{if(PL.mode==='coche'){IN.keys.w=0;ROB.on=true;ROB.fija=1;ROB.P=DEST.P;ROB.i=0;ROB.fin=para?DEST.m:undefined}else{ROB.on=false;if(para&&DEST.m<(PL.mode==='ride'?2.4:1.4))IN.keys.w=0;else sigue()}};let esp=0,qx=0,qz=0,qt=0;
+  const maneja=(para)=>{if(PL.mode==='coche'){IN.keys.w=0;ROB.on=true;ROB.fija=1;ROB.P=DEST.P;ROB.i=0;ROB.fin=para?DEST.m:undefined}else{ROB.on=false;const D=DEST.d;if(para&&D&&DEST.m<(PL.mode==='ride'?2.4:1.4)){/* el camino acaba en la calle y el sitio puede estar a un lado */const l=dist2(D.x,D.z,PL.x,PL.z);CAM.yaw=Math.atan2(D.x-PL.x,D.z-PL.z);CAM.man=1;IN.keys.Shift=0;IN.keys.w=l>1&&l<6?1:0}else sigue()}};let esp=0,qx=0,qz=0,qt=0;
   while(ENC.a&&R.t<max){const m=ENC.meta(),a=ENC.a,s=a.s;R.pasos=a.i;if(foto&&foto(R))break;
     if(m.co){suelta();if(m.e!==PL.era){IN.time=1;R.siglos++}else if(YO||PL.mode==='ride'){IN.act=1}else if(Game.near&&/^Subir/.test(Game.near.lab)&&dist2(PL.x,PL.z,m.co.x,m.co.z)<5)IN.act=1;else sigue()}
     else if(m.e!==PL.era){if(esp<=0){const e=PL.era;IN.time=1;anda(.1);R.t+=.1;if(PL.era!==e){R.siglos++;esp=0}else{esp=2.5;R.errores.push('no cabe')}}else{esp-=.25;maneja(false)}}
@@ -90,7 +91,7 @@ CAZA='''window.CAZA=(fin,max=170)=>{if(UI.modal)UI.atras();if(YO)baja();ENC.deja
   const paso=s=>{anda(s);R.t+=s;R.estrellas=Math.max(R.estrellas,MUN.e);R.coches=Math.max(R.coches,MUN.U.length);if(MUN.ve)R.visto+=s;for(const u of MUN.U)if(insideSolid(1,u.x,u.z,u.y+.05)||u.y<hAt(u.x,u.z)-1)R.muro++},pul=k=>{IN.keys[k]=1};
   // el del taller empieza en su misma calle y el de esconderse, en una de paso, con las faltas ya puestas
   ROB.on=false;ROB.fin=undefined;ROB.fija=0;pul('w');if(ta||es){MUN.falta('golpes',1.01);if(ta){MUN.f=1.99;MUN.falta('golpes',.1)}}while(!MUN.e&&R.t<14)paso(.25);IN.keys.w=0;R.aviso=+R.t.toFixed(1);if(!MUN.e)return{...R,mal:'no salta el aviso'};const m0=AJ.mon;R.t=0;
-  if(fin==='multa'){while(!UI.modal&&R.t<max)paso(.25);R.panel=UI.p;R.debe=MUN.mu&&MUN.mu.paga;const b=document.querySelector('[data-f=multa]');if(b)b.click();R.pagado=m0-AJ.mon;R.bien=R.panel==='multa'&&R.pagado===R.debe&&R.debe===Math.min(m0,10*R.estrellas)&&!MUN.e&&!UI.modal;return R}
+  if(fin==='multa'){while(!UI.modal&&MUN.e&&R.t<max)paso(.25);R.panel=UI.p;R.debe=MUN.mu&&MUN.mu.paga;const b=document.querySelector('[data-f=multa]');if(b)b.click();R.pagado=m0-AJ.mon;R.bien=R.panel==='multa'&&R.pagado===R.debe&&R.debe===Math.min(m0,10*R.estrellas)&&!MUN.e&&!UI.modal;return R}
   ROB.on=true;ROB.vmax=15;ROB.P=[];
   if(fin==='siglo'){paso(5);while(MUN.e&&R.t<max){if(PL.era===1){IN.time=1;paso(.2);if(PL.era===1)paso(2)}else{ROB.on=PL.mode==='coche';paso(.25)}}R.alla=PL.era===2;ROB.on=true;paso(1);for(let i=0;i<12&&PL.era===2;i++){IN.time=1;paso(.2);if(PL.era===2)paso(1.5)}paso(4);R.vuelta=PL.era===1;R.bien=MUN.fin==='siglo'&&R.alla&&R.vuelta&&!MUN.e;return R}
   // huir es alejarse: de diez rutas, la que menos se acerca a ellos; y al perderlos de vista, quieto
@@ -128,6 +129,26 @@ def foto(a):
     def f(pg):
         entra(pg); pg.evaluate('''([X,Y,r,e,t,s])=>{ROB.on=false;const x=X-OX,z=Y-OZ;PL.era=e;SIGLO.pon(e);if(t>=0){const c=COC.find(c=>c.tipo===t);c.era=e;c.x=x;c.z=z;c.ya=r/57.3;c.y=groundY(e,x,z,(deckY(e,x,z)??hAt(x,z))+1,1);sube(c)}else{placeSafe(x,z);PL.ya=r/57.3}CAM.yaw=r/57.3;CAM.px=1e6;$('toast').classList.remove('on');anda(s);$('toast').style.display='none';tick(.0001,33,true)}''',[X,Y,R,e,t,s]); n=f'libre_{int(X)}_{int(Y)}'; pg.screenshot(path=str(CAPTURAS/f'{n}.jpg'),type='jpeg',quality=88); print('foto',n)
     session(f,1100,620,url=URL)
+# móviles de pie y tumbados, con y sin las barras del navegador, tabletas y ordenadores
+TAM=[(390,664),(375,553),(360,640),(360,740),(390,844),(430,932),(768,1024),(568,320),(667,331),(812,325),(844,340),(896,364),(667,375),(740,360),(844,390),(932,430),(1024,768),(1180,820),(1100,620),(1366,650),(1440,900),(1920,1080)]
+PANEL={'portada':"SOLO();UI.codP='';UI.ve('portada')",'enlace':"UI.codP='ABC234';UI.ve('portada')",'con amigos':"UI.codP='';UI.ve('sala')",'sala':"CINCO();UI.ve('sala')",'ayuda':"UI.ve('ayuda')",'ajustes':"UI.ve('ajustes')",
+ 'pausa':"SOLO();AJ.mon=1245;UI.ve('pausa')",'pausa en sala':"CINCO();UI.ve('pausa')",'sala, jugando':"UI.ve('sala')",'resultado':"JUE.fin={j:'carrera',n:'Santa María la Mayor',L:[['f0',61,'Joaquín'],['00',66,'Casilda'],['f1',70,'Constanza'],['f2',null,'Juan'],['f3',null,'Pilar']]};UI.ve('res')",
+ 'plano':"UI.ve('mapa')",'álbum':"UI.ve('album')",'multa':"MUN.mu={e:2,q:'golpes',pide:20,paga:20,v:60};UI.ve('multa')",'encargo':"SOLO();ENC.of=ENCARGOS[7];UI.ve('encargo')",'sin tiempo':"UI.ve('falla')",'hecho':"ENC.fin={d:ENCARGOS[0],pa:40,pr:12,t:90,rec:true,cae:1,gol:0,ya:true};UI.ve('hecho')",'taller':"TALLER.c=COC[0];TALLER.sel=-1;TALLER.de=TALLER.c0=COC[0].col;UI.ve('garaje')"}
+MIDE='''()=>{const p=document.querySelector('#menu .pan'),r=p.getBoundingClientRect(),o=[];if(p.scrollHeight-p.clientHeight>1)o.push('sobran '+(p.scrollHeight-p.clientHeight)+' px');if(r.top<0||r.bottom>innerHeight+1||r.left<0||r.right>innerWidth+1)o.push('panel fuera');
+ for(const b of p.querySelectorAll('button,a,input')){const q=b.getBoundingClientRect(),t=(b.textContent||b.id).trim().slice(0,20);if(!q.width||b.closest('.cuer,.lis,.lam'))continue;if(q.bottom>r.bottom-6||q.right>r.right-4||q.left<r.left+4)o.push('cortado: '+t);if(q.height<36)o.push('bajo: '+t);if(b.scrollWidth>b.clientWidth+1&&!b.querySelector('em')&&b!==document.activeElement)o.push('no cabe el texto: '+t)}
+ const c=p.querySelector('.cuer');if(c&&c.clientHeight<76&&c.scrollHeight>c.clientHeight+4)o.push('solo se ven '+c.clientHeight+' px del texto');return o}'''
+def pantallas(_):
+    def f(pg):
+        err=[]; pg.on('pageerror',lambda e:err.append(str(e)[:300])); pg.evaluate("window.SOLO=()=>{SALA.cod='';SALA.G.clear()};window.CINCO=()=>{SALA.cod='ABC234';SALA.id='00';SALA.cab=[{vivo:true}];['Joaquín','Constanza','Juan','Pilar'].forEach((n,i)=>SALA.G.set('f'+i,{id:'f'+i,f:{n,a:[2,0,3,4][i]},t0:1,cr:0,ult:1e12,des:0}))};0")
+        for n,js in PANEL.items():
+            if n=='pausa': pg.evaluate("SOLO();UI.ve('portada');entra();0")
+            q=[]
+            for w,h in TAM:
+                pg.set_viewport_size({'width':w,'height':h}); pg.evaluate('()=>{'+js+';0}'); pg.wait_for_timeout(50); r=pg.evaluate(MIDE)
+                if r: q.append([w,h]+r)
+            ver(n,not q,q)
+        ver('sin errores',not err,err[:3]); print(ok,'de',ok+len(mal))
+    session(f,667,375,url=URL)
 if __name__=='__main__':
-    {'conduce':conduce,'tajo':tajo,'foto':foto,'encargos':encargos,'persecucion':persecucion}[sys.argv[1]](sys.argv[2:])
+    {'conduce':conduce,'tajo':tajo,'foto':foto,'encargos':encargos,'persecucion':persecucion,'pantallas':pantallas}[sys.argv[1]](sys.argv[2:])
     if mal: raise SystemExit('Fallan: '+', '.join(mal))

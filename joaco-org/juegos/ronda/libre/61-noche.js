@@ -9,7 +9,7 @@ const DIA={h:10.4,t:0,FIJA:{dia:12.5,noche:22.4},
   reloj(){const m=Math.floor(this.h*6)*10;return(m/60|0)+':'+String(m%60).padStart(2,'0')}};
 /* la luz que llevas: los faros del coche o, en el siglo XV, un farol que alumbra alrededor */
 const FARO={l:[0,-999,0,2,.8],ini(){LAMPS.push(this.l)},
-  paso(){const p=PL,c=p.mode==='coche'?YO:null,[A,B]=UN.uFaro.value,l=this.l;A.w=0;l[1]=-999;if(UN.uNight.value<.03)return;
+  paso(){const p=PL,c=enQue(),[A,B]=UN.uFaro.value,l=this.l;A.w=0;l[1]=-999;if(UN.uNight.value<.03)return;
     if(c&&c.era===1){const T=cara(c),s=Math.sin(c.ya),k=Math.cos(c.ya),q=Math.cos(c.pi),y=-Math.sin(c.pi),d=T.L*.5;A.set(c.x+s*d,c.y+.75+y*d,c.z+k*d,T.pose===3?1.7:2.2);B.set(s*q,y-.05,k*q,T.pose===3?.90:.86)}
     else if(p.era===2){const d=c?cara(c).L*.42:.5;l[0]=p.x+Math.sin(p.ya)*d;l[2]=p.z+Math.cos(p.ya)*d;l[1]=p.y+(p.mode==='pie'?1.5:2.1);l[4]=p.mode==='pie'?.42:.70}}};
 /* ───── instrumentos ───── */
@@ -43,9 +43,9 @@ const EMI=[{n:'Compás',s:'Rumba y palmas',c:112,f(c){MUS.hoy(c)}},
    if(b>15)for(const[p,n,d]of NEON[k]){VOZ.o('square',t+p*s,n,d*s*.95,.085,2300,.012,.009);VOZ.o('triangle',t+p*s,n+(b>23?12:0),d*s*.95,.13,3400,.012,.009)}MUS.t=t+16*s}}];
 /* ───── la radio: suena al volante, hoy. Cada emisora va por su propio volumen, para cortarla en seco al bajar o al cambiar ───── */
 const RAD={g:null,e:-1,t:0,
-  puede:()=>PL.mode==='coche'&&!!YO&&YO.era===1,
+  puede:()=>{const c=enQue();return!!c&&c.era===1},
   corta(){const g=this.g;if(!g)return;this.g=null;this.e=-1;g.gain.setTargetAtTime(0,AU.cx.currentTime,.05);setTimeout(()=>g.disconnect(),900)},
-  cambia(){if(!this.puede()){if(PL.mode==='coche'||PL.mode==='ride')UI.toast('En el siglo XV no hay radio','Pero suena un laúd.',2600);return}AU.unlock();AJ.rad=(AJ.rad+1)%(EMI.length+1);guarda();const E=EMI[AJ.rad];if(AU.cx)AU.noise(AU.cx.currentTime,.22,2600,.8,.13,'bandpass',900);UI.emisora(E)},
+  cambia(){if(!this.puede()){if(enQue()||PL.mode==='ride')UI.toast('En el siglo XV no hay radio','Pero suena un laúd.',2600);return}AU.unlock();AJ.rad=(AJ.rad+1)%(EMI.length+1);guarda();const E=EMI[AJ.rad];if(AU.cx)AU.noise(AU.cx.currentTime,.22,2600,.8,.13,'bandpass',900);UI.emisora(E)},
   paso(){const c=AU.cx;if(!c)return;const E=EMI[AJ.rad];if(!E||AJ.mus<=0||!Game.on||!this.puede()){this.corta();return}
     if(this.e!==AJ.rad){this.corta();const g=this.g=c.createGain();g.gain.value=1;g.connect(AU.gM);this.e=AJ.rad;MUS.t=c.currentTime+.16;MUS.b=0;MUS.mo=null}
     // mientras suena, la guitarra de la calle calla

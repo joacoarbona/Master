@@ -133,7 +133,7 @@ const _mbas=new THREE.Matrix4,_mcar=new THREE.Matrix4,_mete=(q,m,a,b,c,d)=>{cons
 function pintaCoche(c,cerca){const V=VEH[c.tipo],T=cara(c),id=c.era===2?V.past:V.id,C=CM.cu[id];if(!C)return null;const c0=H16(c.col[0]),c1=H16(c.col[1]),sq=c.sq||0;
   _kq.setFromEuler(_ke.set(c.pi||0,c.ya,c.ro||0,'YXZ'));_mbas.compose(_kv.set(c.x,c.y,c.z),_kq,_ks.set(1,1,1));
   if(c.suelo!==false){_km2.compose(_kv.set(0,.035,(T.ej[0]+T.ej[1])*.5*(c.era===2?0:1)-(c.era===2?1.1:0)),_kq2.identity(),_ks.set(T.an*2+.85,1,(c.era===2?2.7:T.L)+.75)).premultiply(_mbas);_mete(CM.so,_km2,0,0,0,0)}
-  if(c.era===1&&UN.uNight.value>.04&&(c.tr||c.mu||c.due)){_km2.compose(_kv.set(0,.07,T.L/2+3.9),_kq2.identity(),_ks.set(4.4,1,8.4)).premultiply(_mbas);_mete(CM.fa,_km2,0,0,0,0)}
+  if(c.era===1&&UN.uNight.value>.04&&(c.tr||c.mu||c.due&&c!==enQue())){_km2.compose(_kv.set(0,.07,T.L/2+3.9),_kq2.identity(),_ks.set(4.4,1,8.4)).premultiply(_mbas);_mete(CM.fa,_km2,0,0,0,0)}
   // la carrocería se balancea sobre las ruedas
   _kq2.setFromEuler(_ke.set(c.cab||0,0,c.bal||0,'YXZ'));_mcar.compose(_kv.set(0,sq*-.25,0),_kq2,_ks.set(1+sq*.30,1-sq*.8,1+sq*.30)).premultiply(_mbas);_mete(C,_mcar,c0,c1,c.abo||0,c.luz||0);const G=(cerca?CM.vi:CM.vo)[id];if(G)_mete(G,_mcar,c0,c1,c.abo||0,0);
   for(const[k,x,z,r,w]of T.r)for(const s of x?[-1,1]:[1]){_ke.set((c.rod||0)/r*(s<0?-1:1),(z>0&&T.r.length>1&&c.era!==2?-(c.gir||0)*.42:0)+(s<0?Math.PI:0),0,'YXZ');_kq2.setFromEuler(_ke);_km2.compose(_kv.set(s*x,r,z),_kq2,_ks.set(w,r,r)).premultiply(_mbas);_mete(CM.ru[k],_km2,c0,c1,0,0)}
