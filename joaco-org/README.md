@@ -106,7 +106,9 @@ Dependencias ya instaladas: recharts, lucide-react, @supabase/supabase-js, tailw
 - Qué hay en cada fichero de src/: 02 terreno y caminos, 04 materiales, 06 piezas de construcción, 07 casas, 08 tierra y
   paredes del Tajo, 10 a 12 monumentos (11 hoy, 12 siglo XV), 13 vegetación, 14 gente y caballos, 15 controles, cámara y
   movimiento, 16 sonido, 17 textos (lugares, azulejos, glosario y guía), 18 cuaderno y plano, 19 juegos de ingenio,
-  20 personajes y misiones (tabla MIS), 21 plaza de María Auxiliadora, 90 arranque y calidad.
+  20 personajes y misiones (tabla MIS), 21 plaza de María Auxiliadora, 22 a 24 casas por dentro, 90 arranque y calidad.
+- Seis casas se visitan por dentro: hoy, el Parador, la sala del Puente Nuevo y la Casa del Rey Moro; en el siglo XV, la torre de
+  la alcazaba, la Casa del Gigante y el palacio de Abomelic. Están en el paseo y en Ronda a tu aire.
 - Viajeros (AVS en 15-play.js): Constanza, Casilda y Joaquín, con su talla (s) y su modelo en 14-people.js (n1 a n3 hoy,
   pn1 a pn3 en el siglo XV). Bandolero y Astrónoma se abren con azulejos.
 - La plaza de María Auxiliadora no sale del cartel: está medida sobre fotos de la calle y del aire que mandó Joaquín
@@ -116,7 +118,7 @@ Dependencias ya instaladas: recharts, lucide-react, @supabase/supabase-js, tailw
 - 00-data.js (manzanas, casas, calles y suelo) sale de las dos fotos del cartel turístico con juegos/ronda/mapa/hacer.sh.
   Las fotos no están en el repositorio.
 - Pruebas (Python con Playwright): juegos/ronda/pruebas/a_pie.py comprueba que se llega andando a todos los lugares y
-  personajes, e historia.py juega las nueve misiones. Pásalas después de tocar casas, murallas o caminos. Usan
+  personajes, historia.py juega las nueve misiones y casas.py entra en las seis casas. Pásalas después de tocar casas, murallas o caminos. Usan
   public/ronda/index.html: monta antes el juego con `npm run ronda`.
 - Los nombres del 1 al 34 son los de la guía de la Junta de Andalucía; del 36 al 43, por su posición en el plano. Faltan el
   35, el 42 y el 44, que en la foto no se identifican.
@@ -145,11 +147,14 @@ Dependencias ya instaladas: recharts, lucide-react, @supabase/supabase-js, tailw
 - Hay día y noche, tres emisoras de radio y municipales que persiguen a quien asusta a la gente o choca.
 - Diez encargos (pan, churros, taxi, carreras, fotos y recados entre siglos), monedas, taller de pintura, plano y álbum. Juegan
   Constanza, Casilda, Joaquín, Juan, Pilar y Bea; los tres últimos van con Tabú, un Jack Russell.
+- Constanza, Casilda y Joaquín tienen traje de superhéroe (Stick, Sol y Turbo): vuelan, cada uno con dos poderes, y hay seis
+  hazañas contra el reloj, tres de hoy y tres del siglo XV, con medallas.
 - Salas para ocho con código o enlace ?sala=CODIGO, con el mismo sistema que los karts: verse por la ciudad, ir de pasajero,
   saludar, jugar al pillapilla y echar carreras.
 - Lo propio está en juegos/ronda/libre/ (qué hay en cada fichero: juegos/ronda/CLAUDE.md).
   public/ronda-libre/index.html NO se edita a mano: se monta con `npm run ronda`.
-- Ajustes y partida en localStorage (claves ronda-libre y ronda-libre-fotos). Pruebas, en juegos/ronda/pruebas/: libre.py y salas_libre.py.
+- Ajustes y partida en localStorage (claves ronda-libre y ronda-libre-fotos). Pruebas, en juegos/ronda/pruebas/: libre.py,
+  heroes.py, casas.py y salas_libre.py.
 
 ## Pendiente de configurar
 - Documentos de la cuenta (#/app/documentos): para sincronizar el progreso, ejecutar

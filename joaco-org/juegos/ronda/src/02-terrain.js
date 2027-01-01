@@ -17,12 +17,12 @@ const PATHS={
 };
 /* zonas donde la obra manda sobre la roca: [x,y del plano, radio] y rebajes [x,y,ancho,fondo,giro,altura máxima] */
 const NOROCK=[[708,911,11]];
-const CARVES=[[701.5,907,17,9.5,-42,25.6]];
+const CARVES=[[701.5,907,17,9.5,-42,25.6],[794.5,838.8,7.6,11,50,41.5],[786.7,838.8,8,5,50,41]];
 /* explanadas: [x,y,ancho,fondo,giro,altura] (fondo 0 = círculo); con un séptimo dato, la pendiente a lo largo, no se salen de la meseta */
-const PADS=[[866,871,33,18,24.8,50.55],[403,1042,43,0,0,100.95],[884,1092,77,43,7,106.6],[588.5,1010,58,9,-8.5,null],[764.8,1174.5,35,14.4,42,100.05,-.022]];
+const PADS=[[866,871,33,18,24.8,50.55],[403,1042,43,0,0,100.95],[884,1092,77,43,7,106.6],[588.5,1010,58,9,-8.5,null],[764.8,1174.5,35,14.4,42,100.05,-.022],[806.5,1081,17.4,15.4,16,104],[842.5,1187.5,32,27,178,102.4]];
 /* bajo los tableros de los puentes el suelo no asoma: [x,y,largo,ancho,giro,altura] */
 const DECKS=[[588.5,1009.7,64,12.5,-8.5,97.9],[758.5,856.6,32.5,5.8,41,61.95],[794.5,838.8,24,4.6,50,51.3],[563.5,1216.8,25,2.8,-2,4.5]];
-const LOWROCK=[[568,1036,24,.86],[578,1068,20,.7],[574,1092,16,.6],[566,1000,14,.5],[612,1005,14,.5]];
+const LOWROCK=[[568,1036,24,.86],[578,1068,20,.7],[574,1092,16,.6],[566,1000,14,.5],[612,1005,14,.5],[758.5,856.6,17,.97],[794.5,838.8,15,.95],[779,846,10,.6]];
 const TER={st:2,x0:-606,z0:-1030,nx:0,nz:0,h:null};
 function buildTerrain(D){
   const t=TER,st=t.st;t.nx=Math.floor((840-t.x0)/st)+1;t.nz=Math.floor((336-t.z0)/st)+1;const nx=t.nx,nz=t.nz,N=nx*nz;

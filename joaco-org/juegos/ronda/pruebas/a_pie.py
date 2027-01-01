@@ -12,7 +12,7 @@ def f(pg):
     R=pg.evaluate('''()=>{const o=[];const s=M2(796,897);for(const q of SELLOS){R0=q[4]*.8;const r=walk(1,s[0],s[1],q[2]-OX,q[3]-OZ);o.push([q[0],q[1],r])}return o}''')
     bad=[r for r in R if not r[2]['ok']]; print('HOY ok',len(R)-len(bad),'de',len(R)); 
     for b in bad: print('  ',b)
-    R=pg.evaluate('''()=>{const o=[];const s=M2(848,872);for(const q of SELLOS.filter(q=>q[5]===0)){R0=q[4]*.8;const r=walk(2,s[0],s[1],q[2]-OX,q[3]-OZ);o.push([q[0],q[1],r])}for(const q of SELLOS2){const r=walk(2,s[0],s[1],q[2]-OX,q[3]-OZ);o.push([q[0],q[1],r])}R0=2.4;for(const f of NPC.F){if(f.era===2)o.push(['npc',f.name,walk(2,s[0],s[1],f.x,f.z)])}return o}''')
+    R=pg.evaluate('''()=>{const o=[];const s=M2(848,872);for(const q of SELLOS.filter(q=>q[5]===0)){R0=q[4]*.8;const r=walk(2,s[0],s[1],q[2]-OX,q[3]-OZ);o.push([q[0],q[1],r])}for(const q of SELLOS2){const r=walk(2,s[0],s[1],q[2]-OX,q[3]-OZ);o.push([q[0],q[1],r])}R0=2.4;for(const f of NPC.F){if(f.era===2&&!f.casa)o.push(['npc',f.name,walk(2,s[0],s[1],f.x,f.z)])}return o}''')
     bad=[r for r in R if not r[2]['ok']]; print('AYER ok',len(R)-len(bad),'de',len(R)); 
     for b in bad: print('  ',b)
 session(f,w=320,h=200)

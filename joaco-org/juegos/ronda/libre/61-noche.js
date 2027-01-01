@@ -5,7 +5,7 @@ const DIA={h:10.4,t:0,FIJA:{dia:12.5,noche:22.4},
   /* después de tocar los ajustes */
   ajusta(){const f=this.FIJA[AJ.dia];if(f&&this.h!==f)this.pon(f)},
   paso(dt){if(AJ.dia==='auto'){this.h=(this.h+dt*(this.h>7&&this.h<20?1/46:1/27))%24;this.t-=dt;if(this.t<=0){this.t=2.4;setHour(this.h)}}sunOccStep(4);
-    if(UN.uNight.value>.6&&!AJ.vis.noche&&!UI.modal&&!MUN.e&&!ENC.a){AJ.vis.noche=1;guarda();UI.toast('Se hace de noche','Los faros se encienden solos. En los ajustes puedes dejar siempre de día.',5200)}},
+    if(UN.uNight.value>.6&&!AJ.vis.noche&&!UI.modal&&!MUN.e&&!ENC.a&&!HAZ.a){AJ.vis.noche=1;guarda();UI.toast('Se hace de noche','Los faros se encienden solos. En los ajustes puedes dejar siempre de día.',5200)}},
   reloj(){const m=Math.floor(this.h*6)*10;return(m/60|0)+':'+String(m%60).padStart(2,'0')}};
 /* la luz que llevas: los faros del coche o, en el siglo XV, un farol que alumbra alrededor */
 const FARO={l:[0,-999,0,2,.8],ini(){LAMPS.push(this.l)},
