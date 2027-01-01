@@ -30,7 +30,7 @@ function conduce(c,dt,m){const T=cara(c),g=clamp(m.g,-1,1);c.gir+=(g-c.gir)*Math
   sf=Math.sin(c.ya);cf=Math.cos(c.ya);vf=c.vx*sf+c.vz*cf;let vl=-c.vx*cf+c.vz*sf;const v0=vf;
   if(c.suelo){vf+=4.6*Math.sin(c.pi)*dt;av=Math.abs(vf);
     if(m.f>.05&&vf>.5)vf-=Math.min(vf,(16*m.f+2)*dt);else if(m.f>.05&&m.a<.05)vf=Math.max(vf-5.4*m.f*dt,Math.min(vf,-T.v*.32));
-    else if(m.a>.05){const t=vm*Math.min(1,.25+m.a*.8);if(vf<0)vf=Math.min(0,vf+15*dt);else if(vf<t)vf=Math.min(t,vf+T.a*(1-Math.pow(clamp(vf/vm,0,1),2)*.78)*dt);else vf-=(vf-t)*1.4*dt}
+    else if(m.a>.05){const t=vm*Math.min(1,.25+m.a*.8);if(vf<0)vf=Math.min(T.a*dt,vf+15*dt);else if(vf<t)vf=Math.min(t,vf+T.a*(1-Math.pow(clamp(vf/vm,0,1),2)*.78)*dt);else vf-=(vf-t)*1.4*dt}
     else vf-=vf*.40*dt+Math.sign(vf)*Math.min(av,1.5*dt);
     if(m.h)vf-=Math.sign(vf)*Math.min(Math.abs(vf),7.5*dt);
     const q=vl*vl,nl=vl*Math.exp(-(m.h?1.7:mo?10:9)*dt);if(!m.h)vf=Math.sign(vf||1)*Math.sqrt(vf*vf+(q-nl*nl)*.85);vl=nl}
