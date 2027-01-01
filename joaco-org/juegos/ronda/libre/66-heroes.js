@@ -149,7 +149,7 @@ if(p.y>176&&ty>0)ty*=clamp((188-p.y)/12,0,1);this.vy+=clamp(ty-this.vy,-dt*64,dt
  const via=viaja;viaja=function(){const p=PL;if(typeof HAZ!=='undefined'&&HAZ.a){AU.sfx('no');UI.toast('En plena hazaña, no','Termínala o déjala en la pausa.',2400);return}if(!HER.on||p.mode!=='glide')return via();if(SIGLO.on&&SIGLO.r<60)return;const to=3-p.era;let y=Math.max(p.y,hAt(p.x,p.z)+.5),k=0;while(insideSolid(to,p.x,p.z,y,1.8)&&k++<60)y+=1.2;SIGLO.cruza(to,p.x,p.y+1,p.z);p.era=to;p.y=y;HER.mon=HER.bo=null;UI.estado()};
  const dib=drawPlayer;drawPlayer=function(dt){const p=PL,h=HER;h.Md.count=h.Mb.count=0;if(!h.on||!h.hay())return dib(dt);const a=AVS[p.av],n=a.now,q=a.past,D=h.D(),M=PM[D.k];a.now=a.past=[D.k,D.c];
   if(p.mode!=='glide'){dib(dt);if(h.bail>0&&M.m.count){put(M,0,p.x,p.y,p.z,p.ya,a.s,0,0,9,0,D.c);h.listo(M)}}
-  else{for(const k in PM)PM[k].m.count=0;PL.wingM.visible=false;if(!p.hide&&!(Game.on&&!CAM.cine&&CAM.d<1.1)){M.m.count=1;h.mon?h.montura(M,0,h.mon.k,p.x,p.y,p.z,p.ya,a.s,h.ln,h.ba,D.c):h.bail>0?put(M,0,p.x,p.y,p.z,p.ya,a.s,0,0,9,0,D.c):h.cuerpo(M,0,p.x,p.y,p.z,p.ya,a.s,D.est,h.k,h.ln,h.ba,D.c);h.listo(M)}}a.now=n;a.past=q};
+  else{for(const k in PM)PM[k].m.count=0;PL.wingM.visible=false;if(!p.hide&&!(CAM.cine&&CAM.cine.sola)&&!(Game.on&&!CAM.cine&&CAM.d<1.1)){M.m.count=1;h.mon?h.montura(M,0,h.mon.k,p.x,p.y,p.z,p.ya,a.s,h.ln,h.ba,D.c):h.bail>0?put(M,0,p.x,p.y,p.z,p.ya,a.s,0,0,9,0,D.c):h.cuerpo(M,0,p.x,p.y,p.z,p.ya,a.s,D.est,h.k,h.ln,h.ba,D.c);h.listo(M)}}a.now=n;a.past=q};
  // la gente que baila
  const an=NPC.antes;NPC.antes=(a,e,dt)=>{if(a.sal||!(a.baila>0))return an(a,e,dt);a.baila-=dt;a.pose=a.baila>0?9:0;return true};
  // al cambiar de personaje en la pausa: los mayores no llevan traje, y una hazaña la acaba quien la empezó
