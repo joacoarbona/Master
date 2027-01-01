@@ -114,7 +114,7 @@ class Buf{constructor(fac){this.n=0;this.cap=1024;this.p=new Float32Array(3072);
     if(this.fac===true)g.setAttribute('aid',new THREE.BufferAttribute(this.d.slice(0,n),1));
     g.setIndex(n>65535?new THREE.Uint32BufferAttribute(this.i,1):new THREE.Uint16BufferAttribute(this.i,1));g.computeBoundingSphere();return g}}
 const BATCH={};
-function buf(era,mat,x,z){const k=era+'|'+mat+'|'+Math.floor(x/CHK)+'|'+Math.floor(z/CHK);return BATCH[k]||(BATCH[k]=new Buf(mat==='fac'?true:/^(iron|reja|lam)$/.test(mat)?'iron':false))}
+function buf(era,mat,x,z){const k=era+'|'+mat+'|'+Math.floor(x/CHK)+'|'+Math.floor(z/CHK);return BATCH[k]||(BATCH[k]=new Buf(mat==='fac'?true:/^(iron|reja|lam|eti)$/.test(mat)?'iron':false))}
 const eraG={0:null,1:null,2:null};
 function flushBatches(scene){for(const e of[0,1,2]){eraG[e]=eraG[e]||new THREE.Group;scene.add(eraG[e])}let tris=0,calls=0;
   for(const k in BATCH){const[e,m]=k.split('|'),b=BATCH[k];if(!b.i.length)continue;const mesh=new THREE.Mesh(b.geo(),mats[m+e]);mesh.castShadow=true;mesh.receiveShadow=true;mesh.matrixAutoUpdate=false;mesh.userData.m=m;eraG[e].add(mesh);tris+=b.i.length/3;calls++;delete BATCH[k]}

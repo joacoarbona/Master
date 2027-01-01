@@ -101,7 +101,7 @@ function stepGlide(dt,jp){const p=PL,L=IN.mx,F=IN.my;p.gr+=((-L*.95)-p.gr)*Math.
   AU.wind(clamp(p.gv/30,.2,1));p.g=0;const n2=nearRing&&nearRing()}
 let nearRing=null;
 /* dibuja al personaje con su atuendo de la época */
-function drawPlayer(dt){const p=PL,a=AVS[p.av],w=p.era===2?a.past:a.now;for(const k in PM)PM[k].m.count=0;const M=PM[w[0]];const gl=p.mode==='glide',rd=p.mode==='ride';if(p.hide||(Game.on&&!CAM.cine&&!CAM.dlg&&CAM.d<.9)){PL.wingM.visible=false;return}
+function drawPlayer(dt){const p=PL,a=AVS[p.av],w=p.era===2?a.past:a.now;for(const k in PM)PM[k].m.count=0;const M=PM[w[0]];const gl=p.mode==='glide',rd=p.mode==='ride';if(p.hide||CAM.cine&&CAM.cine.sola||(Game.on&&!CAM.cine&&!CAM.dlg&&CAM.d<.9)){PL.wingM.visible=false;return}
   const e1=a.s||1;let y=p.y,ph=p.ph/e1,sp=gl?2:rd?3:p.wave>0?1:0;if(p.wave>0)p.wave-=dt;if(rd)y=p.y+.68+.92*(1-e1)+Math.abs(Math.sin(p.ph))*.05*Math.min(p.g,1)+Math.max(p.g-1,0)*Math.sin(p.ph+.6)*.09;
   put(M,0,p.x,y,p.z,p.ya,e1,ph,rd?0:p.g,sp,gl?0:p.on?p.sprint*.05:.06,w[1]);if(gl){const e=new THREE.Euler(-p.gp*.8,p.ya,-p.gr*.8,'YXZ');_q4.setFromEuler(e);_m4.compose(_v1.set(p.x,y-.55+1.1*(1-e1),p.z),_q4,_v2.setScalar(e1));M.m.setMatrixAt(0,_m4)}
   M.m.count=1;M.m.instanceMatrix.needsUpdate=true;M.po.needsUpdate=M.c1.needsUpdate=M.c2.needsUpdate=true;

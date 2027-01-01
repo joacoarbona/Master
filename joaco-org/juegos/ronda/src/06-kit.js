@@ -35,7 +35,7 @@ class Kit{
   hip(x,y,z,w,d,h,o={}){const k=this.sub(x,z,o.ry||0),v=o.ov===undefined?.5:o.ov,l=o.lay===undefined?5:o.lay,c=o.col||'#fff',W=w/2+v,D=d/2+v,e=y-(o.dr===undefined?.15:o.dr);const m=Math.min(W,D),rx=Math.max(0,W-m),rz=Math.max(0,D-m),t=y+h;
     const A=[-rx,t,-rz],B=[rx,t,-rz],C=[rx,t,rz],E=[-rx,t,rz];k.quad([-W,e,D],[W,e,D],C,E,l,c,{v0:0,uv:hipUV(W,rx,D,h,l)});k.quad([W,e,-D],[-W,e,-D],A,B,l,c,{v0:0,uv:hipUV(W,rx,D,h,l)});k.quad([W,e,D],[W,e,-D],B,C,l,c,{uv:hipUV(D,rz,W,h,l)});k.quad([-W,e,-D],[-W,e,D],E,A,l,c,{uv:hipUV(D,rz,W,h,l)});
     if(v>0){for(const[a,b]of[[[-W,D],[W,D]],[[W,D],[W,-D]],[[W,-D],[-W,-D]],[[-W,-D],[-W,D]]])k.quad([a[0],e-.14,a[1]],[b[0],e-.14,b[1]],[b[0],e,b[1]],[a[0],e,a[1]],1,'#c9a27e');k.quad([-W,e-.14,-D],[W,e-.14,-D],[W,e-.14,D],[-W,e-.14,D],6,'#a88462',{ao:[.5,.5,.5,.5]})}}
-  /* muro con huecos. ops: {x,y,w,h,t:'r|a|h|p'}; frente en +z */
+  /* muro con huecos. ops: {x,y,w,h,t:'r|a|h|p'}; frente en +z; colb, color de la cara de atrás; ring.z, lo que sobresalen las dovelas */
   wall(x,y,z,w,h,d,ops=[],o={}){const k=this.sub(x,z,o.ry||0),l=o.lay===undefined?1:o.lay,c=o.col||CW,s=LSCALE[l]*(o.sc||1);
     const out=(q)=>{const a=q.x-q.w/2,b=q.x+q.w/2,y0=q.y||0,n=q.n||10,P=[[a,y0]];const t=q.t||'a';if(t==='r')P.push([a,y0+q.h],[b,y0+q.h]);else if(t==='a'){const r=q.w/2,cy=y0+q.h-r;for(let i=0;i<=n;i++){const f=Math.PI-i/n*Math.PI;P.push([q.x+Math.cos(f)*r,cy+Math.sin(f)*r])}}
       else if(t==='h'){const r=q.w/2*1.13,cy=y0+q.h-r,f0=Math.PI+.5,f1=-.5;for(let i=0;i<=n;i++){const f=f0+(f1-f0)*i/n;P.push([q.x+Math.cos(f)*r,cy+Math.sin(f)*r])}P[0][0]=a;const e=P[1];P.splice(1,0,[a,e[1]]);P.push([b,e[1]])}
@@ -44,13 +44,13 @@ class Kit{
     const B0=ops.filter(q=>!(q.y>0)).sort((a,b)=>a.x-b.x),HO=ops.filter(q=>q.y>0);let P=[[-w/2,0]];for(const q of B0)P.push(...out(q));P.push([w/2,0]);if(o.top)P.push(...o.top);else P.push([w/2,h],[-w/2,h]);
     P=P.filter((p,i)=>{const q=P[(i+1)%P.length];return Math.hypot(p[0]-q[0],p[1]-q[1])>1e-4});const H=HO.map(q=>out(q));
     const V2=p=>new THREE.Vector2(p[0],p[1]);const all=[...P,...H.flat()],T=THREE.ShapeUtils.triangulateShape(P.map(V2),H.map(a=>a.map(V2)));const B=k.b(),C=rgb(c),g=o.g===undefined?.84:o.g,ao=v=>v<1.2?lerp(g,1,clamp(v/1.2,0,1)):1;
-    for(const side of[1,-1]){const zz=side*d/2,id=all.map(p=>k._v(B,[p[0],y+p[1],zz],[0,0,side],(side*p[0])/s,(y+p[1])/s,l,C,ao(p[1])));for(const t of T){const a=all[t[0]],b=all[t[1]],e=all[t[2]],ccw=(b[0]-a[0])*(e[1]-a[1])-(b[1]-a[1])*(e[0]-a[0])>0;(side>0)===ccw?B.i.push(id[t[0]],id[t[1]],id[t[2]]):B.i.push(id[t[0]],id[t[2]],id[t[1]])}}
+    for(const side of[1,-1]){const zz=side*d/2,id=all.map(p=>k._v(B,[p[0],y+p[1],zz],[0,0,side],(side*p[0])/s,(y+p[1])/s,l,side<0&&o.colb?rgb(o.colb):C,ao(p[1])));for(const t of T){const a=all[t[0]],b=all[t[1]],e=all[t[2]],ccw=(b[0]-a[0])*(e[1]-a[1])-(b[1]-a[1])*(e[0]-a[0])>0;(side>0)===ccw?B.i.push(id[t[0]],id[t[1]],id[t[2]]):B.i.push(id[t[0]],id[t[2]],id[t[1]])}}
     const rim=(R,ilay,icol)=>{const n=R.length;let u=0;for(let i=0;i<n;i++){const a=R[i],b=R[(i+1)%n],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<1e-4)continue;if(Math.abs(a[1])<1e-4&&Math.abs(b[1])<1e-4){u+=L;continue}if(o.tapas===0&&Math.abs(a[0]-b[0])<1e-4&&Math.abs(Math.abs(a[0])-w/2)<1e-3)continue;k.quad([a[0],y+a[1],d/2],[a[0],y+a[1],-d/2],[b[0],y+b[1],-d/2],[b[0],y+b[1],d/2],l,c,{v0:u,ao:[.9,.9,.9,.9]});u+=L}};
     // contorno en sentido antihorario visto desde +z
     rim(P);H.forEach((r,i)=>HO[i].hueco||rim(r));
     if(o.solid!==0){const y0=o.sy===undefined?y:o.sy;let L=-w/2;for(const q of B0){if(q.x-q.w/2-L>.05)k.solid((L+q.x-q.w/2)/2,0,q.x-q.w/2-L,d,y0,y+h,o.so||{});k.solid(q.x,0,q.w,d,y+(q.y||0)+q.h*.94,y+h,o.so||{});L=q.x+q.w/2}if(w/2-L>.05)k.solid((L+w/2)/2,0,w/2-L,d,y0,y+h,o.so||{})}
     // dovelas
-    if(o.ring)for(const q of ops)if(q.t==='h'||q.t==='a'||!q.t)k.ring(q,y,d/2+.06,o.ring===true?{}:o.ring);return k}
+    if(o.ring)for(const q of ops)if(q.t==='h'||q.t==='a'||!q.t)k.ring(q,y,d/2+(o.ring.z||.06),o.ring===true?{}:o.ring);return k}
   ring(q,y,z,o){const R=out0(q),t=o.t||q.w*.13,c1=o.c1||'#e8d6b0',c2=o.c2||o.c1||'#e8d6b0',l=o.lay===undefined?0:o.lay,cx=q.x,cy=(q.y||0)+q.h-(q.t==='h'?q.w/2*1.13:q.w/2),r=q.t==='h'?q.w/2*1.13:q.w/2,f0=q.t==='h'?Math.PI+.5:Math.PI,f1=q.t==='h'?-.5:0,n=o.n||11;for(let i=0;i<n;i++){const a=f0+(f1-f0)*i/n,b=f0+(f1-f0)*(i+1)/n,C=Math.cos,S=Math.sin,P=(f,r)=>[cx+C(f)*r,y+cy+S(f)*r,z];this.quad(P(b,r),P(b,r+t),P(a,r+t),P(a,r),l,i&1?c2:c1)}}
   /* remate de almenas a lo largo de x */
   crenel(x0,z0,x1,z1,y,o={}){const L=Math.hypot(x1-x0,z1-z0),a=Math.atan2(z1-z0,x1-x0)*180/Math.PI,st=o.st||1.7,n=Math.max(1,Math.round(L/st)),w=o.w||.95,h=o.h||1.05,th=o.th||.45,l=o.lay===undefined?4:o.lay,c=o.col||CS;for(let i=0;i<n;i++){const t=(i+.5)/n,x=lerp(x0,x1,t),z=lerp(z0,z1,t);this.box(x,y,z,w,h,th,{ry:a,lay:l,col:c,g:.95});if(o.pyr)this.pyr(x,y+h,z,w,th,.42,{ry:a,lay:l,col:c})}}

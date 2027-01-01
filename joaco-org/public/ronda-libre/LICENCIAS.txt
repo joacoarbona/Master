@@ -1,10 +1,13 @@
 Ronda a tu aire lleva dentro:
 
-1. Las letras Barlow Condensed, Alegreya Sans y Reem Kufi, recortadas a los caracteres que usa el juego.
+1. Las letras Barlow Condensed, Alegreya Sans y Reem Kufi, recortadas a los caracteres que usa el juego, y unas pocas
+   letras de Parisienne y de Playfair Display, para rótulos y etiquetas.
 
 Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
 Copyright 2013 The Alegreya Sans Project Authors (https://github.com/huertatipografica/Alegreya-Sans)
 Copyright 2015-2022 The Reem Kufi Project Authors (https://github.com/aliftype/reem-kufi), with Reserved Font Name "Josefin Sans".
+Copyright (c) 2012 by Brian J. Bonislawsky DBA Astigmatic (AOETI) (astigma@astigmatic.com), with Reserved Font Names "Parisienne".
+Copyright 2017 The Playfair Display Project Authors (https://github.com/clauseggers/Playfair-Display), with Reserved Font Name "Playfair Display".
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

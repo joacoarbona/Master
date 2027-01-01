@@ -37,7 +37,7 @@ JUNTO='''c=>{const T=cara(c),s=Math.sin(c.ya),k=Math.cos(c.ya);for(const[l,f]of[
 def conduce(a):
     mins=float(a[0]) if a else 10
     def f(pg):
-        err=[]; pg.on('pageerror',lambda e:err.append(str(e))); entra(pg)
+        err=[]; pg.on('pageerror',lambda e:err.append(str(e))); entra(pg); pg.evaluate("AJ.mun=0;0") # sin multas a mitad de la prueba
         # subir y bajar de los seis, con los botones de verdad
         for t in range(6):
             r=pg.evaluate('''t=>{const c=COC.find(c=>c.tipo===t&&c.era===1),j=('''+JUNTO+''')(c);ROB.on=false;anda(.4);const lab=Game.near&&Game.near.lab;IN.act=1;anda(.3);const sub=YO===c&&PL.mode==='coche',x=c.x,z=c.z;IN.keys.w=1;anda(1.8);IN.keys.w=0;const m=dist2(x,z,c.x,c.z);IN.act=1;anda(4);ROB.on=true;return{n:VEH[t].n,j,lab,sub,m:+m.toFixed(1),baja:!YO&&PL.mode==='pie'&&!insideSolid(1,PL.x,PL.z,PL.y+.05)&&dist2(PL.x,PL.z,c.x,c.z)<5}}''',t)

@@ -64,7 +64,7 @@ Object.assign(Kit.prototype,{
 });
 /* ───── una casa ───── */
 class Casa{
-  constructor(id,era,n,k,zonas,o={}){Object.assign(this,{id,era,n,k,zonas,total:0,cosas:[],gente:[],B:{},M:[],mueve:[],lejos:o.lejos||80,luz:o.luz||0,sub:o.sub||''});const q=this.q=k.sub(0,0,0);q.b=(m='kit')=>this.B[m]||(this.B[m]=new Buf(m==='fac'?true:/^(iron|reja|lam)$/.test(m)?'iron':false));
+  constructor(id,era,n,k,zonas,o={}){Object.assign(this,{id,era,n,k,zonas,total:0,cosas:[],gente:[],B:{},M:[],mueve:[],lejos:o.lejos||80,luz:o.luz||0,sub:o.sub||'',claro:o.claro});const q=this.q=k.sub(0,0,0);q.b=(m='kit')=>this.B[m]||(this.B[m]=new Buf(m==='fac'?true:/^(iron|reja|lam|eti)$/.test(m)?'iron':false));
     const z=zonas[0],c=k.W((z[0]+z[1])/2,(z[2]+z[3])/2);this.c=[c[0],k.y+(z[4]+z[5])/2,c[1]];if(o.puerta)this.abre(...o.puerta);CASAS.L.push(this);CASAS.V[id]=this}
   /* dónde se llama a la puerta, y mirando a dónde */
   abre(x,z,dx,dz,y){const p=this.k.W(x,z);this.puerta=[p[0],y===undefined?hAt(p[0],p[1]):y,p[1],this.rumbo(dx,dz)]}
@@ -76,26 +76,29 @@ class Casa{
   cosa(x,y,z,t,s,o={}){const p=this.k.W(x,z),c={id:this.id+this.cosas.length,casa:this,x:p[0],y:this.k.y+y,z:p[1],r:o.r||1.700,t,s,lab:o.lab||'Mirar: '+t,f:o.f,fijo:!!o.fijo,i:o.fijo?-1:this.total++,alto:o.alto===undefined?1.500:o.alto};this.cosas.push(c);return c}
   persona(x,y,z,dx,dz,k,col,o={}){const p=this.k.W(x,z),ya=this.rumbo(dx,dz);this.gente.push({era:this.era,k,x:p[0],y:this.k.y+y,z:p[1],ya,ya0:ya,col,seed:x*3+z,casa:this,...o});this.k.solid(x,z,.5,.5,y-.1,y+1.700,{no:1,cam:0})}
   /* pieza suelta que se mueve: f dibuja en un taller propio con el origen en (x,y,z) y ry grados */
-  pieza(x,y,z,ry,f,m='kit'){const B={},q=new Kit(this.era,0,0,0,0,false);q.b=(n='kit')=>B[n]||(B[n]=new Buf(/^(iron|reja|lam)$/.test(n)?'iron':false));f(q);const g=new THREE.Group,p=this.k.W(x,z);g.position.set(p[0],this.k.y+y,p[1]);g.rotation.y=-this.k.a-ry*Math.PI/180;for(const n in B){const o=new THREE.Mesh(B[n].geo(),mats[n+this.era]);o.castShadow=o.receiveShadow=true;g.add(o)}this.piezas=this.piezas||[];this.piezas.push(g);return g}
+  pieza(x,y,z,ry,f,m='kit'){const B={},q=new Kit(this.era,0,0,0,0,false);q.b=(n='kit')=>B[n]||(B[n]=new Buf(/^(iron|reja|lam|eti)$/.test(n)?'iron':false));f(q);const g=new THREE.Group,p=this.k.W(x,z);g.position.set(p[0],this.k.y+y,p[1]);g.rotation.y=-this.k.a-ry*Math.PI/180;for(const n in B){const o=new THREE.Mesh(B[n].geo(),mats[n+this.era]);o.castShadow=o.receiveShadow=true;g.add(o)}this.piezas=this.piezas||[];this.piezas.push(g);return g}
 }
-/* dónde no crecen árboles ni hierba */
-const enCasa=(e,x,z,m=.4)=>CASAS.L.some(c=>(!e||c.era===e)&&dist2(x,z,c.c[0],c.c[2])<46&&c.en(x,z,undefined,m));
+/* dónde no crecen árboles ni hierba: la casa y, si lo pide, lo que tiene delante (claro: [x0,x1,z0,z1]) */
+const enCasa=(e,x,z,m=.4)=>CASAS.L.some(c=>{if(e&&c.era!==e||dist2(x,z,c.c[0],c.c[2])>46)return false;if(c.en(x,z,undefined,m))return true;if(!c.claro)return false;const[a,b]=c.L(x,z),q=c.claro;return a>q[0]&&a<q[1]&&b>q[2]&&b<q[3]});
 /* ───── lumbre: chimeneas, hogueras y almenaras ───── */
 const LUMBRE={L:[],M:null,pon(x,y,z,s,era,on=1){const q={x,y,z,s,era,on};this.L.push(q);return q},
   ini(){const g=new THREE.CylinderGeometry(.02,.5,1,9,6,true);g.translate(0,.5,0);const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:{uT:UN.uT},vertexShader:'uniform float uT;varying vec2 vU;varying float vS;void main(){vU=uv;vec4 o=instanceMatrix[3];vS=o.x*1.7+o.z;float h=position.y,w=sin(uT*7.+h*5.+vS)*.16*h+sin(uT*13.+h*9.+vS*2.)*.07*h;vec3 p=position;p.xz*=1.+.25*sin(h*3.1);p.x+=w;p.z+=cos(uT*6.+h*4.+vS)*.12*h;p.y*=1.+.14*sin(uT*9.+vS);gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(p,1.);}',fragmentShader:'uniform float uT;varying vec2 vU;varying float vS;void main(){float h=vU.y,n=.5+.5*sin(vU.x*25.13+uT*8.+h*9.+vS);vec3 c=mix(vec3(2.4,1.5,.45),vec3(1.5,.32,.05),smoothstep(.1,.85,h+n*.2));gl_FragColor=vec4(c*(1.-smoothstep(.45,1.,h+n*.22))*.62,1.);}'});
     this.M=[null,1,2].map(e=>{if(!e)return null;const o=new THREE.InstancedMesh(g,m,40);o.count=0;o.frustumCulled=false;eraG[e].add(o);return o})},
   paso(p){if(!this.M)return;for(const e of[1,2]){let n=0;const M=this.M[e];for(const q of this.L)if(q.on&&q.era===e&&n<38&&dist2(q.x,q.z,p.x,p.z)<700){const s=q.s*(q.on===1?1:q.on);_m4.compose(_v1.set(q.x,q.y,q.z),_q4.setFromAxisAngle(_up,0),_v2.set(s,s*1.500,s));M.setMatrixAt(n++,_m4);_m4.compose(_v1.set(q.x+s*.14,q.y,q.z-s*.10),_q4.setFromAxisAngle(_up,2),_v2.set(s*.62,s*2,s*.62));M.setMatrixAt(n++,_m4)}M.count=n;M.instanceMatrix.needsUpdate=true}}};
 /* ───── puesta en pie y vida de las casas ───── */
-CASAS.monta=function(sc){for(const c of this.L){for(const m in c.B){const b=c.B[m];if(!b.i.length)continue;const o=new THREE.Mesh(b.geo(),mats[m+c.era]);o.castShadow=o.receiveShadow=true;o.matrixAutoUpdate=false;o.userData.m='casa';eraG[c.era].add(o);c.M.push(o)}for(const g of c.piezas||[]){eraG[c.era].add(g);c.M.push(g)}c.B=null}
+CASAS.monta=function(sc){this.L.sort((a,b)=>a.era-b.era);for(const c of this.L){for(const m in c.B){const b=c.B[m];if(!b.i.length)continue;const o=new THREE.Mesh(b.geo(),mats[m+c.era]);o.castShadow=o.receiveShadow=true;o.matrixAutoUpdate=false;o.userData.m='casa';eraG[c.era].add(o);c.M.push(o)}for(const g of c.piezas||[]){eraG[c.era].add(g);c.M.push(g)}c.B=null}
   LUMBRE.ini();
   // una chispa dorada encima de lo que se puede mirar
   const g=canvasTex(64,64,c=>{const q=c.createRadialGradient(32,32,0,32,32,30);q.addColorStop(0,'rgba(255,250,225,1)');q.addColorStop(.25,'rgba(255,214,110,.9)');q.addColorStop(1,'rgba(255,190,60,0)');c.fillStyle=q;c.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,r=i&1?7:30;c.lineTo(32+Math.sin(a)*r,32-Math.cos(a)*r)}c.fill()});
   this.ch=[];for(let i=0;i<12;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:g,transparent:true,depthWrite:false}));s.visible=false;sc.add(s);this.ch.push(s)}
   for(const c of this.L)for(const f of c.gente)NPC.F.push(f)};
 /* en qué casa estás y qué tienes a mano */
-CASAS.paso=function(dt,p=PL){const cp=cam.position,le=typeof QL!=='undefined'&&QL.lv===1?.7:1;this.dentro=null;let n=0;for(const c of this.L){const d=dist2(cp.x,cp.z,c.c[0],c.c[2]),v=d<c.lejos*le&&c.era===p.era||c.era!==p.era&&d<40;for(const m of c.M)m.visible=v&&!(m.userData.no);if(!v||c.era!==p.era)continue;if(c.en(p.x,p.z,p.y))this.dentro=c;for(const f of c.mueve)f(dt);
+CASAS.paso=function(dt,p=PL){if(!CAM.cine||!CAM.cine.sola)document.body.classList.remove('asoma');const cp=cam.position,le=typeof QL!=='undefined'&&QL.lv===1?.7:1;this.dentro=null;let n=0;for(const c of this.L){const d=dist2(cp.x,cp.z,c.c[0],c.c[2]),v=d<c.lejos*le&&c.era===p.era||c.era!==p.era&&d<40;for(const m of c.M)m.visible=v&&!(m.userData.no);if(!v||c.era!==p.era)continue;if(c.en(p.x,p.z,p.y))this.dentro=c;for(const f of c.mueve)f(dt);
     if(d<34)for(const q of c.cosas)if(n<this.ch.length&&(!q.si||q.si())&&Math.abs(q.y-p.y)<4&&dist2(q.x,q.z,p.x,p.z)<13){const s=this.ch[n++],w=UN.uT.value,ya=q.i>=0&&this.visto(q),k=(ya?.13:.24)*(1+.16*Math.sin(w*3.200+q.x));s.visible=true;s.position.set(q.x,q.y+q.alto+Math.sin(w*2+q.z)*.05,q.z);s.scale.set(k,k,k);s.material.opacity=ya?.5:1;s.material.rotation=Math.sin(w*1.300+q.x)*.3}}
-  for(;n<this.ch.length;n++)this.ch[n].visible=false;LUMBRE.paso(p)};
+  for(;n<this.ch.length;n++)this.ch[n].visible=false;LUMBRE.paso(p);if(dt>0&&p.on)this.llega(p)};
+/* al llegar a una casa con algo que contar (c.llega: [a cuántos metros, qué]) se cuenta, una vez cada vez que se abre el juego; calla() dice cuándo no es momento */
+CASAS.calla=()=>UI.modal||!!CAM.cine||$('toast').classList.contains('on');
+CASAS.llega=function(p){for(const c of this.L){const q=c.llega;if(!q||c.oida||c.era!==p.era||dist2(p.x,p.z,c.c[0],c.c[2])>q[0]||Math.abs(p.y-c.c[1])>12||this.calla())continue;c.oida=1;AU.sfx('tick');UI.toast(c.n,q[1],9000)}};
 CASAS.mano=function(p){if(p.mode!=='pie'||!p.on)return null;let b=null,m=1e9;for(const c of this.L){if(c.era!==p.era||dist2(p.x,p.z,c.c[0],c.c[2])>46)continue;for(const q of c.cosas){if(q.si&&!q.si())continue;const d=dist2(p.x,p.z,q.x,q.z)-q.r;if(d<0&&Math.abs(q.y-p.y)<1.700){const w=Math.atan2(q.x-p.x,q.z-p.z),s=d+q.r+Math.abs(wrapA(w-p.ya))*.5;if(s<m){m=s;b=q}}}}return b};
 /* usarla: suena o se mueve, se cuenta y queda vista */
 CASAS.usa=function(q){const r=q.f?q.f(q):null;if(r!=='nada'){const s=typeof q.s==='function'?q.s():q.s;if(s)this.cuenta(q,s)}if(q.i<0)return;const c=q.casa,v=this.vio[c.id]|0,n=v|1<<q.i;if(n===v)return;this.vio[c.id]=n;if(this.guarda)this.guarda();if(this.ve(c)===c.total&&this.entera)this.entera(c)};
@@ -103,8 +106,8 @@ CASAS.visto=q=>q.i<0||!!(CASAS.vio[q.casa.id]>>q.i&1);
 /* cuántas cosas se han visto de una casa */
 CASAS.ve=c=>{let v=(CASAS.vio[c.id]|0)&(1<<c.total)-1,n=0;for(;v;v&=v-1)n++;return n};
 CASAS.cuenta=(q,s)=>{if(!q.f)AU.sfx('tick');UI.toast(q.t,s,Math.min(9000,2600+s.length*48))};
-/* a la vista: la cámara se va un momento a mirar algo */
-CASAS.asoma=function(px,py,pz,tx,ty,tz,f,s=5){const a=V3().copy(cam.position),b=V3(px,py,pz),t=V3(tx,ty,tz),fo=cam.fov;let k=0;CAM.cine=dt=>{k+=dt;const u=Math.min(1,k/.6);cam.position.lerpVectors(a,b,u*u*(3-2*u));cam.lookAt(t);const q=lerp(fo,f,Math.min(1,k/1.400));if(Math.abs(cam.fov-q)>.05){cam.fov=q;cam.updateProjectionMatrix()}if(k>s||k>1.200&&(IN.act||IN.jp||UI.modal)){IN.act=IN.jp=0;CAM.cine=null}}};
+/* a la vista: la cámara se va un momento a mirar algo, sin nadie en medio ni rótulos (body.asoma) */
+CASAS.asoma=function(px,py,pz,tx,ty,tz,f,s=5){const a=V3().copy(cam.position),b=V3(px,py,pz),t=V3(tx,ty,tz),fo=cam.fov;let k=0;CAM.cine=dt=>{k+=dt;const u=Math.min(1,k/.6);cam.position.lerpVectors(a,b,u*u*(3-2*u));cam.lookAt(t);const q=lerp(fo,f,Math.min(1,k/1.400));if(Math.abs(cam.fov-q)>.05){cam.fov=q;cam.updateProjectionMatrix()}if(k>s||k>1.200&&(IN.act||IN.jp||UI.modal)){IN.act=IN.jp=0;CAM.cine=null}};CAM.cine.sola=1;document.body.classList.add('asoma')};
 /* paso de un sitio a otro con fundido */
 CASAS.pasa=function(x,z,y,ya,f){const p=PL;p.busy=.9;(typeof velo==='function'?velo:q=>q())(()=>{placeSafe(x,z,y);p.ya=ya;CAM.yaw=ya;CAM.pit=.12;CAM.man=.8;CAM.d=2.500;p.safe=[p.x,p.y,p.z,p.era];if(f)f()})};
 /* melodías que toca quien pulsa: cada vez, la nota siguiente */

@@ -108,9 +108,14 @@ Dependencias ya instaladas: recharts, lucide-react, @supabase/supabase-js, tailw
 - Qué hay en cada fichero de src/: 02 terreno y caminos, 04 materiales, 06 piezas de construcción, 07 casas, 08 tierra y
   paredes del Tajo, 10 a 12 monumentos (11 hoy, 12 siglo XV), 13 vegetación, 14 gente y caballos, 15 controles, cámara y
   movimiento, 16 sonido, 17 textos (lugares, azulejos, glosario y guía), 18 cuaderno y plano, 19 juegos de ingenio,
-  20 personajes y misiones (tabla MIS), 21 plaza de María Auxiliadora, 22 a 24 casas por dentro, 90 arranque y calidad.
-- Seis casas se visitan por dentro: hoy, el Parador, la sala del Puente Nuevo y la Casa del Rey Moro; en el siglo XV, la torre de
-  la alcazaba, la Casa del Gigante y el palacio de Abomelic. Están en el paseo y en Ronda a tu aire.
+  20 personajes y misiones (tabla MIS), 21 plaza de María Auxiliadora, 22 a 25 casas por dentro, 90 arranque y calidad.
+- Ocho casas se visitan por dentro: hoy, el Parador, la sala del Puente Nuevo, la Casa del Rey Moro y el despacho y la bodega de
+  Pérez-Urruti; en el siglo XV, la torre de la alcazaba, la Casa del Gigante y el palacio de Abomelic. Están en el paseo y en
+  Ronda a tu aire.
+- Bodegas Pérez-Urruti (25-bodegas.js): cerraron hace muchos años. El despacho está donde consta la sede de la sociedad, en María
+  Cabrera 25; la dirección de la bodega no se ha encontrado y está en el borde del mapa más cercano al polígono El Fuerte. La
+  chimenea de verdad está en la calle Montellano. Etiquetas y rótulos, dibujados a partir de dos botellas; los edificios son
+  inventados, y las fechas y cifras salen de fuentes publicadas.
 - Viajeros (AVS en 15-play.js): Constanza, Casilda y Joaquín, con su talla (s) y su modelo en 14-people.js (n1 a n3 hoy,
   pn1 a pn3 en el siglo XV). Bandolero y Astrónoma se abren con azulejos.
 - La plaza de María Auxiliadora no sale del cartel: está medida sobre fotos de la calle y del aire que mandó Joaquín
@@ -120,7 +125,7 @@ Dependencias ya instaladas: recharts, lucide-react, @supabase/supabase-js, tailw
 - 00-data.js (manzanas, casas, calles y suelo) sale de las dos fotos del cartel turístico con juegos/ronda/mapa/hacer.sh.
   Las fotos no están en el repositorio.
 - Pruebas (Python con Playwright): juegos/ronda/pruebas/a_pie.py comprueba que se llega andando a todos los lugares y
-  personajes, historia.py juega las nueve misiones y casas.py entra en las seis casas. Pásalas después de tocar casas, murallas o caminos. Usan
+  personajes, historia.py juega las nueve misiones y casas.py entra en las ocho casas. Pásalas después de tocar casas, murallas o caminos. Usan
   public/ronda/index.html: monta antes el juego con `npm run ronda`.
 - Los nombres del 1 al 34 son los de la guía de la Junta de Andalucía; del 36 al 43, por su posición en el plano. Faltan el
   35, el 42 y el 44, que en la foto no se identifican.
