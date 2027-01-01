@@ -61,6 +61,8 @@ Dependencias ya instaladas: recharts, lucide-react, @supabase/supabase-js, tailw
   mensajes viajan cifrados (AES-GCM, clave derivada del código) por dos
   servidores MQTT públicos a la vez (EMQX y HiveMQ). La voz va directa entre
   navegadores (WebRTC). Enlace de invitación: joaco.org/valdecanas/?sala=CODIGO
+- Versión HD en public/valdecanas-hd/ (joaco.org/valdecanas-hd/): el mismo juego, con las mismas salas, y gráficos
+  nuevos. Solo lleva la página, el service worker y los iconos: los datos son los de public/valdecanas/data/.
 
 ## Batería a compás (juego de batería)
 - Vive en public/bateria/ y se edita a mano: index.html lleva todo el código, sin compilación ni librerías.
