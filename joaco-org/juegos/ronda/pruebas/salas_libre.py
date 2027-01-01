@@ -13,6 +13,9 @@ def ver(n,c,x=''):
     else: mal.append(n); print('  MAL  ',n,x)
 DE="n=>{const p=[...SALA.G.values()].find(p=>p.f.n===n),a=p&&p.a;return a&&{on:a.on,m:a.m,e:a.e,x:a.x,y:a.y,z:a.z,k:a.k,v:a.v,tipo:a.co&&a.co.tipo,U:a.U.length,di:a.di&&a.di[0]}}"
 YO_='({m:PL.mode,e:PL.era,x:PL.x,y:PL.y,z:PL.z,va:AMI.va,as:AMI.as,v:YO?Math.abs(YO.v):0,ya:PL.ya})'
+# qué botones se tapan o se salen: los redondos cuentan como círculos
+TAPA='''()=>{const L=[];for(const q of ['#lugar','#mon','#vel','#avi','#mini','#bPausa','#bMic','#bRad','#hablan','#hacer','#meta','#stick','#bAccion','#bTiempo','#bSalto','#bGas','#bFre','#bHola','#bBaja','#bPo1','#bPo2','#bTraje','#bBoc']){const e=document.querySelector(q),c=getComputedStyle(e),r=e.getBoundingClientRect();if(!e.hidden&&c.display!=='none'&&r.width>4&&r.height>4&&(q!=='#hablan'||e.childNodes.length))L.push([q,r.left,r.top,r.width,r.height,c.borderRadius.includes('50%')])}
+const en=([,X,Y,w,h,o],x,y)=>o?((x-X)/w*2-1)**2+((y-Y)/h*2-1)**2<=1:x>=X&&x<=X+w&&y>=Y&&y<=Y+h,R=[];L.forEach((a,i)=>{if(a[1]<-1||a[2]<-1||a[1]+a[3]>innerWidth+1||a[2]+a[4]>innerHeight+1)R.push(a[0]+' se sale');for(const b of L.slice(i+1)){const[s,g]=a[3]*a[4]<b[3]*b[4]?[a,b]:[b,a];let n=0,m=0;for(let x=s[1]+1;x<s[1]+s[3];x+=2)for(let y=s[2]+1;y<s[2]+s[4];y+=2)if(en(s,x,y)){n++;m+=en(g,x,y)}if(m>n*.02)R.push(s[0]+' con '+g[0]+' '+Math.round(m/n*100)+'%')}});return R}'''
 def lejos(a,b): return ((a['x']-b['x'])**2+(a['z']-b['z'])**2)**.5
 with sync_playwright() as p:
     m=Mesa(p,['Ana','Beto','Cleo'],'libre'); A,B,C=m.P.values(); T=(A,B,C)
@@ -31,10 +34,18 @@ with sync_playwright() as p:
     B.evaluate("HER.quita();AJ.av=PL.av=0;AMI.cambia();0"); C.evaluate("HER.pon();0"); q=C.evaluate(YO_); B.evaluate(JUNTO,[q['x'],q['z'],q['y'],1,0,3,0]); m.paso(1); B.evaluate("HER.pon();HER.cd=[0,0];0"); m.paso(.5); B.evaluate("HER.poder(1);0"); m.paso(.8)
     ver('el baile de Stick se contagia a Turbo, y los dos se ven bailar',C.evaluate('HER.bail>0') and A.evaluate(TJ,'Beto')==4 and A.evaluate(TJ,'Cleo')==4,[C.evaluate('HER.bail'),A.evaluate(TJ,'Beto'),A.evaluate(TJ,'Cleo')]); m.paso(3)
     B.evaluate("HER.cambia();AJ.av=PL.av=1;AMI.cambia();0"); C.evaluate("HER.cambia();0"); m.paso(1); ver('y sin traje, como siempre',A.evaluate(TJ,'Beto') is None and A.evaluate(TJ,'Cleo') is None and not B.evaluate('HER.on'),[A.evaluate(TJ,'Beto'),A.evaluate(TJ,'Cleo')])
+    # con los dedos, en una sala y hablando, los botones no se tapan
+    B.evaluate(JUNTO,B.evaluate("(()=>{const c=COC.find(c=>c.tipo===3&&c.fila);return[c.x,c.z,c.y,c.era,c.ya,1.7,0]})()")); B.evaluate("IN.touch=true;document.body.classList.add('tactil');0"); R=[]
+    for q,pon in (('a pie','0'),('con traje','HER.pon();0'),('en coche',"HER.quita();sube(COC.find(c=>c.tipo===3&&c.fila));0")):
+        B.evaluate(pon); m.paso(.7)
+        for w,h in ((844,390),(844,340),(667,331),(390,664),(375,553),(360,740)): B.set_viewport_size({'width':w,'height':h}); r=B.evaluate("i=>{HABLA.hab=new Set([i]);HABLA.pinta();$('hacer').hidden=YO!=null;return("+TAPA+")()}",A.evaluate('SALA.id')); R+=[[q,w,h,r]] if r else []
+    B.evaluate("baja();IN.touch=false;document.body.classList.remove('tactil');HABLA.hab.clear();HABLA.pinta();0"); B.set_viewport_size({'width':640,'height':360}); ver('los botones no se tapan, en seis pantallas',not R,R); m.paso(.5)
     # en coche
     k=A.evaluate("COC.findIndex(c=>c.tipo===4&&c.fila)"); c=A.evaluate("k=>{const c=COC[k];return[c.x,c.z,c.y,c.era,c.ya,-1.6,0]}",k); A.evaluate(JUNTO,c); m.paso(.4); lab=A.evaluate("Game.near&&Game.near.lab"); A.evaluate("IN.act=1;0"); m.paso(1)
     ver('Ana coge el taxi y los demás la ven dentro',lab=='Subir al taxi' and all((lambda q:q['m']==1 and q['tipo']==4 and q['k']==k)(g.evaluate(DE,'Ana')) and g.evaluate('k=>COC[k].era===0',k) for g in (B,C)),[lab,B.evaluate(DE,'Ana')])
     a=A.evaluate(YO_); b0=B.evaluate(DE,'Ana'); A.evaluate("IN.keys.w=1;0"); m.paso(2.2); mov=B.evaluate(DE,'Ana'); A.evaluate("IN.keys.w=0;IN.keys[' ']=1;0"); m.paso(2.2); A.evaluate("IN.keys[' ']=0;0"); m.paso(.8); a2=A.evaluate(YO_); ver('se ve circular el taxi',lejos(b0,mov)>4 and lejos(B.evaluate(DE,'Ana'),a2)<.4,[lejos(b0,mov),lejos(B.evaluate(DE,'Ana'),a2)])
+    # sin municipales mientras tanto: una multa abre un panel y para el juego
+    A.evaluate("MUN.limpia();AJ.mun=0;0")
     # pasajeros
     for g,l in ((B,1.7),(C,-1.7)):
         q=g.evaluate(DE,'Ana'); g.evaluate(JUNTO,[q['x'],q['z'],q['y'],1,A.evaluate('PL.ya'),l,0]); m.paso(.5); lab=g.evaluate("Game.near&&Game.near.lab"); g.evaluate("IN.act=1;0"); m.paso(1); ver('sube de pasajero: '+('Beto' if g is B else 'Cleo'),lab=='Subir con Ana' and g.evaluate("PL.mode==='copi'&&AMI.va===[...SALA.G.values()].find(p=>p.f.n==='Ana').id"),[lab,g.evaluate(YO_)])
@@ -52,6 +63,7 @@ with sync_playwright() as p:
     m.paso(1); C.evaluate("dispatchEvent(new KeyboardEvent('keydown',{key:'g'}));0"); m.paso(.5); ver('se ve el saludo de Cleo',A.evaluate(DE,'Cleo')['di']=='¡Hola!' and A.evaluate("$('nombres').textContent.includes('¡Hola!')"),[A.evaluate(DE,'Cleo'),A.evaluate("$('nombres').textContent")])
     # empujar un vehículo aparcado
     j=A.evaluate("(()=>{const i=COC.findIndex(c=>c.tipo===2&&!c.fila&&c.era===1),c=COC[i];c.vx=Math.sin(c.ya)*4;c.vz=Math.cos(c.ya)*4;c.sqv=1;return i})()"); m.paso(3); L=[g.evaluate('i=>({x:COC[i].x,z:COC[i].z,o:COC[i].o0.x,mv:!!COC[i].mv})',j) for g in T]; ver('un aparcado empujado se mueve para todos',L[0]['mv'] and abs(L[0]['x']-L[0]['o'])+1>1 and all(lejos(q,L[0])<.1 for q in L),L)
+    A.evaluate("AJ.mun=1;0")
     # municipales de otro
     A.evaluate("sube(COC.find(c=>c.fila&&c.tipo===0));MUN.falta('golpes',1.01);0")
     for _ in range(12):
@@ -67,7 +79,7 @@ with sync_playwright() as p:
     # carrera
     B.evaluate("UI.ve('pausa');0"); clic(B,'sala'); clic(B,'scarrera'); m.paso(1.6); L=[g.evaluate("({j:JUE.j,t:YO&&YO.tipo,x:PL.x,z:PL.z,n:JUE.d&&JUE.d.n,solo:YO&&!insideSolid(PL.era,YO.x,YO.z,YO.y+.05)})") for g in T]; ver('todos a la salida, con el mismo vehículo y separados',all(q['j']=='carrera' and q['t']==L[0]['t'] and q['n']==L[0]['n'] and q['solo'] for q in L) and min(lejos(L[0],L[1]),lejos(L[0],L[2]),lejos(L[1],L[2]))>2.5,L)
     for g in T: g.evaluate("IN.keys.w=1;0")
-    m.paso(1); ver('nadie sale antes de tiempo',all(g.evaluate("JUE.espera()&&Math.abs(YO.v)<.3") for g in T),[g.evaluate('[JUE.espera(),YO.v]') for g in T]); m.paso(5); ver('y salen',sum(g.evaluate("!JUE.espera()&&Math.hypot(PL.vx,PL.vz)>1") for g in T)>=2,[g.evaluate('[YO.v]') for g in T])
+    m.paso(1); ver('nadie sale antes de tiempo',all(g.evaluate("JUE.espera()&&Math.abs(YO.v)<.3") for g in T),[g.evaluate('[JUE.espera(),YO.v]') for g in T]); m.paso(5); M=[g.evaluate("({x:PL.x,z:PL.z,e:JUE.espera()})") for g in T]; ver('y salen',sum(not q['e'] and lejos(q,l)>2.5 for q,l in zip(M,L))>=2,M) # van rectos: pueden haberse parado ya contra una casa
     for g in T: g.evaluate("IN.keys.w=0;0")
     META="()=>{const d=JUE.d;Object.assign(YO,{x:d.x,y:d.y+.1,z:d.z,vx:0,vz:0,v:0});0}"; C.evaluate(META); m.paso(1.2); A.evaluate(META); m.paso(1.2); B.evaluate(META); m.paso(1.6)
     L=[g.evaluate("UI.modal&&UI.p==='res'&&JUE.fin.L.map(q=>q[2]).join()") for g in T]; ver('la llegada es la misma en las tres pantallas',L==['Cleo,Ana,Beto']*3,L)

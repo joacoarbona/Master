@@ -14,8 +14,8 @@ pila de los personajes.
 | Juego | Dónde | Cómo está |
 |---|---|---|
 | Ronda, dos tiempos (paseo y misiones) | joaco.org/ronda | Publicado, con seis casas por dentro (RP1) |
-| Gran Premio de Ronda (karts con salas) | joaco.org/ronda-karts | Publicado. Falta probarlo en un móvil de verdad y con dos dispositivos en la misma sala |
-| Ronda a tu aire (mundo abierto) | joaco.org/ronda-libre | Publicado: RL1 a RL4, superhéroes (RS1) y casas (RP1). Falta lo mismo que en los karts |
+| Gran Premio de Ronda (karts con salas y voz) | joaco.org/ronda-karts | Publicado. Falta probarlo en móviles de verdad y con dos a la vez en una sala |
+| Ronda a tu aire (mundo abierto) | joaco.org/ronda-libre | Publicado: RL1 a RL4, superhéroes (RS1), casas (RP1) y voz en las salas. Falta lo mismo que en los karts |
 
 ## Dónde está cada cosa (juegos/ronda/)
 - `src/`: la ciudad y el paseo. Útiles aquí: 02 terreno (`hAt` altura, `sdAt` distancia al borde del Tajo, PATHS, DECKS),
@@ -28,6 +28,8 @@ pila de los personajes.
 - `sala/30-sala.js`: salas con código. `SALA.crea()`, `.entra(cod)`, `.sale()`, `.di({t:'tipo',…})`, `.en.tipo=(persona,msj)=>…`,
   `.cambia(ficha)`, `.mando()`, `.G` (los demás), `.enlace()`. `SALA.juego` separa los canales; `SALA.prisa=1` durante la partida.
   `di` escribe `i`, `q`, `v` y `h` en cada mensaje: con `t`, son nombres que no puedes usar tú.
+- `sala/31-habla.js`: `HABLA`, micrófono (empieza apagado; tecla B) y altavoz. La voz va directa (WebRTC) o, si a los siete segundos
+  la red no deja, en trozos por la sala. Cada juego pone `#bMic`, `#hablan`, `HABLA.botones()` y `SALA.en.voz`.
 - `karts/`: el Gran Premio, buen modelo para copiar: 54 física, 59 cámara, 60 mandos y ajustes, 61 sonido, 62 red
   (envío diez veces por segundo e interpolación), 64 pantallas, 90 arranque y bucle, `index.html` estilos.
 - `libre/`: el mundo abierto. 50 vehículos (`VEH` hoy, `ANT` siglo XV, `MOD` modelos, `pintaCoche`, `sienta`), 51 conducir
@@ -65,18 +67,18 @@ pila de los personajes.
 
 ## Probar (en juegos/ronda/pruebas, con `CHROME=/usr/bin/google-chrome` y después de montar)
 - `karts.py rivales | copa | vista CIRCUITO n | cenital X Y ANCHO ÉPOCA`: simulación, campeonato entero y fotos. La cenital sale
-  con cuadrícula del plano y sirve para situar cosas; con `JUEGO=ronda-libre` funciona en el juego nuevo.
-- `salas_karts.py` y `salas_libre.py`: tres personas en una sala con un servidor de mentira (19 de 19 y 37 de 37). `salas.py` es la
-  base de las dos.
+  con cuadrícula del plano y sirve para situar cosas; con `JUEGO=ronda-libre`, en el juego nuevo.
+- Sobre `salas.py`, tres personas con un servidor de mentira: `salas_karts.py` (19 de 19), `salas_libre.py` (38 de 38; mira también que
+  ningún botón tape a otro) y `salas_voz.py libre | karts`, con micrófono (27 de 27 y 29 de 29).
 - `a_pie.py` (41 de 41 hoy, 29 de 29 en el siglo XV): pásala si tocas `src/`. `casas.py [casa]`: entra andando y mira o toca todo (12 de
   12; con `JUEGO=ronda`, en el paseo).
 - `heroes.py [vuelo | hazanas id,id | azar]`: un robot se pone cada traje, vuela quince minutos al azar sin meterse en nada, usa los
   poderes, hace las seis hazañas con los tres y aprieta dos mil teclas al azar (34 de 34).
 - `libre.py encargos [id,id] | conduce | tajo | persecucion | pantallas | foto X Y RUMBO ÉPOCA TIPO`: un robot hace los diez encargos
-  (13 de 13); sube y baja de todo, conduce diez minutos y cambia de siglo en marcha (10 de 10; una de cada cuatro o cinco veces falla
-  por una grúa: repítela); se lanza contra el borde del Tajo desde todos los puntos (4 de 4); huye de los municipales y se deja coger
-  (7 de 7); mira que ningún panel quede cortado en 22 tamaños de pantalla (23 de 23); foto del juego en un sitio.
-- El navegador de la nube no tiene WebGL2: allí solo se comprueba que la página responde.
+  (13 de 13); sube y baja de todo, arranca cuesta arriba, conduce diez minutos y cambia de siglo en marcha (11 de 11); se lanza contra
+  el borde del Tajo desde todos los puntos (4 de 4); huye de los municipales y se deja coger (7 de 7); mira que ningún panel quede
+  cortado en 22 tamaños de pantalla (23 de 23); foto del juego en un sitio.
+- El navegador de la nube no tiene WebGL2: allí solo se ve que la página responde.
 
 ## Publicar
 1. `npm run ronda` y `npm run build` en joaco-org. 2. Rama desde origin/main, PR por la API y squash. 3. Esperar el
@@ -108,7 +110,7 @@ noche, cinco; la hora se puede fijar.
 
 ### RL4 · Salas — hecho
 Hasta ocho. Cada cual manda su sitio, su vehículo y los municipales que le siguen; el tráfico, la gente, los encargos y las hazañas
-son de cada uno. De pasajero (`PL.mode==='copi'`) vas donde vaya quien conduce. Se saluda con frases fijas: no hay chat. Pillapilla de
+son de cada uno. De pasajero (`PL.mode==='copi'`) vas donde vaya quien conduce. Hay voz y saludos fijos, no chat. Pillapilla de
 tres minutos: comprueba el alcance quien la lleva. Carrera: el mismo vehículo para todos. El final lo da quien manda en la sala.
 
 ### RS1 · Superhéroes sobre el Tajo — hecho

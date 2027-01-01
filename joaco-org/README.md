@@ -136,9 +136,11 @@ Dependencias ya instaladas: recharts, lucide-react, @supabase/supabase-js, tailw
 - Salas (juegos/ronda/sala/30-sala.js): hasta ocho personas con un código de seis caracteres o el enlace ?sala=CODIGO. Los
   mensajes van cifrados con el código por dos servidores MQTT públicos y no se guarda nada. Quien manda en la sala mueve a los
   pilotos del juego; cada persona decide si le han dado. En los artefactos de Claude no hay salas (bloquean la conexión).
+- Voz (juegos/ronda/sala/31-habla.js), aquí y en Ronda a tu aire: micrófono, que empieza apagado, y altavoz. Va directa de un
+  dispositivo a otro (WebRTC) y, si la red no deja, por la propia sala con calidad de teléfono. No se graba.
 - Ajustes, copas, tiempos y la sombra del contrarreloj se guardan en localStorage (clave ronda-karts).
 - Lo que comparten los juegos de coches está en juegos/ronda/comun/ (calles, taller de vehículos, chispas, música y cambio de siglo).
-- Pruebas, en juegos/ronda/pruebas/: karts.py (rivales, campeonato y fotos) y salas_karts.py (tres personas en una sala).
+- Pruebas, en juegos/ronda/pruebas/: karts.py (rivales, campeonato y fotos), salas_karts.py (tres personas en una sala) y salas_voz.py (hablando).
 - Notas para seguir en otra conversación y bloques pendientes: juegos/ronda/CLAUDE.md.
 
 ## Ronda a tu aire (mundo abierto, juego 3D)
@@ -150,7 +152,7 @@ Dependencias ya instaladas: recharts, lucide-react, @supabase/supabase-js, tailw
 - Constanza, Casilda y Joaquín tienen traje de superhéroe (Stick, Sol y Turbo): vuelan, cada uno con dos poderes, y hay seis
   hazañas contra el reloj, tres de hoy y tres del siglo XV, con medallas.
 - Salas para ocho con código o enlace ?sala=CODIGO, con el mismo sistema que los karts: verse por la ciudad, ir de pasajero,
-  saludar, jugar al pillapilla y echar carreras.
+  hablar, saludar, jugar al pillapilla y echar carreras.
 - Lo propio está en juegos/ronda/libre/ (qué hay en cada fichero: juegos/ronda/CLAUDE.md).
   public/ronda-libre/index.html NO se edita a mano: se monta con `npm run ronda`.
 - Ajustes y partida en localStorage (claves ronda-libre y ronda-libre-fotos). Pruebas, en juegos/ronda/pruebas/: libre.py,

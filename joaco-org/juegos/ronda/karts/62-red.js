@@ -2,7 +2,7 @@
 const RED={t:0,DEM:150,serie:null,on:false,ult:null,r2:v=>Math.round(v*100)/100,
   cfg:{cir:'puentes',rit:1,bots:1,gp:0},// la elige quien manda
   ficha(){return{n:limpia(AJ.nombre,14)||PIL[AJ.pil].n,p:AJ.pil,k:AJ.tipo,c:AJ.col}},
-  ini(){SALA.juego='karts';const E=SALA.en;E.cambio=()=>PAN.salaCambia();E.nota=t=>PAN.nota(t);E.viene=p=>{PAN.nota(p.f.n+' ha entrado en la sala');if(SALA.mando())this.diCfg()};E.va=p=>{PAN.nota((p.f.n||'Alguien')+' ha salido de la sala');this.huerfanos(p.id)};
+  ini(){SALA.juego='karts';const E=SALA.en;E.cambio=()=>PAN.salaCambia();E.nota=t=>PAN.nota(t);E.voz=()=>{PAN.salaCambia();if(!$('pausa').hidden)PAN.pausaPinta()};E.viene=p=>{PAN.nota(p.f.n+' ha entrado en la sala');if(SALA.mando())this.diCfg()};E.va=p=>{PAN.nota((p.f.n||'Alguien')+' ha salido de la sala');this.huerfanos(p.id)};
     E.cfg=(p,o)=>{if(p.id!==SALA.jefe())return;if(CIR.some(c=>c.id===o.c.cir))this.cfg={cir:o.c.cir,rit:clamp(o.c.rit|0,0,2),bots:o.c.bots?1:0,gp:o.c.gp?1:0};this.marcha=!!o.m;PAN.salaCambia()};
     E.sal=(p,o)=>{if(p.id===SALA.jefe())this.empieza(o)};E.e=(p,o)=>this.estado(p,o);E.ob=(p,o)=>this.objeto(p,o);E.gp=(p,o)=>this.golpeado(p,o);
     E.me=(p,o)=>{const k=this.suyo(p,o.k);if(k&&!k.fin){k.fin=+o.f||CAR.reloj;PAN.nota(k.nom+' cruza la meta');this.mira()}};E.tab=(p,o)=>{if(p.id===SALA.jefe()&&this.on)this.tabla(o.K)};E.lob=(p)=>{if(p.id===SALA.jefe()&&this.on)PAN.vuelveSala()}},
