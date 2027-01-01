@@ -24,6 +24,13 @@ with sync_playwright() as p:
     # a pie
     x0=B.evaluate(YO_); B.evaluate("CAM.yaw=Math.PI;IN.keys.w=1;0"); m.paso(1.6); B.evaluate("IN.keys.w=0;0"); m.paso(1); b=B.evaluate(YO_); ver('se ve andar a Beto',lejos(x0,b)>4 and all(lejos(g.evaluate(DE,'Beto'),b)<.4 for g in (A,C)),[lejos(x0,b),[lejos(g.evaluate(DE,'Beto'),b) for g in (A,C)]])
     ver('se dibujan',A.evaluate("(()=>{tick(.02,33,true);const k=AVS[1].now[0];return PM[k].m.count>=1&&$('nombres').children.length>=1})()"),A.evaluate("Object.keys(PM).map(k=>[k,PM[k].m.count])"))
+    # con el traje de héroe
+    TJ="n=>{const a=[...SALA.G.values()].find(p=>p.f.n===n).a;return a.tj?a.tj[3]:null}"
+    B.evaluate("HER.pon();IN.jp=1;IN.jumpHeld=true;0"); m.paso(1.6); B.evaluate("IN.jumpHeld=false;IN.keys.w=1;0"); m.paso(1.2); B.evaluate("IN.keys.w=0;0"); m.paso(1); b=B.evaluate(YO_)
+    ver('se ve volar a Beto con su traje',b['m']=='glide' and b['y']>x0['y']+8 and all(g.evaluate(TJ,'Beto')==1 and lejos(g.evaluate(DE,'Beto'),b)<.6 for g in (A,C)) and A.evaluate("(()=>{tick(.02,33,true);return PM.sn2.m.count>=1&&PM[AVS[1].now[0]].m.count===0})()"),[b,A.evaluate(TJ,'Beto'),A.evaluate("Object.keys(PM).map(k=>[k,PM[k].m.count])")])
+    B.evaluate("HER.quita();AJ.av=PL.av=0;AMI.cambia();0"); C.evaluate("HER.pon();0"); q=C.evaluate(YO_); B.evaluate(JUNTO,[q['x'],q['z'],q['y'],1,0,3,0]); m.paso(1); B.evaluate("HER.pon();HER.cd=[0,0];0"); m.paso(.5); B.evaluate("HER.poder(1);0"); m.paso(.8)
+    ver('el baile de Stick se contagia a Turbo, y los dos se ven bailar',C.evaluate('HER.bail>0') and A.evaluate(TJ,'Beto')==4 and A.evaluate(TJ,'Cleo')==4,[C.evaluate('HER.bail'),A.evaluate(TJ,'Beto'),A.evaluate(TJ,'Cleo')]); m.paso(3)
+    B.evaluate("HER.cambia();AJ.av=PL.av=1;AMI.cambia();0"); C.evaluate("HER.cambia();0"); m.paso(1); ver('y sin traje, como siempre',A.evaluate(TJ,'Beto') is None and A.evaluate(TJ,'Cleo') is None and not B.evaluate('HER.on'),[A.evaluate(TJ,'Beto'),A.evaluate(TJ,'Cleo')])
     # en coche
     k=A.evaluate("COC.findIndex(c=>c.tipo===4&&c.fila)"); c=A.evaluate("k=>{const c=COC[k];return[c.x,c.z,c.y,c.era,c.ya,-1.6,0]}",k); A.evaluate(JUNTO,c); m.paso(.4); lab=A.evaluate("Game.near&&Game.near.lab"); A.evaluate("IN.act=1;0"); m.paso(1)
     ver('Ana coge el taxi y los demás la ven dentro',lab=='Subir al taxi' and all((lambda q:q['m']==1 and q['tipo']==4 and q['k']==k)(g.evaluate(DE,'Ana')) and g.evaluate('k=>COC[k].era===0',k) for g in (B,C)),[lab,B.evaluate(DE,'Ana')])

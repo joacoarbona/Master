@@ -11,7 +11,7 @@ const HAZANAS=[
   B:[[1325,1139,91.5],[1194,1131,92.9],[1162,1167,95],['alcazaba'],[1114,1044,100.9],[1010,1038.5,99.5],[935,978.5,89.4],[783,874,71.4],[864.5,1007.3,105.4],[883.9,1066.2,127.7]]},
  {id:'agua',tipo:'agua',n:'Agua para la medina',e:2,ico:'agua',p:[806,898],s:[770,880,84],oro:[82,84,66],pla:[118,122,94],x:'Tres depósitos de la medina están secos. Llena el cántaro rozando el río y viértelo arriba. Si chocas, se derrama y pierdes tres segundos.',f:'Tres depósitos llenos. Ya se oyen las fuentes.',
   D:[[803,893,'La Puerta del Puente'],[862.2,1089.3,'La fuente de la mezquita',1],[842.6,1191.5,'La alberca de Abomelic',1]]},
- {id:'halcon',tipo:'halcon',n:'Carrera con el halcón',e:2,ico:'halcon',p:[1098,1104],s:[1140,1078,118],oro:[0,0,0],pla:[0,0,0],x:'El halcón del gobernador nunca ha perdido. Síguelo por los aros, entre murallas y alminares, hasta el mirador de Abomelic. Si llegas antes que él, oro.',f:'Hasta el halcón se ha quedado mirando.',
+ {id:'halcon',tipo:'halcon',n:'Carrera con el halcón',e:2,ico:'halcon',p:[1098,1072],s:[1140,1078,118],oro:[0,0,0],pla:[0,0,0],x:'El halcón del gobernador nunca ha perdido. Síguelo por los aros, entre murallas y alminares, hasta el mirador de Abomelic. Si llegas antes que él, oro.',f:'Hasta el halcón se ha quedado mirando.',
   A:[[1100,1052,108,5],[1052,1056,107,5],[1012,1040,107,5],[975,1012,102,5],[935,982,97,5],[893,972,98,5],[850,997,110,5],[868,1040,122,5],[868,1062,127,5],[846,1090,122,5],[806,1068,118,5],[780,1022,114,5],[768,968,106,5],[781,905,90,5],[745,915,92,5],[712,950,106,5],[700,1000,112,5],[706,1050,114,5],[728,1100,116,5],[766,1140,118,5],[806,1172,118,5],[843.5,1207,110,5]]}];
 /* ───── piezas que se ven: aro, flecha, gatito, cesto, globo, hoguera, cántaro, depósito, halcón y la peana de la calle ───── */
 /* lo que lleva marca 1 al modelarlo toma el color de cada copia; br, cuánto brilla */
@@ -55,10 +55,10 @@ const HAZ={a:null,fin:null,G:[],lu:0,
     BLANCOS.H=()=>this.a&&this.a.f===1&&this.a.d.tipo==='globos'?this.a.L.filter(b=>!b.fuera&&!(b.ex>0)):[];HER.golpe=v=>this.golpe(v)},
   /* ─── empezar y dejarlo ─── */
   empieza(d){if(!HER.hay()||JUE.j){AU.sfx('no');return}if(UI.modal)UI.cierra();AU.sfx('ok');PL.busy=1;velo(()=>this.coloca(d))},
-  coloca(d){const p=PL;this.deja();this.apaga();ENC.deja();DEST.quita();if(AMI.va)AMI.baja();if(YO)baja();if(p.mode==='ride')apea();MUN.limpia();if(p.era!==d.e||SIGLO.e!==d.e){p.era=d.e;SIGLO.pon(d.e)}HER.mon=HER.bo=null;HER.bail=0;p.mode='pie';if(!HER.on)HER.pon();placeSafe(d.s.x,d.s.z,d.s.y);p.mode='glide';p.on=false;p.ya=CAM.yaw=d.ya;CAM.pit=.2;CAM.man=0;CAM.d=5;HER.vf=HER.vy=HER.yr=HER.k=HER.ln=HER.ba=0;HER.cd=[0,0];CINTA.H.length=0;if(!d.B&&AJ.dia!=='noche'&&(DIA.h<7.5||DIA.h>19))DIA.pon(10);$('toast').classList.remove('on');const a=this.a={d,f:0,c:3.7,cu:-1,t:0,i:0,n:0,k:-1,ox:p.x,oy:p.y+.9,oz:p.z};if(this['e_'+d.tipo])this['e_'+d.tipo](a,d);UI.estado()},
+  coloca(d){const p=PL;this.deja();this.apaga();ENC.deja();DEST.quita();if(AMI.va)AMI.baja();if(YO)baja();if(p.mode==='ride')apea();MUN.limpia();if(p.era!==d.e||SIGLO.e!==d.e){p.era=d.e;SIGLO.pon(d.e)}HER.mon=HER.bo=null;HER.bail=0;p.mode='pie';if(!HER.on)HER.pon();placeSafe(d.s.x,d.s.z,d.s.y);p.mode='glide';p.on=false;p.ya=CAM.yaw=d.ya;CAM.pit=.2;CAM.man=0;CAM.d=5;HER.vf=HER.vy=HER.yr=HER.k=HER.ln=HER.ba=0;HER.cd=[0,0];CINTA.H.length=0;if(!d.B&&AJ.dia!=='noche'&&(DIA.h<7.5||DIA.h>19))DIA.pon(10);$('toast').classList.remove('on');const a=this.a={d,av:p.av,f:0,c:3.7,cu:-1,t:0,i:0,n:0,k:-1,ox:p.x,oy:p.y+.9,oz:p.z};if(this['e_'+d.tipo])this['e_'+d.tipo](a,d);UI.estado()},
   deja(){const a=this.a;if(!a)return;this.a=null;HER.qu=0;HER.asis=null;this.G=[];$('cuenta').hidden=true;if(a.d.B)this.apaga()},
   /* hogueras apagadas, y la hora que manden los ajustes */
-  apaga(){this.lu=0;for(const d of HAZANAS)if(d.B)for(const b of d.B){b.l[4]=0;b.q.on=b.suya?b.an||0:0}if(this.tea)this.tea.on=0;if(this.ho){this.ho=0;DIA.ajusta()}},
+  apaga(){this.lu=0;if(!this.ho)return;for(const d of HAZANAS)if(d.B)for(const b of d.B){b.l[4]=0;b.q.on=b.suya?b.an||0:0}this.tea.on=0;this.ho=0;DIA.ajusta()},
   cuenta(n){const e=$('cuenta');e.hidden=false;e.textContent=n||'¡Ya!';e.className='';void e.offsetWidth;e.className=n?'on':'on ya';if(AU.cx)AU.tone(n?523:1047,AU.cx.currentTime,n?.16:.5,.12,'triangle')},
   paso(dt){const a=this.a;if(!a){if(this.lu>0&&(this.lu-=dt)<=0)this.apaga();return}const p=PL,d=a.d;if(!HER.on||p.era!==d.e){this.deja();return}HER.qu=a.f!==1?1:0;
     if(a.f===0){a.c-=dt;const n=a.c>3?-1:Math.max(0,Math.ceil(a.c));if(n!==a.cu){a.cu=n;if(n>=0)this.cuenta(n)}if(a.c<=0){a.f=1;a.c=1;HER.qu=0}else return}
@@ -66,7 +66,7 @@ const HAZ={a:null,fin:null,G:[],lu:0,
     if(a.f===2){a.fe-=dt;if(a.fe<=0){this.a=null;HER.qu=0;this.G=[];if(d.B)this.lu=25;UI.ve('premio')}return}
     a.t+=dt;const x=p.x,y=p.y+.9,z=p.z;this[d.tipo](a,d,dt,x,y,z);a.ox=x;a.oy=y;a.oz=z;HER.asis=a.f===1?this.blanco(a):null},
   gana(){const a=this.a,d=a.d,p=PL,i=p.av;a.f=2;a.fe=2.1;a.t=Math.round(a.t*100)/100;$('cuenta').hidden=true;HER.qu=1;HER.asis=null;HER.mon=null;if(p.mode==='glide')HER.bail=2.1;AU.sfx('star');for(let k=0;k<34;k++)CHI.echa(p.x+RN(2),p.y+2.2,p.z+RN(2),RN(3.6),3+Math.random()*4,RN(3.6),['#ffcf1a','#ffffff',...HER.D().est2][k%(2+HER.D().est2.length)],.18,1.8,2);UI.toast('¡Conseguido!',d.f,4200);
-    const q=AJ.haz[d.id]||(AJ.haz[d.id]={m:0,t:[0,0,0]}),m=this.med(d,i,a.t),an=q.t[i],g=Math.max(0,MONEDAS[m]-MONEDAS[q.m]);this.fin={d,m,t:a.t,i,an,rec:!an||a.t<an,g,todo:0};if(!an||a.t<an)q.t[i]=a.t;if(m>q.m)q.m=m;if(g)MON.suma(g);if(this.oros()===HAZANAS.length&&!AJ.vis.oro){AJ.vis.oro=1;this.fin.todo=1}guarda()},
+    const q=AJ.haz[d.id]||(AJ.haz[d.id]={m:0,t:[0,0,0]}),m=this.med(d,i,a.t),an=q.t[i],g=Math.max(0,MONEDAS[m]-MONEDAS[q.m]);AJ.vis.hz=1;this.fin={d,m,t:a.t,i,an,rec:!an||a.t<an,g,todo:0};if(!an||a.t<an)q.t[i]=a.t;if(m>q.m)q.m=m;if(g)MON.suma(g);if(this.oros()===HAZANAS.length&&!AJ.vis.oro){AJ.vis.oro=1;this.fin.todo=1}guarda()},
   golpe(v){const a=this.a;if(!a||a.f!==1||a.d.tipo!=='agua'||!a.ll||v<13||a.t<(a.go||0))return;a.t+=3;a.go=a.t+4;AU.sfx('splash');estallido(PL.x,PL.y+.6,PL.z,['#5fb7cf','#dff1ff'],18,5,.20);UI.toast('¡Se derrama!','Tres segundos más. Con calma en las esquinas.',2200)},
   /* a dónde toca ir: para la flecha, y para que el vuelo ayude un poco */
   blanco(a){const d=a.d,p=PL;let b=null,m=1e9;const cerca=(L,f)=>{for(const q of L)if(f(q)){const v=dist2(q.x,q.z,p.x,p.z)+Math.abs(q.y-p.y)*.8;if(v<m){m=v;b=q}}return b};
@@ -110,7 +110,9 @@ const HAZ={a:null,fin:null,G:[],lu:0,
   pines(){return HAZANAS.map(d=>{const q=this.nota(d);return{ico:d.ico,x:d.g.x,z:d.g.z,y:d.g.y,e:d.e,n:d.n,sub:'Hazaña'+(d.e===2?' · siglo XV':'')+(q.m?' · '+['','bronce','plata','oro'][q.m]:''),punto:1,he:q.m===3,hz:d.id}})},
   /* ─── dibujo ─── */
   pinta(dt){PZ.ini2();const a=this.a,p=PL,T=UN.uT.value,s=AVS[p.av].s||1;if(this.G.length)FIJ.pinta(dt,this.G);
-    if(!a){if(Game.on&&!ENC.a&&!JUE.j)for(const d of HAZANAS){const g=d.g;if(d.e!==p.era)continue;const l=dist2(g.x,g.z,p.x,p.z);if(l>170)continue;PZ.pon('peana',g.x,g.y,g.z,0,T*.4,0,1,d.e===2?'#7d4a16':'#0b4fa0');SEN.pon(d.ico,g.x,g.y+2.55,g.z,1.05,DEST.d&&DEST.d.n===d.n?2:this.nota(d).m===3?1:d.e===2?3:0)}PZ.fin();return}
+    if(!a){if(Game.on&&!ENC.a&&!JUE.j)for(const d of HAZANAS){const g=d.g;if(d.e!==p.era)continue;const l=dist2(g.x,g.z,p.x,p.z);if(l>170)continue;PZ.pon('peana',g.x,g.y,g.z,0,T*.4,0,1,d.e===2?'#7d4a16':'#0b4fa0');SEN.pon(d.ico,g.x,g.y+2.55,g.z,1.05,DEST.d&&DEST.d.n===d.n?2:this.nota(d).m===3?1:d.e===2?3:0)}
+      // volando no hay camino en el suelo: la flecha lleva a donde hayas elegido en el plano
+      const g=DEST.d;if(g&&HER.on&&p.mode==='glide'&&!HER.bo&&g.e===p.era&&dist2(g.x,g.z,p.x,p.z)>9)PZ.apunta(p.x,p.y+2.55*s+Math.sin(T*5)*.06,p.z,g.x-p.x,(g.y??p.y)-p.y,g.z-p.z,.62);PZ.fin();return}
     const d=a.d,b=a.f===1?this.blanco(a):null;
     if(b&&!HER.bo){const x=b.x-p.x,y=b.y-p.y-2.6*s,z=b.z-p.z,l=Math.hypot(x,z);if(Math.hypot(l,y)>7)PZ.apunta(p.x,p.y+2.55*s+Math.sin(T*5)*.06,p.z,x,y,z,.62)}
     if(d.R)for(let k=0;k<4&&a.i+k<d.R.length;k++){const q=d.R[a.i+k];PZ.pon('aro',q.x,q.y,q.z,-q.pi,q.ya,k?0:T*.7,q.r*(k?1:1+.025*Math.sin(T*6)),k?'#5fb0ff':'#ffcf1a',k?.25:.95)}

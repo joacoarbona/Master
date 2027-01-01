@@ -1,5 +1,5 @@
 """Superhéroes: un robot se pone cada traje, vuela con los mandos, usa los poderes y hace las seis hazañas.
-   python3 heroes.py [vuelo | hazanas [id,id]]"""
+   python3 heroes.py [vuelo | hazanas [id,id] | azar]"""
 from banco import *
 URL='file://'+str(AQUI.parents[2]/'public/ronda-libre/index.html')
 JS='''window.velo=velo=f=>f();
@@ -55,5 +55,11 @@ def f(pg):
             ver('todo queda guardado, y con los seis oros la estela es dorada',r['haz']==6 and r['tiempos'] and r['oro'] and r['mon']>=240,r)
             r=pg.evaluate("""()=>{const o={};AJ.av=PL.av=0;HAZ.empieza(HAZ.de('almenaras'));T(130);o.va=HAZ.a.f;T(480);o.apagada=!!HAZ.a.ap;const b=HAZ.blanco(HAZ.a);PL.x=b.x;PL.z=b.z;PL.y=b.y-.9;T(2);o.otra=!HAZ.a.ap;UI.open();o.pausa=UI.h_pausa().includes('dejahaz');UI.toca({target:{closest:()=>({dataset:{f:'dejahaz'}})}});o.fuera=!HAZ.a;o.fuegos=HAZ.de('almenaras').B.filter(b=>b.q.on).length;return o}""")
             ver('la antorcha se apaga, se vuelve a encender y la hazaña se puede dejar',r['va']==1 and r['apagada'] and r['otra'] and r['pausa'] and r['fuera'] and r['fuegos']==0,r)
+    if que in('','azar'):
+        # teclas, mandos y botones de los menús al tuntún: nada debe romperse
+        r=pg.evaluate("""n=>{const R=RNG(+new Date%1e5),o=[],p=PL,K=['v','1','2','q','e','p','h','g','m',' ','Escape','Enter','ArrowDown','ArrowRight','r','f','v','1','2','e'],C={};let er=0;const ay=(q,f)=>{try{f()}catch(e){er++;if(o.length<4)o.push(q+': '+e.message+' '+(e.stack||'').split('\\n').slice(1,3).join(' < ').slice(0,260))}},paso=()=>ay('tick',()=>tick(1/30,33,false));
+         for(let s=0;s<n;s++){const k=K[R()*K.length|0];ay('tecla '+k,()=>dispatchEvent(new KeyboardEvent('keydown',{key:k})));for(let i=0;i<1+R()*6;i++)paso();ay('tecla '+k,()=>dispatchEvent(new KeyboardEvent('keyup',{key:k})));if(UI.modal&&R()<.5){const B=[...document.querySelectorAll('#menu button')].filter(b=>!b.disabled&&!/screa|sentra|sinvita|svoy|borra/.test(b.dataset.f||'')),b=B[R()*B.length|0];if(b)ay('botón '+(b.dataset.f||b.textContent.slice(0,12)),()=>b.click())}
+          mandos({w:R()<.7,a:R()<.2,d:R()<.2,s:R()<.3,x:R()<.1});for(let i=0;i<R()*20;i++)paso();const m=HAZ.a?'hazaña':HER.on?'traje':'sin traje';C[m]=(C[m]||0)+1;if(p.x!==p.x||p.y!==p.y){o.push('posición perdida');er++;break}}mandos();if(UI.modal)UI.cierra();return{er,o,C}}""",2000)
+        ver('dos mil teclas y botones al azar sin un solo fallo',r['er']==0,r)
     ver('sin errores',not err,err[:3]); print(ok,'de',ok+len(mal))
 session(f,320,200,url=URL)

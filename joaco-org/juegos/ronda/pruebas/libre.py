@@ -56,7 +56,7 @@ def conduce(a):
         ver('sin errores',not err,err[:3]); print(ok,'de',ok+len(mal))
     session(f,320,200,url=URL)
 # el mismo robot, haciendo encargos: habla, sube, sigue la estela, para, toca la bocina, cambia de siglo y hace fotos
-RECADO='''window.HAZ=(id,max,foto)=>{const d=ENCARGOS.find(q=>q.id===id),o=ENC.sitioDe(d),R={id,t:0,pasos:0,siglos:0,bocina:0,fotos:0,errores:[]};ROB.on=false;ROB.gruas=[];if(YO)baja();if(PL.mode==='ride')apea();anda(.2);PL.era=d.e;SIGLO.pon(d.e);if(SIGLO.on)throw 1;
+RECADO='''window.CUMPLE=(id,max,foto)=>{const d=ENCARGOS.find(q=>q.id===id),o=ENC.sitioDe(d),R={id,t:0,pasos:0,siglos:0,bocina:0,fotos:0,errores:[]};ROB.on=false;ROB.gruas=[];if(YO)baja();if(PL.mode==='ride')apea();anda(.2);PL.era=d.e;SIGLO.pon(d.e);if(SIGLO.on)throw 1;
   const y=o.g.ya;let ok=0;for(const a of[0,.7,-.7,1.4,-1.4]){const x=o.g.x+Math.sin(y+a)*2,z=o.g.z+Math.cos(y+a)*2,g=groundY(d.e,x,z,o.g.y+.6,.6);if(!insideSolid(d.e,x,z,g+.05)){placeSafe(x,z,g);ok=1;break}}anda(.5);const lab=Game.near&&Game.near.lab;if(!/^Hablar/.test(lab||''))return{...R,mal:'no se puede hablar: '+lab+' '+ok};IN.act=1;anda(.1);if(UI.p!=='encargo'||!UI.modal)return{...R,mal:'no sale el encargo'};document.querySelector('[data-f=empieza]').click();anda(.2);
   let ux=1e9,uz=0,rod=0,rl=1;const m0=AJ.mon,suelta=()=>{IN.keys.w=IN.keys.Shift=0;ROB.on=false;ROB.fin=undefined},sigue=(r=0)=>{ // a pie o a caballo: camina por la estela
      const P=DEST.P;if(!P.length)return;let b=1e9,i0=0;for(let i=0;i<Math.min(P.length,30);i++){const q=dist2(...P[i],PL.x,PL.z);if(q<b){b=q;i0=i}}let j=i0,l=0;const v=PL.mode==='ride'?5:2.6;while(j<P.length-1&&l<v){l+=dist2(...P[j],...P[j+1]);j++}CAM.yaw=Math.atan2(P[j][0]-PL.x,P[j][1]-PL.z);
@@ -77,7 +77,7 @@ def encargos(a):
     def f(pg):
         err=[]; pg.on('pageerror',lambda e:err.append(str(e)[:300])); entra(pg); pg.evaluate(RECADO); L=ids or pg.evaluate('ENCARGOS.map(d=>d.id)')
         for i in L:
-            r=pg.evaluate('([i])=>HAZ(i,700)',[i]); ver(i,r.get('hecho') and r.get('panel')=='hecho',r)
+            r=pg.evaluate('([i])=>CUMPLE(i,700)',[i]); ver(i,r.get('hecho') and r.get('panel')=='hecho',r)
         t=pg.evaluate("({hechos:ENC.hechos(),mon:AJ.mon,oro:AJ.com.includes(PINTURAS.length-1),fotos:Object.keys(FOTO.A).length})"); print('      ',t)
         if not ids:
             ver('los diez, con la pintura dorada',t['hechos']==10 and t['oro'],t)
@@ -133,7 +133,8 @@ def foto(a):
 TAM=[(390,664),(375,553),(360,640),(360,740),(390,844),(430,932),(768,1024),(568,320),(667,331),(812,325),(844,340),(896,364),(667,375),(740,360),(844,390),(932,430),(1024,768),(1180,820),(1100,620),(1366,650),(1440,900),(1920,1080)]
 PANEL={'portada':"SOLO();UI.codP='';UI.ve('portada')",'enlace':"UI.codP='ABC234';UI.ve('portada')",'con amigos':"UI.codP='';UI.ve('sala')",'sala':"CINCO();UI.ve('sala')",'ayuda':"UI.ve('ayuda')",'ajustes':"UI.ve('ajustes')",
  'pausa':"SOLO();AJ.mon=1245;UI.ve('pausa')",'pausa en sala':"CINCO();UI.ve('pausa')",'sala, jugando':"UI.ve('sala')",'resultado':"JUE.fin={j:'carrera',n:'Santa María la Mayor',L:[['f0',61,'Joaquín'],['00',66,'Casilda'],['f1',70,'Constanza'],['f2',null,'Juan'],['f3',null,'Pilar']]};UI.ve('res')",
- 'plano':"UI.ve('mapa')",'álbum':"UI.ve('album')",'multa':"MUN.mu={e:2,q:'golpes',pide:20,paga:20,v:60};UI.ve('multa')",'encargo':"SOLO();ENC.of=ENCARGOS[7];UI.ve('encargo')",'sin tiempo':"UI.ve('falla')",'hecho':"ENC.fin={d:ENCARGOS[0],pa:40,pr:12,t:90,rec:true,cae:1,gol:0,ya:true};UI.ve('hecho')",'taller':"TALLER.c=COC[0];TALLER.sel=-1;TALLER.de=TALLER.c0=COC[0].col;UI.ve('garaje')"}
+ 'plano':"UI.ve('mapa')",'álbum':"UI.ve('album')",'multa':"MUN.mu={e:2,q:'golpes',pide:20,paga:20,v:60};UI.ve('multa')",'encargo':"SOLO();ENC.of=ENCARGOS[7];UI.ve('encargo')",'sin tiempo':"UI.ve('falla')",'hecho':"ENC.fin={d:ENCARGOS[0],pa:40,pr:12,t:90,rec:true,cae:1,gol:0,ya:true};UI.ve('hecho')",'taller':"TALLER.c=COC[0];TALLER.sel=-1;TALLER.de=TALLER.c0=COC[0].col;UI.ve('garaje')",
+ 'hazañas':"SOLO();AJ.haz={aros:{m:3,t:[42.1,51,0]},gatos:{m:2,t:[0,88,0]}};UI.ve('hazanas')",'hazaña':"AJ.av=PL.av=0;UI.hz(HAZANAS[4])",'hazaña, sin traje':"AJ.av=PL.av=4;UI.hz(HAZANAS[0],1)",'premio':"AJ.av=PL.av=1;HAZ.fin={d:HAZANAS[5],m:2,t:71.34,i:1,an:80,rec:true,g:10,todo:0};UI.ve('premio')",'pausa en una hazaña':"HAZ.a={d:HAZANAS[0],f:1,i:0,t:3};UI.ve('pausa');HAZ.a=null"}
 MIDE='''()=>{const p=document.querySelector('#menu .pan'),r=p.getBoundingClientRect(),o=[];if(p.scrollHeight-p.clientHeight>1)o.push('sobran '+(p.scrollHeight-p.clientHeight)+' px');if(r.top<0||r.bottom>innerHeight+1||r.left<0||r.right>innerWidth+1)o.push('panel fuera');
  for(const b of p.querySelectorAll('button,a,input')){const q=b.getBoundingClientRect(),t=(b.textContent||b.id).trim().slice(0,20);if(!q.width||b.closest('.cuer,.lis,.lam'))continue;if(q.bottom>r.bottom-6||q.right>r.right-4||q.left<r.left+4)o.push('cortado: '+t);if(q.height<36)o.push('bajo: '+t);if(b.scrollWidth>b.clientWidth+1&&!b.querySelector('em')&&b!==document.activeElement)o.push('no cabe el texto: '+t)}
  const c=p.querySelector('.cuer');if(c&&c.clientHeight<76&&c.scrollHeight>c.clientHeight+4)o.push('solo se ven '+c.clientHeight+' px del texto');return o}'''
