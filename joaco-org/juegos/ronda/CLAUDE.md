@@ -2,27 +2,28 @@
 
 Léelo entero antes de tocar nada: es corto a propósito. Al cerrar un bloque se corrige lo que haya cambiado y se marca el
 bloque como hecho; **no se añade un diario** y no pasa de 12 KB. El repo es público: aquí y en los juegos, solo los nombres de
-pila de los personajes.
+pila de los personajes, y de ninguna casa se dice de quién es.
 
 ## Cómo se trabaja
 - Mensajes cortos en español. Un bloque por conversación, por su código (RL1, RL2…). Si el alcance está claro aquí, se hace sin
   preguntar. Hay que gastar poco: lee solo los ficheros que pide el bloque.
 - **No leas** `src/00-data.js` (1,2 MB), `vendor/three.iife.js` ni `public/ronda*/index.html` (2,3 MB, generados).
-- Las líneas del código son muy largas: usa `cut -c1-400` o busca con `grep -o`.
+- Las líneas son muy largas: usa `cut -c1-400` o busca con `grep -o`.
 
 ## Estado a 1 de enero de 2027
 | Juego | Dónde | Cómo está |
 |---|---|---|
-| Ronda, dos tiempos (paseo y misiones) | joaco.org/ronda | Publicado, con ocho casas por dentro (RP1, RP2) |
+| Ronda, dos tiempos (paseo y misiones) | joaco.org/ronda | Publicado, con nueve casas que se visitan (RP1 a RP3) |
 | Gran Premio de Ronda (karts con salas y voz) | joaco.org/ronda-karts | Publicado. Falta probarlo en móviles de verdad y con dos a la vez en una sala |
-| Ronda a tu aire (mundo abierto) | joaco.org/ronda-libre | Publicado: RL1 a RL4, superhéroes (RS1), casas y voz en las salas. Falta lo mismo que en los karts |
+| Ronda a tu aire (mundo abierto) | joaco.org/ronda-libre | Publicado: RL1 a RL4, superhéroes (RS1, RS2), casas y voz en las salas. Falta lo mismo |
 
 ## Dónde está cada cosa (juegos/ronda/)
 - `src/`: la ciudad y el paseo. Útiles aquí: 02 terreno (`hAt` altura, `sdAt` distancia al borde del Tajo, PATHS, DECKS),
   05 choques (`groundY`, `pushOut`, `insideSolid`, `camRay`), 14 gente (`makeCrowd`, `put`, `buildNPC`, `updateNPC`, caballos),
   15 a pie (`initInput`, `readInput`, `stepPlayer`, `CAM`, `drawPlayer`, `AVS`), 16 sonido (`AU`), 80 motor (`mundo`, `QL`,
   `POST`, `eraNow`), 81 dibujo (`muneco` retratos, `drawPlan` plano). 22 a 25, las casas por dentro (`CASAS`, clase `Casa`, `LUMBRE`
-  fuegos; 23 hoy, 24 siglo XV, 25 bodegas); los karts no las llevan.
+  fuegos; 23 hoy, 24 siglo XV, 25 bodegas); los karts no las llevan. 26, el callejón y la casa de la piscina. 27, la edición
+  (`NUEVA`: botón «Buscar actualizaciones» de los tres juegos).
 - `comun/`: lo que comparten los juegos de coches. 40 calles (`grafo`, `camino`, `hueco`), 41 taller (`Taller` para modelar,
   ruedas `RGEO`, `matKart`, pilotos `PIL`, pinturas `PINT`), 42 chispas (`CHI`), 43 música (`MUS`), 44 cambio de siglo (`SIGLO`).
 - `sala/30-sala.js`: salas con código. `SALA.crea()`, `.entra(cod)`, `.sale()`, `.di({t:'tipo',…})`, `.en.tipo=(persona,msj)=>…`,
@@ -30,21 +31,22 @@ pila de los personajes.
   `di` escribe `i`, `q`, `v` y `h` en cada mensaje: con `t`, son nombres que no puedes usar tú.
 - `sala/31-habla.js`: `HABLA`, micrófono (empieza apagado; tecla B) y altavoz. La voz va directa (WebRTC) o, si a los siete segundos
   la red no deja, en trozos por la sala. Cada juego pone `#bMic`, `#hablan`, `HABLA.botones()` y `SALA.en.voz`.
-- `karts/`: el Gran Premio, buen modelo para copiar: 54 física, 59 cámara, 60 mandos y ajustes, 61 sonido, 62 red
-  (envío diez veces por segundo e interpolación), 64 pantallas, 90 arranque y bucle, `index.html` estilos.
+- `karts/`: el Gran Premio. 54 física, 59 cámara, 60 mandos y ajustes, 61 sonido, 62 red, 64 pantallas, 90 arranque y bucle,
+  `index.html` estilos.
 - `libre/`: el mundo abierto. 50 vehículos (`VEH` hoy, `ANT` siglo XV, `MOD` modelos, `pintaCoche`, `sienta`), 51 conducir
   (`COC` lo que se puede coger, `YO` lo que llevas, `conduce`, `sube`, `baja`, `viaja`, `calle`, `aparcado`, `grua`), 52 tráfico y
   gente (`red(e)` calles medidas, `TRA`, `NPC.lado/antes/luego`), 53 sonido (`RUI`), 54 pantallas (`AJ` ajustes y partida, `UI`,
-  `PLANO`), 55 familia (`GENTE`: Juan, Pilar y Bea), 56 animales (`BIC`, `TABU`), 57 guía (`ICO` iconos, `DEST` destino y camino,
+  `PLANO`), 55 familia (`GENTE`: Juan, Pilar, Bea y Carlitos), 56 animales (`BIC`, `TABU`), 57 guía (`ICO` iconos, `DEST` destino y camino,
   `ESTELA`, `DIANA`, `SEN`, `ARCO`), 58 encargos (`ENCARGOS` los datos, `ENC` el motor, `FOTO`), 59 monedas y taller (`MON`,
   `PINTURAS`, `TALLER`), 60 plano grande y álbum (`MAPA`), 61 noche y radio (`DIA` la hora, `FARO`, `EMI` emisoras, `RAD`), 62
   municipales (`MUN`), 63 amigos (`AMI`: lo que se manda y se recibe, pasajeros, saludos), 64 juntos (`JUE` pillapilla y
-  carrera, y la pantalla de la sala), 65 puertas (`PUERTAS`, monedas de las casas), 66 héroes (`HEROES`, `HER` traje, vuelo y
-  poderes, `RISCO` la roca que se ve, `CINTA` estela, `TIRO`, `BLANCOS`), 67 hazañas (`HAZANAS` los datos, `HAZ` el motor, `PZ` las
+  carrera, y la pantalla de la sala), 65 puertas (`PUERTAS`, monedas de las casas), 66 héroes (`HEROES`, `TRAJES`, `HER` traje, vuelo
+  y poderes, `MONTA`, `RISCO` la roca que se ve, `CINTA` estela, `TIRO`, `HIELO`, `BLANCOS`), 67 hazañas (`HAZANAS` los datos, `HAZ` el motor, `PZ` las
   piezas que se ven), 90 arranque (`Game`, `AVI` avisos, `mundoPaso`, `pintaCalle`).
   `YO` es lo que conduces; `enQue()`, el vehículo en el que vas, sea tuyo o de un amigo.
   Todo lo que rueda está en las listas de `RUEDAN`.
-- `montar.mjs`: une todo en un fichero por juego. `npm run ronda` monta los tres.
+- `montar.mjs`: une todo en un fichero por juego y le pone su edición, que deja también en `edicion.json`: se suben juntos. `npm run
+  ronda` monta los tres.
 
 ## Reglas que no se ven a simple vista
 - Todo acaba en **un solo script**: ningún nombre de primer nivel puede repetirse entre src, sala, comun y la carpeta del juego.
@@ -67,17 +69,17 @@ pila de los personajes.
 
 ## Probar (en juegos/ronda/pruebas, con `CHROME=/usr/bin/google-chrome` y después de montar)
 - `karts.py rivales | copa | vista CIRCUITO n | cenital X Y ANCHO ÉPOCA`: simulación, campeonato entero y fotos. La cenital sale
-  con cuadrícula del plano y sirve para situar cosas; con `JUEGO=ronda-libre`, en el juego nuevo.
-- Sobre `salas.py`, tres personas con un servidor de mentira: `salas_karts.py` (19 de 19), `salas_libre.py` (38 de 38; mira también que
-  ningún botón tape a otro) y `salas_voz.py libre | karts`, con micrófono (27 de 27 y 29 de 29).
-- `a_pie.py` (41 de 41 hoy, 29 de 29 en el siglo XV): pásala si tocas `src/`. `casas.py [casa]`: entra andando y mira o toca todo (14 de
-  14; con `JUEGO=ronda`, en el paseo).
-- `heroes.py [vuelo | hazanas id,id | azar]`: un robot se pone cada traje, vuela quince minutos al azar sin meterse en nada, usa los
-  poderes, hace las seis hazañas con los tres y aprieta dos mil teclas al azar (34 de 34).
+  con cuadrícula del plano; con `JUEGO=ronda-libre`, en el juego nuevo.
+- Sobre `salas.py`, tres personas con un servidor de mentira: `salas_karts.py` (19 de 19), `salas_libre.py` (40 de 40; mira también que
+  ningún botón tape a otro) y `salas_voz.py libre | karts`, con micrófono (27 de 27 y 29 de 29). `edicion.py`, el botón de
+  actualizar (22 de 22).
+- `a_pie.py` (41 de 41 hoy, 29 de 29 en el siglo XV): pásala si tocas `src/`. `casas.py [casa]`: entra andando y mira o toca todo (17 de
+  17; con `JUEGO=ronda`, en el paseo).
+- `heroes.py [vuelo | hazanas id,id | azar]`: un robot se pone los cinco trajes, vuela al azar, usa los poderes, hace las seis
+  hazañas con todos y aprieta dos mil teclas al azar (52 de 52).
 - `libre.py encargos [id,id] | conduce | tajo | persecucion | pantallas | foto X Y RUMBO ÉPOCA TIPO`: un robot hace los diez encargos
-  (13 de 13); sube y baja de todo, arranca cuesta arriba, conduce diez minutos y cambia de siglo en marcha (11 de 11); se lanza contra
-  el borde del Tajo desde todos los puntos (4 de 4); huye de los municipales y se deja coger (7 de 7); mira que ningún panel quede
-  cortado en 22 tamaños de pantalla (23 de 23); foto del juego en un sitio.
+  (13 de 13); sube y baja de todo y conduce diez minutos (11 de 11); se lanza contra el borde del Tajo (4 de 4); huye de los
+  municipales y se deja coger (7 de 7); ningún panel cortado en 22 pantallas (23 de 23); foto de un sitio.
 - El navegador de la nube no tiene WebGL2: allí solo se ve que la página responde.
 
 ## Publicar
@@ -86,52 +88,54 @@ pila de los personajes.
 manifest (copia los de ronda-karts), casilla en `src/ProjectsMenu.tsx` y sección en README.md.
 
 ## Mundo abierto: decisiones ya tomadas
-Pidió «otra versión tipo GTA». Se hace **para niños**: sin armas, sin golpes a personas y sin robos. Los coches se abollan en broma y
-los que se pueden conducir llevan la llave puesta. Carpeta `libre/`, ajustes en localStorage `ronda-libre`. Viajeros: Constanza,
-Casilda y Joaquín, como en el paseo, y solo aquí Juan (el abuelo), Pilar (la abuela) y Bea (la mamá), que llevan siempre a Tabú, un
-Jack Russell. La gracia propia es el **astrolabio**: cambiar de siglo sirve para escapar o atajar. Aspecto propio: señales de carretera (azul, blanco y amarillo).
+Pidió «otra versión tipo GTA». Se hace **para niños**: sin armas, sin golpes a personas y sin robos. Los coches se abollan en broma.
+Ajustes en localStorage `ronda-libre`. Viajeros: Constanza, Casilda y Joaquín, como en el paseo, y solo aquí Carlitos y Juan (el
+abuelo), Pilar (la abuela) y Bea (la mamá); estos tres, con Tabú, un Jack Russell. Lo propio es el **astrolabio**: cambiar de siglo
+para escapar o atajar. Aspecto: señales de carretera (azul, blanco y amarillo).
 
 ### RL1 · Conducir por Ronda — hecho
-Seis vehículos con la llave encima, carro, carreta y caballo en el siglo XV, tráfico en las dos épocas y gente que salta. Un
-vehículo es un solo objeto con dos caras: la moto es caballo y los demás, carro o carreta. A caballo se usa el modo `ride` del
-paseo; lo demás, `conduce`.
+Seis vehículos con la llave encima, tráfico en las dos épocas y gente que salta. Un vehículo es un solo objeto con dos caras: en el
+siglo XV la moto es caballo y los demás, carro o carreta. A caballo se usa el modo `ride` del paseo; lo demás, `conduce`.
 
 ### RL2 · Encargos y dinero — hecho
-Diez encargos. Los pide alguien de la familia que no seas tú, o un vecino, y presta el vehículo. Para añadir uno basta con una
-entrada en `ENCARGOS`: los pasos son `va`, `sube`, `deja`, `cabra`, `foto` y `arcos`. El camino (`DEST`) va por calles donde cabe lo
+Diez encargos, de alguien de la familia que no seas tú o de un vecino, que presta el vehículo. Uno nuevo es una entrada en
+`ENCARGOS`: los pasos son `va`, `sube`, `deja`, `cabra`, `foto` y `arcos`. El camino (`DEST`) va por calles donde cabe lo
 que llevas y, si no llega, acaba a pie; volando no hay camino, sino una flecha. Las fotos se hacen a pie.
 
 ### RL3 · Municipales, radio y noche — hecho
-Las faltas (`MUN.falta`) suman: asustar a la gente, chocar, los jardines y correr delante de ellos. Cada unidad es una estrella y un
-coche más, hasta tres. Se les despista sin que te vean, saliendo del taller con otro color o en el siglo XV; si te paras a su lado,
-diez monedas por estrella. Con un encargo o con traje no hay faltas, y en Ajustes se quitan. El día dura unos diez minutos y la
-noche, cinco.
+Las faltas (`MUN.falta`) suman hasta tres estrellas, y cada una es un coche más. Se les despista sin que te vean, saliendo del taller
+con otro color o en el siglo XV; si te paras a su lado, diez monedas por estrella. Con un encargo o con traje no hay faltas, y en
+Ajustes se quitan. El día dura unos diez minutos y la noche, cinco.
 
 ### RL4 · Salas — hecho
-Hasta ocho. Cada cual manda su sitio, su vehículo y los municipales que le siguen; el tráfico, la gente, los encargos y las hazañas
-son de cada uno. De pasajero (`PL.mode==='copi'`) vas donde vaya quien conduce. No hay chat. Pillapilla de
-tres minutos: comprueba el alcance quien la lleva. Carrera: el mismo vehículo para todos. El final lo da quien manda en la sala.
+Hasta ocho. Cada cual manda su sitio, su vehículo y los municipales que le siguen; lo demás es de cada uno. De pasajero
+(`PL.mode==='copi'`) vas donde vaya quien conduce. No hay chat. Pillapilla de tres minutos: comprueba el alcance quien la lleva.
+Carrera: el mismo vehículo para todos. El final lo da quien manda en la sala.
 
-### RS1 · Superhéroes sobre el Tajo — hecho
-Stick (Constanza), Sol (Casilda) y Turbo (Joaquín), solo ellos; los mayores no llevan traje. A pie, V o la capa; mantener el salto
-vuela (`PL.mode==='glide'` con `HER.on`; 66 cambia `stepGlide`). Poderes: pastilla y baile; canasta y delfín; caída de cohete y súper
-coche. No hacen daño: la gente salta o baila. El traje se quita al subir a un
-vehículo, al coger un encargo y en los juegos de la sala. Dentro de las casas no se vuela. Las paredes del Tajo sobresalen del
-terreno: `RISCO` choca con lo que se ve, y los arcos de los puentes llevan riñones (`rinones`) y cauce abierto por debajo.
-Hazañas: tres de hoy y tres del siglo XV. Se empiezan en la pausa, en el plano o en su peana. En ellas el vuelo ayuda solo con la altura y el rumbo
-(`HER.asis`). `oro` y `pla`, los segundos de cada héroe, son lo que tarda el robot por 1,45 y por 2,1.
+### RS1 y RS2 · Superhéroes sobre el Tajo — hecho
+Stick (Constanza), Aqua y Sol (Casilda), Turbo (Joaquín) y Escarcha (Carlitos), como en el juego de la isla; los mayores no llevan
+traje. A pie, V o la capa, que pasa de un traje al siguiente; mantener el salto vuela (`PL.mode==='glide'` con `HER.on`; 66 cambia
+`stepGlide`). Poderes: pastilla y baile; chorro de agua y ola; canasta y delfín; caída de cohete y súper coche; bola de nieve y camino
+de hielo. No hacen daño. El traje se quita al subir a un vehículo, en un encargo y en los juegos de la sala. Dentro de las casas
+no se vuela. Las paredes del Tajo sobresalen del terreno: `RISCO` choca con lo que se ve.
+Hazañas: tres de hoy y tres del siglo XV, en la pausa, en el plano o en su peana. El vuelo ayuda con la altura y el rumbo
+(`HER.asis`). `oro` y `pla` son lo que tarda el robot por 1,45 y por 2,1; Aqua se mide como Sol y Escarcha como Stick (`como`).
 
 ### RP1 · Puertas abiertas — hecho
-Hoy, el Parador y su terraza, la sala del Puente Nuevo y la Casa del Rey Moro; en el siglo XV, la torre de la alcazaba, la Casa del
-Gigante y el palacio de Abomelic. Están en el paseo y en el mundo abierto, donde cada una vale 25 monedas. Una casa nueva es una función
-en 23, 24 o 25: `new Casa(...)`, sus `pieza` (lo que se mueve) y sus `cosa` (chispas doradas). Por dentro solo se dibuja de cerca.
+Parador, sala del Puente Nuevo y Casa del Rey Moro; en el siglo XV, alcazaba, Casa del Gigante y palacio de Abomelic. Están en el
+paseo y en el mundo abierto, donde cada una vale 25 monedas. Una casa nueva es una función: `new Casa(...)`, sus
+`pieza` (lo que se mueve) y sus `cosa` (chispas doradas). Por dentro solo se dibuja de cerca.
 
 ### RP2 · Bodegas Pérez-Urruti — hecho
-El despacho, en la calle María Cabrera, y la bodega, en el borde norte, junto al polígono: nave con solera y criaderas, lagar, patio y
-chimenea. Al llegar se cuenta su historia (`llega` de la casa). 25 lleva su lámina de etiquetas (`ETI`, material `eti`), botas y botellas.
-Los datos salen de fuentes publicadas (README): no inventes otros. Cerraron; en el juego no se bebe.
+El despacho, en la calle María Cabrera, y la bodega, en el borde norte, junto al polígono. Al llegar se cuenta su historia (`llega` de
+la casa). 25 lleva su lámina de etiquetas (`ETI`, material `eti`). Los datos salen de fuentes publicadas (README): no inventes otros.
+En el juego no se bebe.
+
+### RP3 · La casa de la piscina y el callejón — hecho
+La casa blanca de la plaza de María Auxiliadora, con la piscina azul en la azotea (`PCI`), y el callejón de al lado, con fotos como
+referencia. Se visitan el zaguán y la azotea (`azotea` en 26), donde se puede volar. `sitioPlaza` da el rótulo del sitio.
 
 ## Otros bloques, cuando los pida
 - **RK1 · Repaso de los karts** con lo que cuente tras probar en el móvil: fluidez (`QL`), dificultad (`RITMOS`, `goma`), mandos y salas.
 - **RK2 · Valdecañas, circuito invitado**: traer de `joacoarbona/valdecanas` el trazado (`karts:` en `src/world_valdecanas.js`) y un
-  terreno reducido de `game/data`. Es el más pesado: pide un segundo mundo.
+  terreno reducido de `game/data`. Pide un segundo mundo.

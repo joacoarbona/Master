@@ -59,6 +59,7 @@ function buildMats(){
   mats.ironTex=buildIronTex();mats.rejaTex=buildRejaTex();
   for(const e of[1,2,0]){mats['kit'+e]=kit(e);mats['iron'+e]=iron(e,mats.ironTex);mats['reja'+e]=iron(e,mats.rejaTex)}
   mats.fac1=f2(fac(1));mats.fac2=f2(fac(2));
+  mats.agu1=patch(new THREE.MeshPhongMaterial({vertexColors:true,shininess:240,specular:'#6d8794'}),{era:1,key:'agu',map:'{vec2 q=vWp.xz*1.55;float a=vnoise(q+vec2(uT*.34,uT*.20)),b=vnoise(q*1.45+vec2(7.3-uT*.27,uT*.31)),l=smoothstep(.80,1.,1.-abs(a-b)*3.4);diffuseColor.rgb*=.82+.34*a;diffuseColor.rgb+=l*vec3(.20,.27,.25)*(1.-uNight*.5);}',emi:'totalEmissiveRadiance+=diffuseColor.rgb*uNight*.62;'});
   mats.glow=new THREE.MeshBasicMaterial({color:'#ffd27a'});
   mats.terrain=patch(new THREE.MeshLambertMaterial({}),{key:'ter',vd:'attribute vec3 aux;varying vec3 vAux;',vb:'vAux=aux;',
     fd:`uniform highp sampler2DArray uKit;uniform sampler2D uGA,uGB,uAO,uPZ;uniform vec4 uPZr;varying vec3 vAux;float tH;vec2 rG=vec2(0.);
@@ -114,7 +115,7 @@ class Buf{constructor(fac){this.n=0;this.cap=1024;this.p=new Float32Array(3072);
     if(this.fac===true)g.setAttribute('aid',new THREE.BufferAttribute(this.d.slice(0,n),1));
     g.setIndex(n>65535?new THREE.Uint32BufferAttribute(this.i,1):new THREE.Uint16BufferAttribute(this.i,1));g.computeBoundingSphere();return g}}
 const BATCH={};
-function buf(era,mat,x,z){const k=era+'|'+mat+'|'+Math.floor(x/CHK)+'|'+Math.floor(z/CHK);return BATCH[k]||(BATCH[k]=new Buf(mat==='fac'?true:/^(iron|reja|lam|eti)$/.test(mat)?'iron':false))}
+function buf(era,mat,x,z){const k=era+'|'+mat+'|'+Math.floor(x/CHK)+'|'+Math.floor(z/CHK);return BATCH[k]||(BATCH[k]=new Buf(mat==='fac'?true:/^(iron|reja|lam|eti|agu)$/.test(mat)?'iron':false))}
 const eraG={0:null,1:null,2:null};
 function flushBatches(scene){for(const e of[0,1,2]){eraG[e]=eraG[e]||new THREE.Group;scene.add(eraG[e])}let tris=0,calls=0;
   for(const k in BATCH){const[e,m]=k.split('|'),b=BATCH[k];if(!b.i.length)continue;const mesh=new THREE.Mesh(b.geo(),mats[m+e]);mesh.castShadow=true;mesh.receiveShadow=true;mesh.matrixAutoUpdate=false;mesh.userData.m=m;eraG[e].add(mesh);tris+=b.i.length/3;calls++;delete BATCH[k]}

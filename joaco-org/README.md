@@ -108,9 +108,10 @@ Dependencias ya instaladas: recharts, lucide-react, @supabase/supabase-js, tailw
 - Qué hay en cada fichero de src/: 02 terreno y caminos, 04 materiales, 06 piezas de construcción, 07 casas, 08 tierra y
   paredes del Tajo, 10 a 12 monumentos (11 hoy, 12 siglo XV), 13 vegetación, 14 gente y caballos, 15 controles, cámara y
   movimiento, 16 sonido, 17 textos (lugares, azulejos, glosario y guía), 18 cuaderno y plano, 19 juegos de ingenio,
-  20 personajes y misiones (tabla MIS), 21 plaza de María Auxiliadora, 22 a 25 casas por dentro, 90 arranque y calidad.
-- Ocho casas se visitan por dentro: hoy, el Parador, la sala del Puente Nuevo, la Casa del Rey Moro y el despacho y la bodega de
-  Pérez-Urruti; en el siglo XV, la torre de la alcazaba, la Casa del Gigante y el palacio de Abomelic. Están en el paseo y en
+  20 personajes y misiones (tabla MIS), 21 plaza de María Auxiliadora, 22 a 25 casas por dentro, 26 callejón y casa de la
+  piscina, 27 edición de la página, 90 arranque y calidad.
+- Nueve casas se pueden visitar: hoy, el Parador, la sala del Puente Nuevo, la Casa del Rey Moro, la casa de la piscina (zaguán y
+  azotea) y el despacho y la bodega de Pérez-Urruti; en el siglo XV, la torre de la alcazaba, la Casa del Gigante y el palacio de Abomelic. Están en el paseo y en
   Ronda a tu aire.
 - Bodegas Pérez-Urruti (25-bodegas.js): cerraron hace muchos años. El despacho está donde consta la sede de la sociedad, en María
   Cabrera 25; la dirección de la bodega no se ha encontrado y está en el borde del mapa más cercano al polígono El Fuerte. La
@@ -122,10 +123,15 @@ Dependencias ya instaladas: recharts, lucide-react, @supabase/supabase-js, tailw
   (sept. 2017; solo como referencia, no hay ninguna imagen de Google en el juego ni en el repositorio). Tiene ejes propios
   (pzP y pzL: x a lo largo de la plaza, z hacia el Tajo). PZQ son las casas del cartel que se quitan, PZC las plantas de los
   edificios nuevos, PZB los macizos del jardín; plazaSuelo pinta el empedrado y plazaPlano corrige calles y plano.
+- El callejón (calles José María Holgado y Marqués de Moctezuma) y la casa blanca con piscina en la azotea (26-callejon.js) también
+  están hechos a partir de fotos. TAPIA es la tapia del colegio, CALLEJA la franja de piedra del suelo y PCI la piscina.
+- Botón «Buscar actualizaciones», en los Ajustes de los tres juegos (27-edicion.js): montar.mjs pone en cada página su edición (huella
+  del contenido y día) y deja la misma en edicion.json, al lado. Si la de la web es otra, el botón la trae y recarga. Los dos ficheros
+  se suben juntos.
 - 00-data.js (manzanas, casas, calles y suelo) sale de las dos fotos del cartel turístico con juegos/ronda/mapa/hacer.sh.
   Las fotos no están en el repositorio.
 - Pruebas (Python con Playwright): juegos/ronda/pruebas/a_pie.py comprueba que se llega andando a todos los lugares y
-  personajes, historia.py juega las nueve misiones y casas.py entra en las ocho casas. Pásalas después de tocar casas, murallas o caminos. Usan
+  personajes, historia.py juega las nueve misiones y casas.py entra en las nueve casas y edicion.py prueba el botón de actualizar. Pásalas después de tocar casas, murallas o caminos. Usan
   public/ronda/index.html: monta antes el juego con `npm run ronda`.
 - Los nombres del 1 al 34 son los de la guía de la Junta de Andalucía; del 36 al 43, por su posición en el plano. Faltan el
   35, el 42 y el 44, que en la foto no se identifican.
@@ -155,9 +161,9 @@ Dependencias ya instaladas: recharts, lucide-react, @supabase/supabase-js, tailw
   encima, la gente se aparta de un salto y las abolladuras saltan solas. En el siglo XV los coches son carros y la moto, caballo.
 - Hay día y noche, tres emisoras de radio y municipales que persiguen a quien asusta a la gente o choca.
 - Diez encargos (pan, churros, taxi, carreras, fotos y recados entre siglos), monedas, taller de pintura, plano y álbum. Juegan
-  Constanza, Casilda, Joaquín, Juan, Pilar y Bea; los tres últimos van con Tabú, un Jack Russell.
-- Constanza, Casilda y Joaquín tienen traje de superhéroe (Stick, Sol y Turbo): vuelan, cada uno con dos poderes, y hay seis
-  hazañas contra el reloj, tres de hoy y tres del siglo XV, con medallas.
+  Constanza, Casilda, Joaquín, Carlitos, Juan, Pilar y Bea; los tres últimos van con Tabú, un Jack Russell.
+- Cinco trajes de superhéroe: Stick (Constanza), Aqua y Sol (Casilda), Turbo (Joaquín) y Escarcha (Carlitos). Vuelan, cada uno con
+  dos poderes, y hay seis hazañas contra el reloj, tres de hoy y tres del siglo XV, con medallas.
 - Salas para ocho con código o enlace ?sala=CODIGO, con el mismo sistema que los karts: verse por la ciudad, ir de pasajero,
   hablar, saludar, jugar al pillapilla y echar carreras.
 - Lo propio está en juegos/ronda/libre/ (qué hay en cada fichero: juegos/ronda/CLAUDE.md).

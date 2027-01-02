@@ -3,7 +3,7 @@ const VEG={types:[],list:[],last:V3(1e9,0,0),era:0};
 /* follaje de tarjetas: normales hacia fuera para que la copa parezca mullida */
 function treeGeo(spec,seed){const r=RNG(seed),P=[],N=[],U=[],C=[],I=[];
   const card=(x,y,z,s,nx,ny,nz,sh,col)=>{const a=r()*TAU,t=(r()-.5)*1.7;let ux=Math.cos(a),uy=Math.sin(t)*.5,uz=Math.sin(a);const l=Math.hypot(ux,uy,uz);ux/=l;uy/=l;uz/=l;let vx=-uz*Math.sin(t)*.6+nx*.2,vy=.9,vz=ux*Math.sin(t)*.6+nz*.2;const m=Math.hypot(vx,vy,vz);vx/=m;vy/=m;vz/=m;const o=P.length/3;for(const[p,q]of[[-1,-1],[1,-1],[1,1],[-1,1]]){P.push(x+(ux*p+vx*q)*s,y+(uy*p+vy*q)*s,z+(uz*p+vz*q)*s);const X=nx+(ux*p+vx*q)*.45,Y=ny+(uy*p+vy*q)*.45,Z=nz+(uz*p+vz*q)*.45,L=Math.hypot(X,Y,Z)||1;N.push(X/L,Y/L,Z/L);U.push((p+1)/2,(q+1)/2);C.push(col[0]*sh,col[1]*sh,col[2]*sh)}I.push(o,o+1,o+2,o,o+2,o+3)};
-  for(const b of spec.b){for(let i=0;i<b.n;i++){const u=r()*2-1,a=r()*TAU,q=Math.sqrt(1-u*u),rr=.62+.38*Math.cbrt(r());let nx=Math.cos(a)*q,ny=u,nz=Math.sin(a)*q;const taper=b.cone?clamp(1-(u+1)/2*.92,.08,1):1;const x=b.x+nx*b.rx*rr*taper,y=b.y+ny*b.ry*rr,z=b.z+nz*b.rx*rr*taper;const hh=(ny*rr+1)/2;card(x,y,z,b.s*(.8+r()*.45)*(b.cone?.55+.45*taper:1),nx,ny*.8+.25,nz,(.52+.55*hh)*(.86+r()*.26),b.c)}}
+  for(const b of spec.b){for(let i=0;i<b.n;i++){const u=r()*2-1,a=r()*TAU,q=Math.sqrt(1-u*u),rr=.62+.38*Math.cbrt(r());let nx=Math.cos(a)*q,ny=u,nz=Math.sin(a)*q;const taper=b.cone?clamp(1-(u+1)/2*.92,.08,1):1;const x=b.x+nx*b.rx*rr*taper,y=b.y+ny*b.ry*rr,z=b.z+nz*(b.rz||b.rx)*rr*taper;const hh=(ny*rr+1)/2;card(x,y,z,b.s*(.8+r()*.45)*(b.cone?.55+.45*taper:1),nx,ny*.8+.25,nz,(.52+.55*hh)*(.86+r()*.26),b.c)}}
   // seto recortado: tarjetas pegadas a las caras de una caja
   if(spec.bo)for(const b of spec.bo)for(let i=0;i<b.n;i++){const q=r(),u=(r()-.5)*b.w,k=r();let x=u,y,z,n;if(q<.36){y=b.h-.02;z=(k-.5)*b.d;n=[0,1,0]}else{const s=q<.68?1:-1;y=.04+k*(b.h-.08);z=s*(b.d/2-.02);n=[0,.25,s]}card(x,y,z,b.s*(.8+r()*.5),n[0],n[1],n[2],(.60+.45*y/b.h)*(.82+r()*.34),b.c)}
   // matas de hojas derechas: planos verticales cruzados
@@ -31,6 +31,8 @@ const VT={
  seto:{tex:2,sh:1,fino:1,hi:{b:[],bo:[{w:1.06,h:.60,d:.46,n:64,s:.085,c:[.27,.40,.10]}]},lo:{b:[],bo:[{w:1.05,h:.58,d:.44,n:12,s:.18,c:[.25,.37,.09]}]}},
  rosal:{tex:4,sh:1,fino:1,hi:{b:[{x:0,y:.62,z:0,rx:.42,ry:.46,n:13,s:.30,c:[1.0,1.0,1.0]}],t:[{x0:0,y0:-.1,z0:0,r0:.02,y1:.5,r1:.015,c:[.2,.24,.1]}]},lo:{b:[{x:0,y:.62,z:0,rx:.42,ry:.42,n:4,s:.48,c:[1.0,1.0,1.0]}]}},
  lirio:{tex:5,sh:0,fino:1,hi:{b:[],q:[{n:4,w:1.15,h:.78,d:.25,c:[.62,.74,.56]}]},lo:{b:[],q:[{n:2,w:1.15,h:.78,c:[.62,.74,.56]}]}},
+ /* enredadera de trompetas rosas, pegada a una tapia */
+ bignonia:{tex:8,sh:1,r:.3,hi:{b:[{x:0,y:1.55,z:0,rx:1.25,rz:.36,ry:1.60,n:58,s:.42,c:[.17,.29,.08]},{x:.35,y:3.05,z:0,rx:1.05,rz:.46,ry:.75,n:24,s:.38,c:[.20,.33,.10]},{x:.1,y:2.35,z:0,rx:1.35,rz:.66,ry:1.5,n:64,s:.095,c:[.86,.30,.50]}]},lo:{b:[{x:0,y:1.9,z:0,rx:1.25,rz:.36,ry:1.85,n:16,s:.80,c:[.17,.29,.08]},{x:.1,y:2.35,z:0,rx:1.25,rz:.66,ry:1.5,n:16,s:.22,c:[.84,.31,.50]}]}},
 };
 const VK=Object.keys(VT);
 function addVeg(k,x,z,era=0,s=1,y=null,rot=null){if(abierta()&&enCasa(era,x,z))return;if(DESPEJA&&DESPEJA(era,x,z,VT[k].r||VK.indexOf(k)<6?5.6:4.6))return;VEG.list.push([VK.indexOf(k),x,y===null?hAt(x,z):y,z,s*(.82+h2(Math.round(x*9),Math.round(z*9),3)*.4),rot===null?h2(Math.round(x*7),Math.round(z*7),4)*TAU:rot,era,h2(Math.round(x*5),Math.round(z*5),6)])}
@@ -57,7 +59,7 @@ function scatterVeg(){const r=RNG(404),M=(X,Y)=>[X-OX,Y-OZ];
   for(const[X,Y]of[[850,1080],[850,1092],[850,1104],[862,1078],[862,1106],[874,1082],[874,1102],[1160,1120],[1172,1118],[1178,1150],[1156,1152],[842,1196],[838,1190],[1262,1128],[1240,1160]])addVeg('naranjo',...M(X,Y),2,1,Math.max(hAt(...M(X,Y)),0));
   // matas colgadas del Tajo
   for(const c of CLIFFSPOTS)if(dist2(c[0],c[2],MINA.k.ox,MINA.k.oz)>12)addVeg('mata',c[0]+c[3]*.65,c[2]+c[4]*.65,0,.8+h2(Math.round(c[0]*10),Math.round(c[1]),8)*1.0,c[1]-.35)}
-const VMAX={hi:[260,150,120,150,260,170,420,200,12,8,8,8,230,70,34],lo:[1500,500,260,420,900,320,900,260,12,8,8,8,230,70,34]};
+const VMAX={hi:[260,150,120,150,260,170,420,200,12,8,8,8,230,70,34,10],lo:[1500,500,260,420,900,320,900,260,12,8,8,8,230,70,34,10]};
 function buildNature(sc){scatterVeg();VEG.tex=[...[0,1,2,3].map(leafTex),...[4,5,6,7,8].map(hojaTex)];const col={vd:'attribute float ph;varying float vP;',};
   const mk=(tex)=>{const m=patch(new THREE.MeshLambertMaterial({map:VEG.tex[tex],vertexColors:true,side:THREE.DoubleSide}),{key:'leaf'+tex,
      vw:'float sw=sin(uT*1.3+wp4.x*.21+wp4.z*.17)*.5+sin(uT*2.9+wp4.x*.7+position.y)*.22;wp4.x+=sw*.045*position.y*uWind;wp4.z+=sw*.03*position.y*uWind;',
