@@ -1,0 +1,88 @@
+/* ───────── pantalla partida: de dos a cuatro en el mismo aparato, o la de cada amigo de la sala; una por jugador ───────── */
+/* un juego de plantas, rocas y público por vista, porque se reparten según dónde está la cámara */
+const BOSQUE={S:[],i:0,
+  copia(m){const q=new THREE.InstancedMesh(m.geometry,m.material,m.instanceMatrix.count);q.frustumCulled=false;q.castShadow=m.castShadow;q.receiveShadow=m.receiveShadow;q.customDepthMaterial=m.customDepthMaterial;if(m.instanceColor)q.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(m.instanceColor.count*3),3);q.count=0;scene.add(q);return q},
+  de(i){const S=this.S;if(!S.length)S.push({t:VEG.types,r:ROCKS.m,last:VEG.last,era:VEG.era,p:DEC.pub});while(S.length<=i)S.push({t:S[0].t.map(t=>({hi:this.copia(t.hi),lo:this.copia(t.lo)})),r:this.copia(S[0].r),last:V3(1e9,0,0),era:-1,p:[null,corro(scene,1,24),corro(scene,2,24)]});return S[i]},
+  usa(i){const a=this.de(this.i),s=this.de(i);a.era=VEG.era;a.q=[PUB.x,PUB.z,PUB.e];this.i=i;VEG.types=s.t;VEG.last=s.last;VEG.era=s.era;ROCKS.m=s.r;DEC.pub=s.p;[PUB.x,PUB.z,PUB.e]=s.q||[];this.S.forEach((q,n)=>{const v=n===i;if(q.v===v)return;q.v=v;q.r.visible=v;for(const t of q.t)t.hi.visible=t.lo.visible=v;for(const e of[1,2])for(const g of q.p[e])g.m.visible=v})}};
+/* con qué juega cada uno: dedo, dos sitios del teclado o un mando */
+const FUE={dedo:['Con los dedos','Arrastra a la izquierda para girar'],wasd:['Teclas A y D','A y D giran, Espacio derrapa y E usa el objeto'],flechas:['Flechas','← y → giran, Mayús derecha derrapa e Intro usa el objeto']};
+for(let i=0;i<4;i++)FUE['m'+i]=['Mando '+(i+1),'La palanca gira, R1 derrapa y □ usa el objeto'];
+const PAR={on:false,sala:false,ya:false,V:[],con:[],tecl:false,tu:0,
+  /* lo que hay para jugar en este aparato */
+  fuentes(){const L=[],t=navigator.maxTouchPoints>0;if(t)L.push('dedo');if(!t||this.tecl||!matchMedia('(pointer:coarse)').matches)L.push('wasd','flechas');MD.fisicos().slice(0,4).forEach((_,i)=>L.push('m'+i));return L},
+  reparte(n=AJ.nj){const F=this.fuentes(),u=new Set,o=[];for(let i=0;i<n;i++){let s=this.con[i];if(!F.includes(s)||s!=='dedo'&&u.has(s))s=F.find(f=>f==='dedo'||!u.has(f)&&!this.con.slice(i+1,n).includes(f))||F.find(f=>!u.has(f))||'';u.add(s);o.push(s)}return o},
+  cambia(i){const F=this.fuentes(),R=this.reparte(),a=F.indexOf(R[i]);for(let q=1;q<=F.length;q++){const s=F[(a+q)%F.length];if(s==='dedo'||!R.includes(s)){R[i]=s;break}if(R.includes(s)&&s!==R[i]){R[R.indexOf(s)]=R[i];R[i]=s;break}}this.con=R},
+  /* al montar una carrera */
+  empieza(){this.quita();const sala=CAR.modo==='sala',G=CAR.K.filter(k=>k.due||k.hum);let L=[];if(CAR.modo==='juntos')L=CAR.mios.slice().sort((a,b)=>a.jug-b.jug);else if(sala&&AJ.todos&&G.length>1&&G.length<5)L=[CAR.yo,...G.filter(k=>k!==CAR.yo)];
+    this.on=L.length>1;this.sala=sala;this.tE=0;if(!this.on)return;const F=sala?[]:this.reparte(L.length);this.enf=!sala&&AJ.sit&&F.every(f=>f==='dedo');
+    this.V=L.map((k,i)=>{const v={k,src:F[i]||'',gira:false,r:{x:0,y:0,w:1,h:1},cam:Object.assign(Object.create(CAMK),{ya:k.ya,y:k.y,sac:0,fov:62,corte:1,cub:{x:0,z:0,i:0,s:0,sr:0,vuelta:0}}),s:{e:k.era,r:0,on:false,x:0,y:0,z:0},c:{g:0,a:0,f:0,h:0,hp:false,ob:0,at:0,sal:0},gt:0,tx:0,bh:0,bf:0,ob:0,at:0,mira:0,ha:false,prev:[],p:V3(k.x,k.y,k.z),tf:0,q:{}};if(!sala)k.cm=v.c;return v})},
+  /* ¿sois de dos a cuatro en la sala? */
+  cabe(){const n=CAR.K.filter(k=>k.due||k.hum).length;return n>1&&n<5},
+  quita(){if(this.ya)this.pon(false);this.on=false;for(const v of this.V)POST.suelta(v.r);this.V=[]},
+  /* ¿se parte en este fotograma? La presentación y los resultados van a pantalla entera */
+  parte(){const e=CAR.est,v=this.on&&$('menu').hidden&&!PAN.garaje&&(e==='cuenta'||e==='corre'||e==='meta'||e==='pausa'&&PAN.antes!=='presenta');if(v!==this.ya)this.pon(v);return v},
+  pon(v){this.ya=v;const B=document.body.classList,n=this.V.length;B.toggle('partida',v&&!this.sala);B.toggle('todos',v&&this.sala);$('partida').hidden=!v;encuadre.k=null;
+    if(v){QL.vis=()=>{this.coloca();return this.V[0].r};this.dom();if(!this.sala){for(const q of this.V){q.cam.pega(q.k);q.s.e=q.k.era;q.s.on=false}}
+      // cada vista es una ciudad entera: se empieza en el nivel que fue bien la última vez
+      if(QL.auto){this.lv0=QL.lv;const c=navigator.maxTouchPoints>0,m=AJ.nivP[n]||(c&&n>2&&Math.min(screen.width,screen.height)<700?1:c||n>2?2:3);if(m<QL.lv){QL.lv=m;QL.bad=QL.prev=QL.fin=0;QL.apply()}else QL.size();QL.cool=2500}else QL.size();this.sombras(true)}
+    else{this.sombras(false);if(QL.auto&&this.lv0){if(CAR.reloj>25)AJ.nivP[n]=Math.min(3,QL.lv+(QL.pr>=QL.max*.98&&!QL.fin?1:0));if(QL.lv!==this.lv0){QL.lv=this.lv0;QL.bad=QL.prev=QL.fin=0;QL.vis=null;QL.apply()}this.lv0=0}QL.vis=null;BOSQUE.usa(0);ROCKS.m.castShadow=true;VEG.last.set(1e9,0,0);PUB.x=undefined;CAMK.corte=1;if(CAR.yo&&!this.sala)SIGLO.pon(CAR.yo.era);POST.junta([]);QL.size()}},
+  /* trozos, en píxeles de la página; la y, desde abajo, como la quiere el motor */
+  coloca(){const W=innerWidth,H=innerHeight,V=this.V,n=V.length,P=(i,x,t,w,h,g)=>{const v=V[i];if(!v)return;Object.assign(v.r,{x,y:H-t-h,w,h});v.t=t;v.gira=!!g;if(v.el){v.u=clamp(Math.min(w/400,h/350),.6,1.35);v.el.style.cssText=`left:${x}px;top:${t}px;width:${w}px;height:${h}px;font-size:${(v.u*16).toFixed(1)}px`;v.el.classList.toggle('gi',!!g);for(const[c,b]of[['bi',x<2],['bd',x+w>W-2],['ba',t<2],['bb',t+h>H-2]])v.el.classList.toggle(c,b)}};
+    const a=W>>1,b=H>>1,an=W>=H,C=document.body.style;
+    if(this.sala){const m=n-1;if(an){const c=Math.round(m===1?W*.38:clamp(W*.32,160,460)),h=Math.floor(H/m);P(0,0,0,W-c,H);for(let i=0;i<m;i++)P(i+1,W-c,i*h,c,i===m-1?H-i*h:h);C.setProperty('--mr',c+'px');C.setProperty('--mt','0px');this.mt=0}
+      else{const c=Math.round(H*(m===1?.34:.26)),w=Math.floor(W/m);P(0,0,c,W,H-c);for(let i=0;i<m;i++)P(i+1,i*w,0,i===m-1?W-i*w:w,c);C.setProperty('--mr','0px');C.setProperty('--mt',c+'px');this.mt=c}return}
+    this.mt=0;const D=document.body.classList;D.toggle('p2l',n===2&&an&&!this.enf);D.toggle('p2a',n===2&&!(an&&!this.enf));D.toggle('p3',n===3);D.toggle('p4',n===4);D.toggle('penf',this.enf);
+    if(n===2){if(this.enf){P(0,0,b,W,H-b);P(1,0,0,W,b,1)}else if(an){P(0,0,0,a,H);P(1,a,0,W-a,H)}else{P(0,0,0,W,b);P(1,0,b,W,H-b)}return}
+    const Q=[[0,0,a,b],[a,0,W-a,b],[0,b,a,H-b],[a,b,W-a,H-b]],O=this.enf?[2,3,0,1]:[0,1,2,3];for(let i=0;i<n;i++)P(i,...Q[O[i]],this.enf&&i>1);
+    const c=$('partida').querySelector('.cuarto');if(c){const q=Q[O[3]];c.style.cssText=`left:${q[0]}px;top:${q[1]}px;width:${q[2]}px;height:${q[3]}px`;['--cx','--cy','--cw','--ch'].forEach((p,i)=>C.setProperty(p,q[i]+'px'))}},
+  dom(){const P=$('partida'),fr=$('bFre').innerHTML,de=$('bDer').innerHTML,te={wasd:'E',flechas:'Intro'};P.innerHTML=this.sala?'<section></section>'+this.V.slice(1).map(v=>`<section class="mi"><span><b class="pos"></b>${esct(v.k.nom)}</span></section>`).join('')
+      :this.V.map((v,i)=>`<section class="pn${v.src==='dedo'?' ded':''}" data-i="${i}"><div class="pol"></div><div class="fla"></div><div class="nms"></div><div class="pos"></div><div class="dat"></div><div class="luc"${CAR.est==='cuenta'?'':' hidden'}><i></i><i></i><i></i></div><div class="avi" role="status"></div><div class="con" hidden>Vas al revés</div><div class="quien${CAR.est==='cuenta'?' gr':''}">${muneco(PIL[v.k.pil],v.k.era===2)}<span><b>${esct(v.k.nom)}</b><small>${(FUE[v.src]||['',''])[1]}</small></span></div><div class="vol"><i></i></div><button class="obj" data-b="ob" aria-label="Usar objeto"><div></div><kbd>${te[v.src]||'□'}</kbd></button><button class="fre" data-b="fr" aria-label="Frenar">${fr}</button><button class="der" data-b="de" aria-label="Saltar y derrapar">${de}</button></section>`).join('')+(this.V.length===3?'<aside class="cuarto"><ol></ol></aside>':'');
+    this.V.forEach((v,i)=>{const e=this.sala&&!i?null:P.children[i];v.el=e;v.q={};if(e)for(const c of['pol','fla','nms','pos','dat','luc','avi','con','quien','vol','obj'])v.q[c]=e.querySelector('.'+c)})},
+  /* mandos de cada jugador */
+  lee(v,dt){const c=v.c,C=MD.C,S=v.src;let g=0,a=0,f=0,h=0,q=null,mira=0;
+    if(S==='wasd'){q=(C.KeyD?1:0)-(C.KeyA?1:0);a=C.KeyW;f=C.KeyS;h=C.Space||C.ShiftLeft;mira=C.KeyC}
+    else if(S==='flechas'){q=(C.ArrowRight?1:0)-(C.ArrowLeft?1:0);a=C.ArrowUp;f=C.ArrowDown;h=C.ShiftRight||C.ControlRight||C.Slash;mira=C.Comma}
+    else if(S==='dedo'){g=Math.sign(v.tx)*Math.pow(Math.abs(v.tx),1.25);h=v.bh;f=v.bf}
+    else if(S){const p=MD.fisicos()[+S[1]];if(p){const b=i=>p.buttons[i]&&(p.buttons[i].pressed||p.buttons[i].value>.4),e=i=>b(i)&&!v.prev[i],x=p.axes[0],ax=Math.abs(x)<.12?0:(x-Math.sign(x)*.12)/.88;g=b(14)?-1:b(15)?1:Math.sign(ax)*Math.pow(Math.abs(ax),1.3);a=b(7)||b(0);f=b(6)||b(1);h=b(5)||b(4);mira=b(3);if(e(2)||e(12)){v.ob=1;v.at=0}if(e(13)){v.ob=1;v.at=1}const pa=e(9);v.prev=p.buttons.map(z=>z.pressed||z.value>.4);if(pa){MD.prev=v.prev;PAN.pausa()}}}
+    if(q!==null){v.gt+=(q-v.gt)*Math.min(1,dt*(q?9:16));g=v.gt}
+    c.sal=a||h?1:0;if((AJ.auto===null||AJ.auto)&&!f)a=1;c.hp=c.hp||!!h&&!v.ha;v.ha=!!h;c.h=h?1:0;c.a=a?1:0;c.f=f?1:0;v.mira=mira?1:0;if(v.ob){if(CAR.est==='corre'){c.ob=1;c.at=v.at}v.ob=0}c.g=MD.guia(g,v.k,CIRC)},
+  tecla(c){if(!this.ya||this.sala)return false;for(const v of this.V){if(v.src==='wasd'&&(c==='KeyE'||c==='KeyQ')){v.ob=1;v.at=MD.C.KeyS?1:0}if(v.src==='flechas'&&(c==='Enter'||c==='NumpadEnter'||c==='Period')){v.ob=1;v.at=MD.C.ArrowDown?1:0}}if(c==='KeyP'||c==='Escape')PAN.pausa();return true},
+  /* dedos: cada trozo tiene su volante a la izquierda y sus botones a la derecha; si está del revés, también los dedos */
+  toques(){const P=$('partida'),D=new Map,pon=(v,x)=>{v.tx=x;v.q.vol.firstElementChild.style.transform=`translate(calc(-50% + ${(x*2.6).toFixed(2)}em),-50%)`};
+    P.addEventListener('touchstart',e=>{e.preventDefault();AU.unlock();MD.tactil(true);for(const t of e.changedTouches){const s=t.target.closest&&t.target.closest('.pn'),v=s&&this.V[+s.dataset.i];if(!v||v.src!=='dedo')continue;const b=t.target.closest('[data-b]');if(b){const q=b.dataset.b;b.classList.add('dn');D.set(t.identifier,{v,q,b,y:t.clientY});if(q==='de')v.bh=1;if(q==='fr')v.bf=1;continue}
+        const r=v.r,x=v.gira?r.x+r.w-t.clientX:t.clientX-r.x,y=v.gira?v.t+r.h-t.clientY:t.clientY-v.t;if(v.dedo||x>r.w*.58)continue;v.dedo=true;D.set(t.identifier,{v,q:'vo',x:t.clientX});Object.assign(v.q.vol.style,{left:clamp(x,40,r.w)+'px',top:clamp(y,40,r.h-26)+'px'});v.q.vol.classList.add('on');pon(v,0)}},{passive:false});
+    P.addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches){const d=D.get(t.identifier);if(!d||d.q!=='vo')continue;const s=d.v.gira?-1:1,R=48*clamp(d.v.u,.8,1.2);let x=(t.clientX-d.x)*s;if(Math.abs(x)>R){d.x+=(Math.abs(x)-R)*Math.sign(x)*s;x=R*Math.sign(x)}x/=R;pon(d.v,Math.abs(x)<.08?0:x)}},{passive:false});
+    const fin=e=>{for(const t of e.changedTouches){const d=D.get(t.identifier);if(!d)continue;D.delete(t.identifier);const v=d.v;if(d.q==='vo'){v.dedo=false;pon(v,0);v.q.vol.classList.remove('on');v.q.vol.style.left=v.q.vol.style.top='';continue}d.b.classList.remove('dn');if(d.q==='de')v.bh=0;if(d.q==='fr')v.bf=0;if(d.q==='ob'&&e.type==='touchend'){v.ob=1;v.at=(t.clientY-d.y)*(v.gira?-1:1)>24?1:0}}};P.addEventListener('touchend',fin);P.addEventListener('touchcancel',fin)},
+  /* ── dibujo ── */
+  siglo(s){const g=eraG;SIGLO.e=s.e;SIGLO.on=s.on;if(s.on){g[1].visible=g[2].visible=true;UN.uIn.value=s.e;UN.uC.value.set(s.x,s.y,s.z);UN.uRing.value=clamp(1.2-s.r/240,0,1);UN.uR.value=s.r}else{g[1].visible=s.e===1;g[2].visible=s.e===2;UN.uR.value=s.e===2?1e6:0;UN.uIn.value=2;UN.uC.value.set(0,0,0);UN.uRing.value=0}},
+  /* nivel de detalle del terreno, por quien esté más cerca */
+  detalle(){if(this.tu%9)return;const q=[0,.3,.5,.85][QL.lv]*(this.V.length>2?.7:1);for(const[m,a,b,d]of LODS){const s=m.geometry.boundingSphere;let r=1e9;for(const v of this.V)r=Math.min(r,Math.hypot(s.center.x-v.p.x,s.center.z-v.p.z));r-s.radius<d*q?m.geometry.setDrawRange(0,a):m.geometry.setDrawRange(a,b)}},
+  /* lo que se mueve en cada kart avanza una vez, lo mire quien lo mire */
+  vida(dt){for(const k of CAR.K){k.vd=(k.vd||0)+((k.der?-k.der*.34:0)-(k.vd||0))*Math.min(1,dt*9);if(!k.fuera&&this.V.some(v=>v.k.era===k.era&&dist2(v.p.x,v.p.z,k.x,k.z)<70))estela(k,dt,true)}},
+  /* con tres o cuatro ciudades por fotograma solo dan sombra las casas y los karts; en calidad ligera, los karts */
+  sombras(v){for(const m of this.so||[])m.castShadow=true;this.so=[];this.lvS=QL.lv;if(!v||this.sala)return;const n=this.V.length,L=this.so,q=m=>{if(m.castShadow){m.castShadow=false;L.push(m)}};if(n>2||QL.lv===1){CIRC.g.traverse(q);for(const l of LODS)q(l[0])}if(n>2&&QL.lv===1)for(const e of[1,2])eraG[e].traverse(q)},
+  cerca(x,z,m=60){return this.ya&&!this.sala?this.V.some(v=>dist2(x,z,v.p.x,v.p.z)<m):dist2(x,z,cam.position.x,cam.position.z)<m},
+  de(k){return this.ya&&!this.sala?this.V.find(v=>v.k===k):null},
+  camara(v,dt,T){const k=v.k;if(k.fin)v.tf+=dt;if(k.fin&&v.tf>1.1)v.cam.meta(k,T,CAR.t+v.k.id);else v.cam.sigue(k,T,dt,v.mira);if(v.gira)cam.rotateZ(Math.PI);v.p.copy(cam.position)},
+  ciudad(v,i,dt,T){const k=v.k,e=v.s.e,p=cam.position,n=this.V.length;BOSQUE.usa(i);PUB.n=n>2?[0,8,12,16][QL.lv]:[0,14,20,24][QL.lv];PUB.m=60;pintaPublico(T,p.x,p.z,e);PUB.n=PUB.m=0;pintaPremios(T,dt,p.x,p.z,e);pintaKarts(0,e,k,v.mira&&!k.fin);alrededor(p,e,k.x,k.y,k.z,n);ROCKS.m.castShadow=n<3;ROCKS.m.count=Math.min(ROCKS.m.count,n>2?90:200)},
+  /* un fotograma con varios en el mismo aparato */
+  fotograma(dt,draw){const T=CIRC,V=this.V,par=CAR.est==='pausa';this.tu++;encuadre(false);if(par){MD.lee(dt);dt=0}else{for(const v of V)this.lee(v,dt);CAR.paso(dt);this.espera(dt);if(CAR.est==='meta'){CAR.tM+=dt;if(CAR.tM>3.6){CAR.acaba();CAR.yo=CAR.mios.slice().sort((a,b)=>a.pos-b.pos)[0];return PAN.tabla()}}this.vida(dt)}
+    if(T.gArco)T.gArco.rotation.z=UN.uT.value*.12;this.detalle();if(this.lvS!==QL.lv)this.sombras(true);
+    V.forEach((v,i)=>{const k=v.k,s=v.s;if(k.era!==s.e){s.e=k.era;AU.sfx('time');const f=v.q.fla;f.classList.remove('on');void f.offsetWidth;f.classList.add('on');if(QL.lv>1)Object.assign(s,{on:true,r:1,x:k.x,y:k.y,z:k.z})}if(s.on){s.r+=dt*(60+s.r*4.2);if(s.r>520)s.on=false}
+      this.siglo(s);this.camara(v,dt,T);this.ciudad(v,i,i?0:dt,T);if(draw)POST.vista(v.r);this.nombres(v);this.marca(v)});
+    SIGLO.e=V[0].s.e;SIGLO.on=false;if(draw)POST.junta(V.map(v=>v.r));if(this.tu%2)MINIK.pinta();if(V.length===3&&this.tu%12===0)PAN.pinta1($('partida').querySelector('.cuarto ol'),CAR.orden.map(q=>`<li class="${q.hum?'yo':''}">${muneco(PIL[q.pil],q.era===2)}<span>${esct(q.nom)}</span></li>`).join(''))},
+  /* los amigos de la sala: se dibuja uno por fotograma, por turnos, y los demás se quedan como estaban */
+  minis(dt,draw){const T=CIRC,L=this.V.slice(1),m=L.length,u=[UN.uR.value,UN.uIn.value,UN.uRing.value,UN.uC.value.clone(),eraG[1].visible,eraG[2].visible,SIGLO.e,SIGLO.on],a=cam.aspect,f=cam.fov,P=cam.position.clone(),Q=cam.quaternion.clone();this.tu++;this.V[0].p.copy(P);
+    L.forEach((v,j)=>{const k=v.k,toca=QL.lv===1||!POST.ok||!v.r.a||this.tu%m===j;PAN.pinta1(v.q.pos,k.pos+'.º');if(!toca)return;v.s.e=k.era;v.s.on=false;this.siglo(v.s);cam.aspect=v.r.w/v.r.h;this.camara(v,dt*(QL.lv===1?1:m),T);cam.updateProjectionMatrix();this.ciudad(v,j+1,0,T);QL.pts(v.r.h);if(draw)POST.vista(v.r,false)});
+    [UN.uR.value,UN.uIn.value,UN.uRing.value]=u;UN.uC.value.copy(u[3]);eraG[1].visible=u[4];eraG[2].visible=u[5];SIGLO.e=u[6];SIGLO.on=u[7];cam.aspect=a;cam.fov=f;cam.position.copy(P);cam.quaternion.copy(Q);cam.updateProjectionMatrix();cam.updateMatrixWorld();QL.pts(this.V[0].r.h);BOSQUE.usa(0);if(draw)POST.junta(this.V.map(v=>v.r))},
+  /* alguien deja la sala: su trozo se reparte entre los demás */
+  revisa(){if(!this.on||!this.sala)return;const V=this.V.filter((v,i)=>!i||v.k.due||(POST.suelta(v.r),false));if(V.length===this.V.length)return;if(V.length<2)return this.quita();this.V=V;if(this.ya){this.dom();QL.size()}},
+  /* ── marcador de cada uno ── */
+  nombres(v){const L=CAR.mios.filter(k=>k!==v.k),C=v.q.nms,r=v.r;while(C.children.length<L.length)C.append(document.createElement('span'));L.forEach((k,i)=>rotulo(C.children[i],k,esct(k.nom),r.w,r.h,v.gira))},
+  marca(v){const k=v.k,q=v.q,t=PAN.pinta1;t(q.pos,`<b>${k.pos}</b><i>.º</i>`);t(q.dat,`<em>${esct(k.nom)}</em>${CAR.est==='corre'&&!k.fin||CAR.est==='pausa'||CAR.est==='cuenta'?`Vuelta <b>${clamp(k.vuelta+1,1,CAR.vueltas)}</b> de ${CAR.vueltas}`:k.fin?reloj(k.fin):''}<span>${PAN.mone}${k.mon}</span>`);t(q.obj.firstElementChild,PAN.objeto(k));q.obj.classList.toggle('hay',!!k.obj&&!(k.objT>0));q.pol.style.opacity=k.nube>0?Math.min(1,k.nube*1.6)*.74:0;q.con.hidden=!(k.contra>1.1);if(CAR.est==='corre'&&CAR.reloj>3&&q.quien.classList.contains('gr'))q.quien.classList.remove('gr')},
+  mensaje(k,t,s='',d=1900,cl=''){for(const v of this.V){if(k&&v.k!==k||!v.q.avi)continue;const e=v.q.avi;e.innerHTML=`<b>${t}</b>${s?`<span>${s}</span>`:''}`;e.className='avi on '+cl;clearTimeout(v.mT);v.mT=setTimeout(()=>e.className='avi',d)}},
+  luces(n){for(const v of this.V){const e=v.q.luc;if(!e)continue;e.hidden=n===null;if(n!==null)[...e.children].forEach((q,i)=>q.className=n===0?'ver':i<4-n?'on':'')}},
+  /* cuando alguien llega, los demás tienen cuarenta segundos */
+  espera(dt){if(CAR.est!=='corre'||!CAR.mios.some(k=>k.fin))return;const a=this.tE;this.tE+=dt;for(const s of[30,10])if(a<40-s&&this.tE>=40-s)for(const k of CAR.mios)if(!k.fin)this.mensaje(k,`Quedan ${s} segundos`);if(this.tE>40){CAR.est='meta';CAR.tM=2}}};
+/* lo que se dice en pantalla: a quien le pasa, o a todos */
+const dice=(k,...a)=>PAR.ya&&!PAR.sala?PAR.mensaje(k,...a):PAN.mensaje(...a);

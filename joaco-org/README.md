@@ -142,18 +142,23 @@ Dependencias ya instaladas: recharts, lucide-react, @supabase/supabase-js, tailw
   `node juegos/ronda/montar.mjs karts`). public/ronda-karts/index.html NO se edita a mano.
 - El motor común está en src/ (80-motor.js levanta el mundo, 81-dibujo.js el plano y los retratos). Lo propio de los karts,
   en juegos/ronda/karts/: 51 circuitos, 52 decorado, 53 karts y pilotos, 54 física, 55 objetos, 56 rivales, 57 carrera,
-  58 efectos, 59 cámara, 60 mandos, 61 sonido, 62 red, 63 iconos, 64 pantallas y 90 arranque.
+  58 efectos, 59 cámara, 60 mandos, 61 sonido, 62 red, 63 iconos, 64 pantallas, 65 inclinar, 66 pantalla partida y 90 arranque.
 - Circuitos (tabla CIR en 51-pista.js): se dan puntos de paso en el plano y el trazado sigue las calles, se centra y mide solo
   el hueco entre muros. Un tercer dato 1 es línea recta y 2 es un tramo volando. Las farolas, los bancos y los árboles que
   estorban no se ponen (DESPEJA).
 - Salas (juegos/ronda/sala/30-sala.js): hasta ocho personas con un código de seis caracteres o el enlace ?sala=CODIGO. Los
   mensajes van cifrados con el código por dos servidores MQTT públicos y no se guarda nada. Quien manda en la sala mueve a los
   pilotos del juego; cada persona decide si le han dado. En los artefactos de Claude no hay salas (bloquean la conexión).
+- Girar inclinando (65-inclina.js): en Ajustes, solo en móviles y tabletas. Mide cuánto se ladea la pantalla respecto al horizonte
+  (evento deviceorientation). El iPhone y el iPad piden permiso cada vez que se abre el juego.
+- Pantalla partida (66-partida.js): de dos a cuatro en el mismo aparato, con los dedos en una tableta, con el teclado (dos) o con
+  mandos. En la tableta, juntos o uno enfrente del otro. En una sala de dos a cuatro, un ajuste enseña también la pantalla de los
+  demás. Cada trozo es una vista entera de la ciudad: con tres o cuatro se dibuja con menos sombras y menos público.
 - Voz (juegos/ronda/sala/31-habla.js), aquí y en Ronda a tu aire: micrófono, que empieza apagado, y altavoz. Va directa de un
   dispositivo a otro (WebRTC) y, si la red no deja, por la propia sala con calidad de teléfono. No se graba.
 - Ajustes, copas, tiempos y la sombra del contrarreloj se guardan en localStorage (clave ronda-karts).
 - Lo que comparten los juegos de coches está en juegos/ronda/comun/ (calles, taller de vehículos, chispas, música y cambio de siglo).
-- Pruebas, en juegos/ronda/pruebas/: karts.py (rivales, campeonato y fotos), salas_karts.py (tres personas en una sala) y salas_voz.py (hablando).
+- Pruebas, en juegos/ronda/pruebas/: karts.py (rivales, campeonato y fotos), partida.py (pantalla partida e inclinar), salas_karts.py (tres personas en una sala) y salas_voz.py (hablando).
 - Notas para seguir en otra conversación y bloques pendientes: juegos/ronda/CLAUDE.md.
 
 ## Ronda a tu aire (mundo abierto, juego 3D)
